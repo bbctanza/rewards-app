@@ -28,23 +28,4 @@
   --font-serif: Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Pure OLED Dark Theme Tokens */
-    --bg-app: #000000;
-    --bg-header: #09090B;
-    --bg-card: #121214;
-    --bg-input: #18181B;
-    
-    --text-main: #FAFAFA;
-    --text-secondary: #A1A1AA;
-    --text-muted: #71717A;
-    
-    --primary: #10B981;
-    --primary-dark: #059669;
-    --primary-light: #34D399;
-    
-    --border-color: #27272A;
-    --border-light: #3F3F46;
-  }
-}
+

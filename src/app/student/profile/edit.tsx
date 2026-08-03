@@ -79,7 +79,7 @@ export default function ProfileEditScreen() {
       if (error) throw error;
 
       await refreshProfile();
-      Alert.alert('Success 🎉', 'Your profile details and picture have been updated.');
+      Alert.alert('Success', 'Your profile details and picture have been updated.');
     } catch (err: any) {
       Alert.alert('Update Failed', err.message ?? 'Could not update profile.');
     } finally {

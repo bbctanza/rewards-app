@@ -14,7 +14,7 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  themePreference: 'system',
+  themePreference: 'light',
   setThemePreference: () => {},
   toggleTheme: () => {},
   colors: Colors.light,
@@ -25,7 +25,7 @@ const THEME_STORAGE_KEY = '@app_theme_mode_v2';
 
 export function ThemeContextProvider({ children }: { children: React.ReactNode }) {
   const deviceColorScheme = useDeviceColorScheme();
-  const [themePreference, setThemePreferenceState] = useState<ThemePreference>('system');
+  const [themePreference, setThemePreferenceState] = useState<ThemePreference>('light');
 
   useEffect(() => {
     AsyncStorage.getItem(THEME_STORAGE_KEY).then((saved) => {

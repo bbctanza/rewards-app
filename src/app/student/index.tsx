@@ -83,7 +83,7 @@ export default function MemberDashboard() {
           <View>
             <Text style={[styles.greetingText, { color: colors.textMuted }]}>Welcome back,</Text>
             <Text style={[styles.nameText, { color: colors.text }]}>
-              {profile?.display_name ?? 'Member'} 👋
+              {profile?.display_name ?? 'Member'}
             </Text>
           </View>
           <TouchableOpacity
@@ -124,10 +124,10 @@ export default function MemberDashboard() {
 
             <TouchableOpacity
               style={[styles.actionBtn, styles.actionBtnOutline]}
-              onPress={() => router.push('/student/prizes')}
+              onPress={() => router.push('/student/rewards/index')}
               activeOpacity={0.8}>
               <Ionicons name="gift" size={18} color="#FFFFFF" />
-              <Text style={styles.actionBtnText}>Shop Prizes</Text>
+              <Text style={styles.actionBtnText}>Shop Rewards</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -146,7 +146,7 @@ export default function MemberDashboard() {
 
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/student/prizes')}>
+            onPress={() => router.push('/student/rewards')}>
             <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]}>
               <Ionicons name="trophy-outline" size={24} color="#F59E0B" />
             </View>

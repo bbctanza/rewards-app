@@ -6,13 +6,14 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
+import { Alert } from '@/utils/alert';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import { FloatingInput } from '@/components/ui/floating-input';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -20,6 +21,7 @@ import { Colors } from '@/constants/theme';
 
 export default function SignInScreen() {
   const { signIn } = useAuth();
+  const { showError } = useToast();
   const router = useRouter();
   const colors = useTheme();
   const styles = makeStyles(colors);
@@ -30,14 +32,14 @@ export default function SignInScreen() {
 
   async function handleSignIn() {
     if (!email || !password) {
-      Alert.alert('Missing fields', 'Please enter your email and password.');
+      showError('Missing fields', 'Please enter your email and password.');
       return;
     }
     try {
       setLoading(true);
       await signIn(email.trim().toLowerCase(), password);
     } catch (err: any) {
-      Alert.alert('Sign in failed', err.message ?? 'Unknown error');
+      showError('Sign in failed', err.message ?? 'Unknown error');
     } finally {
       setLoading(false);
     }
@@ -64,7 +66,7 @@ export default function SignInScreen() {
                 }
               }}
               activeOpacity={0.7}>
-              <Ionicons name="chevron-back" size={20} color="#0F172A" />
+              <Ionicons name="chevron-back" size={20} color={colors.text} />
             </TouchableOpacity>
 
             <Text style={styles.headerTitle}>Sign in to your{'\n'}Account</Text>

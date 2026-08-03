@@ -19,9 +19,12 @@ import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/hooks/use-theme';
 import type { Database } from '@/types/database';
 
+import { useRouter } from 'expo-router';
+
 type PrizeRow = Database['public']['Tables']['prizes']['Row'];
 
 export default function AdminPrizesManager() {
+  const router = useRouter();
   const { profile, signOut } = useAuth();
   const colors = useTheme();
 
@@ -174,14 +177,21 @@ export default function AdminPrizesManager() {
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.headerContainer}>
         <View>
-          <Text style={[styles.roleTag, { color: '#EF4444' }]}>ADMINISTRATION 👑</Text>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>Prize Catalog</Text>
+          <Text style={[styles.roleTag, { color: '#EF4444' }]}>ADMINISTRATION</Text>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>Rewards Catalog</Text>
         </View>
 
         <View style={styles.headerRight}>
+          <TouchableOpacity
+            style={[styles.createBtn, { backgroundColor: '#8B5CF6' }]}
+            onPress={() => router.push('/admin/redemptions')}>
+            <Ionicons name="receipt-outline" size={18} color="#FFFFFF" />
+            <Text style={styles.createBtnText}>Claims Log</Text>
+          </TouchableOpacity>
+
           <TouchableOpacity style={styles.createBtn} onPress={openCreateModal}>
             <Ionicons name="add" size={20} color="#FFFFFF" />
-            <Text style={styles.createBtnText}>New Prize</Text>
+            <Text style={styles.createBtnText}>New Reward</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.signOutBtn} onPress={signOut}>
@@ -202,9 +212,9 @@ export default function AdminPrizesManager() {
           ListEmptyComponent={
             <View style={[styles.emptyCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
               <Ionicons name="gift-outline" size={40} color={colors.textMuted} />
-              <Text style={[styles.emptyTitle, { color: colors.text }]}>No prizes created yet</Text>
+              <Text style={[styles.emptyTitle, { color: colors.text }]}>No rewards created yet</Text>
               <Text style={[styles.emptySub, { color: colors.textMuted }]}>
-                Tap 'New Prize' above to build your rewards catalog!
+                Tap 'New Reward' above to build your rewards catalog!
               </Text>
             </View>
           }
@@ -266,14 +276,14 @@ export default function AdminPrizesManager() {
             <View style={[styles.modalContent, { backgroundColor: colors.cardBackground }]}>
               <View style={styles.modalHeader}>
                 <Text style={[styles.modalTitle, { color: colors.text }]}>
-                  {editingPrize ? 'Edit Prize' : 'Create New Prize'}
+                  {editingPrize ? 'Edit Reward' : 'Create New Reward'}
                 </Text>
                 <TouchableOpacity onPress={() => setModalVisible(false)}>
                   <Ionicons name="close-circle" size={26} color={colors.textMuted} />
                 </TouchableOpacity>
               </View>
 
-              <Text style={[styles.label, { color: colors.textMuted }]}>Prize Title *</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>Reward Title *</Text>
               <TextInput
                 style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.text }]}
                 placeholder="e.g. Starbucks $10 Gift Card"
@@ -369,7 +379,7 @@ export default function AdminPrizesManager() {
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
                   <Text style={styles.saveBtnText}>
-                    {editingPrize ? 'Update Prize' : 'Save & Publish Prize'}
+                    {editingPrize ? 'Update Reward' : 'Save & Publish Reward'}
                   </Text>
                 )}
               </TouchableOpacity>

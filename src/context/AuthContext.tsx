@@ -116,6 +116,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (res.error) {
         throw new Error(res.error.message || 'Sign up failed');
       }
+
+      // Supabase Auth returns a user object with an empty `identities` array when sign up is attempted for an existing email
+      if (res.data?.user && Array.isArray(res.data.user.identities) && res.data.user.identities.length === 0) {
+        throw new Error('An account with this email already exists. Please log in instead.');
+      }
     },
     []
   );

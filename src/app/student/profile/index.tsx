@@ -131,7 +131,7 @@ export default function MemberProfileHub() {
       setSubmittingIssue(false);
       setReportModalVisible(false);
       setIssueText('');
-      Alert.alert('Report Submitted 🙏', 'Thank you! Our support team has received your report.');
+      Alert.alert('Report Submitted', 'Thank you! Our support team has received your report.');
     }, 800);
   };
 
@@ -257,10 +257,9 @@ export default function MemberProfileHub() {
           }
           showsVerticalScrollIndicator={false}>
 
-          {/* Page Title & Subtitle Header */}
+          {/* Page Title Header */}
           <View style={styles.headerTitleContainer}>
             <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>Settings</Text>
-            <Text style={[styles.mainHeaderSub, { color: colors.textMuted }]}>Manage your account</Text>
           </View>
 
           {/* Functional Search Bar Input */}
@@ -595,7 +594,7 @@ const styles = StyleSheet.create({
   },
   floatingSuggestionsPanel: {
     position: 'absolute',
-    top: 142,
+    top: 118,
     left: 20,
     right: 20,
     zIndex: 1000,

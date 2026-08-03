@@ -7,7 +7,7 @@ export type Json =
   | Json[];
 
 export type UserRole = "user" | "staff" | "admin";
-export type SubmissionStatus = "pending" | "approved" | "denied";
+export type SubmissionStatus = "pending" | "approved" | "denied" | "rejected";
 export type QuestClaimType = "auto" | "proof_submission" | "staff_grant";
 export type AuditAction =
   | "staff_grant"

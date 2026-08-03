@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -83,7 +83,7 @@ export default function AdminUsersManager() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.headerContainer}>
-        <Text style={[styles.roleTag, { color: '#EF4444' }]}>ADMINISTRATION 👑</Text>
+        <Text style={[styles.roleTag, { color: '#EF4444' }]}>ADMINISTRATION</Text>
         <Text style={[styles.headerTitle, { color: colors.text }]}>User Roles</Text>
         <Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>
           Manage team permissions and promote staff members

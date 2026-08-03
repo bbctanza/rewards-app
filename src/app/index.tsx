@@ -51,12 +51,21 @@ export default function StartScreen() {
             Earn points by completing daily quests and redeem exclusive rewards.
           </Text>
 
-          <TouchableOpacity
-            style={styles.pillButton}
-            onPress={() => router.push('/auth/sign-in')}
-            activeOpacity={0.85}>
-            <Text style={styles.pillButtonText}>Get Started</Text>
-          </TouchableOpacity>
+          <View style={styles.buttonGroup}>
+            <TouchableOpacity
+              style={styles.pillButton}
+              onPress={() => router.push('/auth/sign-in')}
+              activeOpacity={0.85}>
+              <Text style={styles.pillButtonText}>Sign In</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.secondaryPillButton}
+              onPress={() => router.push('/auth/sign-up')}
+              activeOpacity={0.85}>
+              <Text style={styles.secondaryPillButtonText}>Create Account</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </SafeAreaView>
     </View>
@@ -132,8 +141,11 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
       letterSpacing: -1,
     },
     bottomSection: {
-      gap: 22,
+      gap: 18,
       marginBottom: 10,
+    },
+    buttonGroup: {
+      gap: 12,
     },
     subtitle: {
       fontSize: 15,
@@ -144,20 +156,34 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     },
     pillButton: {
       backgroundColor: colors.primary,
-      height: 58,
-      borderRadius: 29,
+      height: 56,
+      borderRadius: 28,
       justifyContent: 'center',
       alignItems: 'center',
       shadowColor: colors.primary,
-      shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.5,
-      shadowRadius: 20,
-      elevation: 12,
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.4,
+      shadowRadius: 16,
+      elevation: 10,
     },
     pillButtonText: {
       color: '#FFFFFF',
-      fontSize: 17,
+      fontSize: 16,
       fontWeight: '700',
+    },
+    secondaryPillButton: {
+      backgroundColor: colors.cardBackground,
+      height: 56,
+      borderRadius: 28,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    secondaryPillButtonText: {
+      color: colors.text,
+      fontSize: 16,
+      fontWeight: '600',
     },
   });
 }

@@ -34,7 +34,7 @@ export default function AdminQuestsManager() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [pointsReward, setPointsReward] = useState('50');
-  const [claimType, setClaimType] = useState<'proof_submission' | 'auto'>('proof_submission');
+  const [claimType, setClaimType] = useState<'proof_submission' | 'auto' | 'staff_grant'>('proof_submission');
   const [maxClaims, setMaxClaims] = useState('');
   const [doesExpire, setDoesExpire] = useState(false);
   const [expiryDays, setExpiryDays] = useState('30');
@@ -79,7 +79,7 @@ export default function AdminQuestsManager() {
     setTitle(quest.title);
     setDescription(quest.description ?? '');
     setPointsReward(String(quest.points_reward));
-    setClaimType(quest.claim_type === 'auto' ? 'auto' : 'proof_submission');
+    setClaimType((quest.claim_type as any) ?? 'proof_submission');
     setMaxClaims(quest.max_claims !== null ? String(quest.max_claims) : '');
     setDoesExpire(!!quest.expires_at);
     if (quest.expires_at) {
@@ -166,7 +166,7 @@ export default function AdminQuestsManager() {
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.headerContainer}>
         <View>
-          <Text style={[styles.roleTag, { color: '#EF4444' }]}>ADMINISTRATION 👑</Text>
+          <Text style={[styles.roleTag, { color: '#EF4444' }]}>ADMINISTRATION</Text>
           <Text style={[styles.headerTitle, { color: colors.text }]}>Quests Manager</Text>
         </View>
 
@@ -222,7 +222,11 @@ export default function AdminQuestsManager() {
                 <View style={styles.metaBadge}>
                   <Ionicons name="layers-outline" size={14} color={colors.textMuted} />
                   <Text style={[styles.metaText, { color: colors.textMuted }]}>
-                    {item.claim_type === 'auto' ? 'Instant Claim' : 'Proof Required'}
+                    {item.claim_type === 'auto'
+                      ? 'Instant Claim'
+                      : item.claim_type === 'staff_grant'
+                      ? 'Staff Verification'
+                      : 'Proof Required'}
                   </Text>
                 </View>
 
@@ -316,6 +320,23 @@ export default function AdminQuestsManager() {
                       claimType === 'proof_submission' && { color: '#FFFFFF' },
                     ]}>
                     Proof Required
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.typeChip,
+                    { backgroundColor: colors.inputBackground, borderColor: colors.border },
+                    claimType === 'staff_grant' && styles.typeChipActive,
+                  ]}
+                  onPress={() => setClaimType('staff_grant')}>
+                  <Text
+                    style={[
+                      styles.typeChipText,
+                      { color: colors.textMuted },
+                      claimType === 'staff_grant' && { color: '#FFFFFF' },
+                    ]}>
+                    Staff Check
                   </Text>
                 </TouchableOpacity>
 

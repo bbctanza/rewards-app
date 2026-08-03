@@ -76,19 +76,29 @@ function MainAppContent() {
         backgroundColor={colors.headerBackground}
       />
       <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-        <RootNavigator />
-        <Slot />
+        <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center' }}>
+          <View style={{ flex: 1, width: '100%', maxWidth: 768, backgroundColor: colors.background }}>
+            <RootNavigator />
+            <Slot />
+          </View>
+        </View>
       </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
+import { ToastProvider } from '@/context/ToastContext';
+
 export default function RootLayout() {
   return (
-    <ThemeContextProvider>
-      <AuthProvider>
-        <MainAppContent />
-      </AuthProvider>
-    </ThemeContextProvider>
+    <SafeAreaProvider>
+      <ToastProvider>
+        <ThemeContextProvider>
+          <AuthProvider>
+            <MainAppContent />
+          </AuthProvider>
+        </ThemeContextProvider>
+      </ToastProvider>
+    </SafeAreaProvider>
   );
 }

@@ -6,13 +6,14 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
+import { Alert } from '@/utils/alert';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import { FloatingInput } from '@/components/ui/floating-input';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -20,6 +21,7 @@ import { Colors } from '@/constants/theme';
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();
+  const { showError, showSuccess } = useToast();
   const router = useRouter();
   const colors = useTheme();
   const styles = makeStyles(colors);
@@ -32,32 +34,29 @@ export default function SignUpScreen() {
 
   async function handleSignUp() {
     if (!displayName || !email || !password || !repeatPassword) {
-      Alert.alert('Missing fields', 'Please fill in all fields.');
+      showError('Missing fields', 'Please fill in all fields.');
       return;
     }
     if (password !== repeatPassword) {
-      Alert.alert('Password mismatch', 'Passwords do not match.');
+      showError('Password mismatch', 'Passwords do not match.');
       return;
     }
     if (password.length < 6) {
-      Alert.alert('Weak password', 'Password must be at least 6 characters.');
+      showError('Weak password', 'Password must be at least 6 characters.');
       return;
     }
 
     try {
       setLoading(true);
       await signUp(email.trim().toLowerCase(), password, displayName.trim());
-      Alert.alert(
-        'Account created! 🎉',
-        'Your account has been registered successfully. Please sign in.',
-        [{ text: 'OK', onPress: () => router.push('/auth/sign-in') }]
-      );
+      showSuccess('Account created! 🎉', 'Your account was registered. Please sign in.');
+      router.push('/auth/sign-in');
     } catch (err: any) {
       const message =
         typeof err?.message === 'string' && !err.message.startsWith('{')
           ? err.message
           : 'Something went wrong. Please try again.';
-      Alert.alert('Sign up failed', message);
+      showError('Sign up failed', message);
     } finally {
       setLoading(false);
     }
@@ -84,7 +83,7 @@ export default function SignUpScreen() {
                 }
               }}
               activeOpacity={0.7}>
-              <Ionicons name="chevron-back" size={20} color="#0F172A" />
+              <Ionicons name="chevron-back" size={20} color={colors.text} />
             </TouchableOpacity>
 
             <Text style={styles.headerTitle}>Create your{'\n'}Account</Text>

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -103,7 +103,7 @@ export default function StaffDashboard() {
         <View style={styles.headerRow}>
           <View>
             <View style={styles.roleBadge}>
-              <Text style={styles.roleBadgeText}>LEADER PORTAL 🛡️</Text>
+              <Text style={styles.roleBadgeText}>LEADER PORTAL</Text>
             </View>
             <Text style={[styles.nameText, { color: colors.text }]}>
               {profile?.display_name ?? 'Leader'}
@@ -169,6 +169,15 @@ export default function StaffDashboard() {
             <Ionicons name="flash" size={24} color="#FFFFFF" />
             <Text style={styles.actionCardTitle}>Give Points</Text>
             <Text style={styles.actionCardSub}>Manual override</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionCard, { backgroundColor: '#8B5CF6' }]}
+            onPress={() => router.push('/staff/redemptions')}
+            activeOpacity={0.85}>
+            <Ionicons name="gift" size={24} color="#FFFFFF" />
+            <Text style={styles.actionCardTitle}>Reward Claims</Text>
+            <Text style={styles.actionCardSub}>Verify redemptions</Text>
           </TouchableOpacity>
         </View>
 

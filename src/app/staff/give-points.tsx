@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -85,7 +85,7 @@ export default function GivePoints() {
       if (error) throw error;
 
       Alert.alert(
-        'Points Granted! ⚡',
+        'Points Granted!',
         `Successfully awarded +${numericPoints} points to ${selectedMember.display_name}.`,
         [
           {
@@ -114,7 +114,7 @@ export default function GivePoints() {
         
         {/* Header */}
         <View style={styles.headerContainer}>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>Give Points ⚡</Text>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>Give Points</Text>
           <Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>
             Manual point override with immutable staff audit logging
           </Text>

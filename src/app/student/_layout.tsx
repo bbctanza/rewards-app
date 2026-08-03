@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/hooks/use-theme';
@@ -58,9 +58,9 @@ export default function MemberLayout() {
         }}
       />
       <Tabs.Screen
-        name="prizes"
+        name="rewards"
         options={{
-          title: 'Prizes',
+          title: 'Rewards',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? 'trophy' : 'trophy-outline'}

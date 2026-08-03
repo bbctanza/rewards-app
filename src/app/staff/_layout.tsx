@@ -74,6 +74,19 @@ export default function StaffLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="redemptions"
+        options={{
+          title: "Claims",
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? "ribbon" : "ribbon-outline"}
+              size={24}
+              color={color}
+            />
+          ),
+        }}
+      />
     </Tabs>
   );
 }

@@ -21,7 +21,7 @@ export default function ProfileSecurityScreen() {
 
   const handleOAuthConnect = (provider: string) => {
     Alert.alert(
-      `${provider} Single Sign-On 🔒`,
+      `${provider} Single Sign-On`,
       `${provider} OAuth login integration is planned and ready for deployment in the next release.`
     );
   };
@@ -31,7 +31,7 @@ export default function ProfileSecurityScreen() {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(user.email);
       if (error) throw error;
-      Alert.alert('Reset Email Sent 📧', `A password reset link was sent to ${user.email}.`);
+      Alert.alert('Reset Email Sent', `A password reset link was sent to ${user.email}.`);
     } catch (err: any) {
       Alert.alert('Reset Failed', err.message ?? 'Could not send reset link.');
     }

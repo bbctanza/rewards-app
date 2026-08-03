@@ -34,7 +34,7 @@ export default function AdminLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Prizes",
+          title: "Rewards",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? "gift" : "gift-outline"}
@@ -77,6 +77,19 @@ export default function AdminLayout() {
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? "people-circle" : "people-circle-outline"}
+              size={22}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="redemptions"
+        options={{
+          title: "Claims",
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? "ribbon" : "ribbon-outline"}
               size={22}
               color={color}
             />

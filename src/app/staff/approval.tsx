@@ -183,7 +183,7 @@ export default function ApprovalQueue() {
           <View style={styles.emptyCard}>
             <Ionicons name="checkmark-done-circle" size={56} color="#10B981" />
             <Text style={[styles.emptyTitle, { color: colors.text }]}>
-              All Caught Up! 🎉
+              All Caught Up!
             </Text>
             <Text style={[styles.emptySub, { color: colors.textMuted }]}>
               There are no pending proof submissions in the queue right now.

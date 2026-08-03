@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -56,7 +56,7 @@ export default function AdminAuditLogs() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.headerContainer}>
-        <Text style={[styles.roleTag, { color: '#EF4444' }]}>ADMINISTRATION 👑</Text>
+        <Text style={[styles.roleTag, { color: '#EF4444' }]}>ADMINISTRATION</Text>
         <Text style={[styles.headerTitle, { color: colors.text }]}>Master Audit Logs</Text>
         <Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>
           Immutable system ledger for security & staff accountability
