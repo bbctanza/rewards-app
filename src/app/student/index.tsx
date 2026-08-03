@@ -1,10 +1,11 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  TextInput,
   RefreshControl,
   Image,
 } from 'react-native';
@@ -14,11 +15,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/hooks/use-theme';
+import { BottomSheetDrawer } from '@/components/ui/bottom-sheet-drawer';
 import type { Database } from '@/types/database';
 
 type AuditLogRow = Database['public']['Tables']['audit_logs']['Row'];
 
-const AVATAR_PALETTE = ['#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#6366F1', '#14B8A6', '#F97316'];
+const AVATAR_PALETTE = ['#10B981', '#6366F1', '#F59E0B', '#EC4899', '#3B82F6', '#14B8A6', '#8B5CF6', '#F97316'];
 function getAvatarBgColor(nameOrId?: string) {
   if (!nameOrId) return AVATAR_PALETTE[0];
   let sum = 0;
@@ -26,13 +28,17 @@ function getAvatarBgColor(nameOrId?: string) {
   return AVATAR_PALETTE[sum % AVATAR_PALETTE.length];
 }
 
+type FilterCategory = 'all' | 'earned' | 'redeemed';
+
 export default function MemberDashboard() {
   const { profile, refreshProfile } = useAuth();
   const router = useRouter();
   const colors = useTheme();
 
   const [activities, setActivities] = useState<AuditLogRow[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<FilterCategory>('all');
+  const [selectedActivity, setSelectedActivity] = useState<AuditLogRow | null>(null);
 
   const fetchActivities = useCallback(async () => {
     if (!profile?.id) return;
@@ -41,41 +47,64 @@ export default function MemberDashboard() {
       .select('*')
       .eq('recipient_id', profile.id)
       .order('created_at', { ascending: false })
-      .limit(10);
+      .limit(20);
 
     if (!error && data) {
       setActivities(data);
     }
   }, [profile?.id]);
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await Promise.all([refreshProfile(), fetchActivities()]);
-    setRefreshing(false);
-  }, [refreshProfile, fetchActivities]);
-
   useEffect(() => {
     fetchActivities();
   }, [fetchActivities]);
 
   const points = profile?.points_balance ?? 0;
-  
+
+  // Tier level calculation
   let tierName = 'Rising Star 🌟';
-  if (points >= 1000) tierName = 'Diamond Legend 💎';
-  else if (points >= 500) tierName = 'Gold Achiever 🥇';
-  else if (points >= 200) tierName = 'Silver Explorer 🥈';
+  let nextTierPoints = 200;
+  let prevTierPoints = 0;
+
+  if (points >= 1000) {
+    tierName = 'Diamond Legend 💎';
+    nextTierPoints = 2000;
+    prevTierPoints = 1000;
+  } else if (points >= 500) {
+    tierName = 'Gold Achiever 🥇';
+    nextTierPoints = 1000;
+    prevTierPoints = 500;
+  } else if (points >= 200) {
+    tierName = 'Silver Explorer 🥈';
+    nextTierPoints = 500;
+    prevTierPoints = 200;
+  }
+
+  const tierProgress = Math.min(
+    1,
+    Math.max(0, (points - prevTierPoints) / (nextTierPoints - prevTierPoints))
+  );
+
+  // Filtered activity list based on search and category pill
+  const filteredActivities = useMemo(() => {
+    return activities.filter((item) => {
+      const matchCategory =
+        selectedCategory === 'all' ||
+        (selectedCategory === 'earned' && item.points_delta > 0) ||
+        (selectedCategory === 'redeemed' && item.points_delta < 0);
+
+      const matchSearch =
+        !searchQuery.trim() ||
+        (item.reason && item.reason.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        item.action.toLowerCase().includes(searchQuery.toLowerCase());
+
+      return matchCategory && matchSearch;
+    });
+  }, [activities, selectedCategory, searchQuery]);
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView
         contentContainerStyle={styles.container}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.primaryLight}
-          />
-        }
         showsVerticalScrollIndicator={false}>
 
         {/* Top Header */}
@@ -88,11 +117,16 @@ export default function MemberDashboard() {
           </View>
           <TouchableOpacity
             style={styles.avatarButton}
-            onPress={() => router.push('/student/profile')}>
+            onPress={() => router.push('/student/profile')}
+            activeOpacity={0.8}>
             {profile?.avatar_url ? (
               <Image source={{ uri: profile.avatar_url }} style={styles.topAvatarImage} />
             ) : (
-              <View style={[styles.topAvatarFallback, { backgroundColor: getAvatarBgColor(profile?.display_name || profile?.id) }]}>
+              <View
+                style={[
+                  styles.topAvatarFallback,
+                  { backgroundColor: getAvatarBgColor(profile?.display_name || profile?.id) },
+                ]}>
                 <Text style={styles.topAvatarInitial}>
                   {profile?.display_name ? profile.display_name[0].toUpperCase() : 'M'}
                 </Text>
@@ -101,44 +135,68 @@ export default function MemberDashboard() {
           </TouchableOpacity>
         </View>
 
-        {/* Hero Points Card */}
-        <View style={styles.pointsCard}>
-          <View style={styles.tierBadge}>
-            <Text style={styles.tierText}>{tierName}</Text>
+        {/* Hero Points Card (borderRadius: 22) */}
+        <View style={[styles.pointsHeroCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+          <View style={styles.heroTopRow}>
+            <View style={styles.tierStatusBadge}>
+              <Text style={styles.tierStatusBadgeText}>{tierName}</Text>
+            </View>
+            <Text style={[styles.pointsLabelText, { color: colors.textMuted }]}>REWARDS BALANCE</Text>
           </View>
 
-          <Text style={styles.balanceLabel}>CURRENT BALANCE</Text>
           <View style={styles.balanceRow}>
-            <Text style={styles.balanceNumber}>{points}</Text>
-            <Text style={styles.ptsUnit}>PTS</Text>
+            <Text style={[styles.balanceNumber, { color: colors.text }]}>{points}</Text>
+            <Text style={[styles.ptsUnit, { color: colors.primary }]}>PTS</Text>
           </View>
 
+          {/* Tier Progress Bar */}
+          <View style={styles.progressContainer}>
+            <View style={[styles.progressBarTrack, { backgroundColor: colors.inputBackground }]}>
+              <View
+                style={[
+                  styles.progressBarFill,
+                  { width: `${Math.round(tierProgress * 100)}%`, backgroundColor: colors.primary },
+                ]}
+              />
+            </View>
+            <View style={styles.progressTextRow}>
+              <Text style={[styles.progressSubText, { color: colors.textMuted }]}>
+                {points >= 1000 ? 'Max Tier reached!' : `${nextTierPoints - points} pts to next tier`}
+              </Text>
+              <Text style={[styles.progressSubText, { color: colors.textMuted }]}>
+                {Math.round(tierProgress * 100)}%
+              </Text>
+            </View>
+          </View>
+
+          {/* Action Buttons */}
           <View style={styles.cardActions}>
             <TouchableOpacity
-              style={styles.actionBtn}
+              style={[styles.actionBtn, { backgroundColor: colors.primary }]}
               onPress={() => router.push('/student/quests')}
-              activeOpacity={0.8}>
-              <Ionicons name="add-circle" size={20} color="#FFFFFF" />
+              activeOpacity={0.85}>
+              <Ionicons name="add-circle-outline" size={19} color="#FFFFFF" />
               <Text style={styles.actionBtnText}>Earn Points</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.actionBtn, styles.actionBtnOutline]}
-              onPress={() => router.push('/student/rewards/index')}
-              activeOpacity={0.8}>
-              <Ionicons name="gift" size={18} color="#FFFFFF" />
-              <Text style={styles.actionBtnText}>Shop Rewards</Text>
+              style={[styles.actionBtn, styles.actionBtnOutline, { borderColor: colors.border, backgroundColor: colors.inputBackground }]}
+              onPress={() => router.push('/student/rewards')}
+              activeOpacity={0.85}>
+              <Ionicons name="gift-outline" size={18} color={colors.text} />
+              <Text style={[styles.actionBtnText, { color: colors.text }]}>Shop Rewards</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Quick Shortcut Buttons */}
+        {/* Quick Shortcut Buttons (borderRadius: 22) */}
         <View style={styles.shortcutsRow}>
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/student/quests')}>
-            <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(99, 102, 241, 0.15)' }]}>
-              <Ionicons name="compass-outline" size={24} color="#818CF8" />
+            onPress={() => router.push('/student/quests')}
+            activeOpacity={0.85}>
+            <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(16, 185, 129, 0.12)' }]}>
+              <Ionicons name="compass-outline" size={24} color={colors.primary} />
             </View>
             <Text style={[styles.shortcutTitle, { color: colors.text }]}>Quests</Text>
             <Text style={[styles.shortcutSub, { color: colors.textMuted }]}>Earn points</Text>
@@ -146,9 +204,10 @@ export default function MemberDashboard() {
 
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/student/rewards')}>
-            <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]}>
-              <Ionicons name="trophy-outline" size={24} color="#F59E0B" />
+            onPress={() => router.push('/student/rewards')}
+            activeOpacity={0.85}>
+            <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
+              <Ionicons name="gift-outline" size={24} color="#F59E0B" />
             </View>
             <Text style={[styles.shortcutTitle, { color: colors.text }]}>Rewards</Text>
             <Text style={[styles.shortcutSub, { color: colors.textMuted }]}>Claim items</Text>
@@ -156,53 +215,109 @@ export default function MemberDashboard() {
 
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/student/profile')}>
-            <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(16, 185, 129, 0.15)' }]}>
-              <Ionicons name="qr-code-outline" size={24} color="#10B981" />
+            onPress={() => router.push('/student/profile')}
+            activeOpacity={0.85}>
+            <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(99, 102, 241, 0.12)' }]}>
+              <Ionicons name="qr-code-outline" size={24} color="#6366F1" />
             </View>
             <Text style={[styles.shortcutTitle, { color: colors.text }]}>My QR</Text>
             <Text style={[styles.shortcutSub, { color: colors.textMuted }]}>Scan code</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Recent Activity Feed */}
-        <View style={styles.feedHeaderRow}>
-          <Text style={[styles.feedTitle, { color: colors.text }]}>Recent Activity</Text>
-          <TouchableOpacity onPress={onRefresh}>
+        {/* Activity Section Header */}
+        <View style={styles.sectionHeaderRow}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Recent Activity</Text>
+          <TouchableOpacity onPress={fetchActivities}>
             <Text style={[styles.refreshText, { color: colors.primary }]}>Refresh</Text>
           </TouchableOpacity>
         </View>
 
-        {activities.length === 0 ? (
+        {/* Integrated Search Bar with Clear Icon */}
+        <View style={[styles.searchContainer, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+          <Ionicons name="search" size={18} color={colors.textMuted} style={styles.searchIcon} />
+          <TextInput
+            style={[styles.searchInput, { color: colors.text }]}
+            placeholder="Search activity description..."
+            placeholderTextColor={colors.textMuted}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.searchClearBtn}>
+              <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Pill Category Filter Scrollbar */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.pillCategoryContainer}>
+          {(['all', 'earned', 'redeemed'] as FilterCategory[]).map((cat) => {
+            const labels: Record<FilterCategory, string> = {
+              all: 'All Activity',
+              earned: 'Points Earned',
+              redeemed: 'Rewards Claimed',
+            };
+            const isActive = selectedCategory === cat;
+            return (
+              <TouchableOpacity
+                key={cat}
+                style={[
+                  styles.categoryPill,
+                  {
+                    backgroundColor: isActive ? colors.primary : colors.cardBackground,
+                    borderColor: isActive ? colors.primary : colors.border,
+                  },
+                ]}
+                onPress={() => setSelectedCategory(cat)}>
+                <Text style={[styles.categoryPillText, { color: isActive ? '#FFFFFF' : colors.text }]}>
+                  {labels[cat]}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {/* Activity Feed */}
+        {filteredActivities.length === 0 ? (
           <View style={[styles.emptyCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-            <Ionicons name="sparkles-outline" size={32} color={colors.textMuted} />
-            <Text style={[styles.emptyText, { color: colors.text }]}>No activity yet!</Text>
-            <Text style={[styles.emptySub, { color: colors.textMuted }]}>Complete quests to start earning points.</Text>
+            <Ionicons name="sparkles-outline" size={36} color={colors.textMuted} />
+            <Text style={[styles.emptyText, { color: colors.text }]}>No activities found</Text>
+            <Text style={[styles.emptySub, { color: colors.textMuted }]}>
+              {searchQuery ? 'Try clearing your search query.' : 'Complete quests to earn points!'}
+            </Text>
           </View>
         ) : (
-          activities.map((item) => {
+          filteredActivities.map((item) => {
             const isPositive = item.points_delta > 0;
             return (
-              <View key={item.id} style={[styles.activityCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+              <TouchableOpacity
+                key={item.id}
+                style={[styles.activityCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
+                onPress={() => setSelectedActivity(item)}
+                activeOpacity={0.8}>
                 <View
                   style={[
                     styles.activityIconBg,
                     {
                       backgroundColor: isPositive
-                        ? 'rgba(16, 185, 129, 0.15)'
-                        : 'rgba(239, 68, 68, 0.15)',
+                        ? 'rgba(16, 185, 129, 0.12)'
+                        : 'rgba(239, 68, 68, 0.12)',
                     },
                   ]}>
                   <Ionicons
-                    name={isPositive ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'}
+                    name={isPositive ? 'arrow-down-circle' : 'arrow-up-circle'}
                     size={22}
                     color={isPositive ? '#10B981' : '#EF4444'}
                   />
                 </View>
 
                 <View style={styles.activityInfo}>
-                  <Text style={[styles.activityReason, { color: colors.text }]}>
-                    {item.reason || item.action.replace('_', ' ')}
+                  <Text style={[styles.activityReason, { color: colors.text }]} numberOfLines={1}>
+                    {item.reason || item.action.replace(/_/g, ' ')}
                   </Text>
                   <Text style={[styles.activityDate, { color: colors.textMuted }]}>
                     {new Date(item.created_at).toLocaleDateString(undefined, {
@@ -214,150 +329,214 @@ export default function MemberDashboard() {
                   </Text>
                 </View>
 
-                <Text
+                {/* Color-coded Status Badge */}
+                <View
                   style={[
-                    styles.activityDelta,
-                    { color: isPositive ? '#10B981' : '#EF4444' },
+                    styles.statusBadge,
+                    {
+                      backgroundColor: isPositive
+                        ? 'rgba(16, 185, 129, 0.12)'
+                        : 'rgba(239, 68, 68, 0.12)',
+                    },
                   ]}>
-                  {isPositive ? `+${item.points_delta}` : item.points_delta} pts
-                </Text>
-              </View>
+                  <Text style={[styles.statusBadgeText, { color: isPositive ? '#10B981' : '#EF4444' }]}>
+                    {isPositive ? `+${item.points_delta}` : item.points_delta} PTS
+                  </Text>
+                </View>
+              </TouchableOpacity>
             );
           })
         )}
       </ScrollView>
+
+      {/* Floating Bottom Sheet Drawer for Transaction Details */}
+      <BottomSheetDrawer
+        visible={!!selectedActivity}
+        onClose={() => setSelectedActivity(null)}>
+        {selectedActivity && (
+          <View style={styles.drawerBody}>
+            <View style={styles.drawerHeader}>
+              <View
+                style={[
+                  styles.drawerIconBg,
+                  {
+                    backgroundColor:
+                      selectedActivity.points_delta > 0
+                        ? 'rgba(16, 185, 129, 0.15)'
+                        : 'rgba(239, 68, 68, 0.15)',
+                  },
+                ]}>
+                <Ionicons
+                  name={selectedActivity.points_delta > 0 ? 'gift' : 'pricetag'}
+                  size={28}
+                  color={selectedActivity.points_delta > 0 ? '#10B981' : '#EF4444'}
+                />
+              </View>
+              <Text style={[styles.drawerTitle, { color: colors.text }]}>Activity Details</Text>
+            </View>
+
+            <View style={[styles.drawerDetailCard, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
+              <View style={styles.detailRow}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Action</Text>
+                <Text style={[styles.detailValue, { color: colors.text }]}>
+                  {selectedActivity.action.replace(/_/g, ' ').toUpperCase()}
+                </Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Description</Text>
+                <Text style={[styles.detailValue, { color: colors.text }]}>
+                  {selectedActivity.reason || 'N/A'}
+                </Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Points</Text>
+                <Text
+                  style={[
+                    styles.detailValue,
+                    {
+                      color: selectedActivity.points_delta > 0 ? '#10B981' : '#EF4444',
+                      fontWeight: '800',
+                    },
+                  ]}>
+                  {selectedActivity.points_delta > 0
+                    ? `+${selectedActivity.points_delta}`
+                    : selectedActivity.points_delta}{' '}
+                  PTS
+                </Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Date & Time</Text>
+                <Text style={[styles.detailValue, { color: colors.text }]}>
+                  {new Date(selectedActivity.created_at).toLocaleString()}
+                </Text>
+              </View>
+
+              <View style={[styles.detailRow, { borderBottomWidth: 0 }]}>
+                <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Reference</Text>
+                <Text style={[styles.detailValueMono, { color: colors.textMuted }]}>
+                  {selectedActivity.id.slice(0, 18)}...
+                </Text>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              style={[styles.drawerCloseBtn, { backgroundColor: colors.primary }]}
+              onPress={() => setSelectedActivity(null)}
+              activeOpacity={0.85}>
+              <Text style={styles.drawerCloseBtnText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </BottomSheetDrawer>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
+  screen: { flex: 1 },
   container: {
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 32,
   },
+
+  // Header
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 20,
   },
-  greetingText: {
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  nameText: {
-    fontSize: 24,
-    fontWeight: '800',
-  },
-  avatarButton: {
-    padding: 2,
-  },
+  greetingText: { fontSize: 14, fontWeight: '500' },
+  nameText: { fontSize: 24, fontWeight: '800' },
+  avatarButton: { padding: 2 },
   topAvatarImage: {
     width: 44,
     height: 44,
     borderRadius: 22,
     borderWidth: 2,
-    borderColor: '#F59E0B',
+    borderColor: '#10B981',
   },
   topAvatarFallback: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#F59E0B',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  topAvatarInitial: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#FFFFFF',
+  topAvatarInitial: { fontSize: 18, fontWeight: '800', color: '#FFFFFF' },
+
+  // Hero Card
+  pointsHeroCard: {
+    borderRadius: 22,
+    padding: 22,
+    borderWidth: 1,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 3,
   },
-  pointsCard: {
-    backgroundColor: '#1E1B4B',
-    borderRadius: 28,
-    padding: 24,
-    borderWidth: 1.2,
-    borderColor: '#3730A3',
-    marginBottom: 24,
-    shadowColor: '#4F46E5',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
-    elevation: 10,
+  heroTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
   },
-  tierBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+  tierStatusBadge: {
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 20,
-    marginBottom: 16,
+    borderRadius: 16,
   },
-  tierText: {
-    color: '#E0E7FF',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  balanceLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    color: '#A5B4FC',
-  },
+  tierStatusBadgeText: { color: '#10B981', fontSize: 12, fontWeight: '700' },
+  pointsLabelText: { fontSize: 11, fontWeight: '700', letterSpacing: 1 },
   balanceRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    marginVertical: 4,
+    marginBottom: 16,
   },
-  balanceNumber: {
-    fontSize: 52,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    marginRight: 8,
-  },
-  ptsUnit: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#818CF8',
-  },
-  cardActions: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 18,
-  },
+  balanceNumber: { fontSize: 48, fontWeight: '900', marginRight: 8 },
+  ptsUnit: { fontSize: 18, fontWeight: '800' },
+
+  // Progress Bar
+  progressContainer: { marginBottom: 18 },
+  progressBarTrack: { height: 8, borderRadius: 4, overflow: 'hidden', marginBottom: 6 },
+  progressBarFill: { height: '100%', borderRadius: 4 },
+  progressTextRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  progressSubText: { fontSize: 11, fontWeight: '500' },
+
+  // Card Buttons
+  cardActions: { flexDirection: 'row', gap: 12 },
   actionBtn: {
     flex: 1,
     flexDirection: 'row',
-    height: 46,
-    backgroundColor: '#4F46E5',
-    borderRadius: 23,
+    height: 48,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 6,
   },
-  actionBtnOutline: {
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-  },
-  actionBtnText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  shortcutsRow: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 28,
-  },
+  actionBtnOutline: { borderWidth: 1 },
+  actionBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+
+  // Shortcuts
+  shortcutsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
   shortcutCard: {
     flex: 1,
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 16,
     alignItems: 'center',
     borderWidth: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
   shortcutIconBg: {
     width: 44,
@@ -367,50 +546,65 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
-  shortcutTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  shortcutSub: {
-    fontSize: 11,
-    marginTop: 2,
-  },
-  feedHeaderRow: {
+  shortcutTitle: { fontSize: 14, fontWeight: '700' },
+  shortcutSub: { fontSize: 11, marginTop: 2 },
+
+  // Section Header
+  sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 14,
   },
-  feedTitle: {
-    fontSize: 18,
-    fontWeight: '800',
+  sectionTitle: { fontSize: 18, fontWeight: '800' },
+  refreshText: { fontSize: 13, fontWeight: '600' },
+
+  // Search Bar
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 22,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    height: 46,
+    marginBottom: 14,
   },
-  refreshText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  emptyCard: {
+  searchIcon: { marginRight: 8 },
+  searchInput: { flex: 1, fontSize: 14, fontWeight: '500' },
+  searchClearBtn: { padding: 4 },
+
+  // Category Pills
+  pillCategoryContainer: { gap: 8, paddingBottom: 16 },
+  categoryPill: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderRadius: 20,
+    borderWidth: 1,
+  },
+  categoryPillText: { fontSize: 13, fontWeight: '700' },
+
+  // Activity Cards
+  emptyCard: {
+    borderRadius: 22,
     padding: 32,
     alignItems: 'center',
     borderWidth: 1,
-  },
-  emptyText: {
-    fontSize: 16,
-    fontWeight: '700',
-    marginTop: 10,
-  },
-  emptySub: {
-    fontSize: 13,
     marginTop: 4,
   },
+  emptyText: { fontSize: 16, fontWeight: '700', marginTop: 10 },
+  emptySub: { fontSize: 13, marginTop: 4, textAlign: 'center' },
   activityCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 18,
+    borderRadius: 22,
     padding: 16,
     marginBottom: 10,
     borderWidth: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
   },
   activityIconBg: {
     width: 40,
@@ -420,19 +614,51 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 12,
   },
-  activityInfo: {
-    flex: 1,
+  activityInfo: { flex: 1, marginRight: 8 },
+  activityReason: { fontSize: 14, fontWeight: '600' },
+  activityDate: { fontSize: 11, marginTop: 2 },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14 },
+  statusBadgeText: { fontSize: 13, fontWeight: '800' },
+
+  // Bottom Sheet Drawer
+  drawerBody: { paddingVertical: 8 },
+  drawerHeader: { alignItems: 'center', marginBottom: 20 },
+  drawerIconBg: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 10,
   },
-  activityReason: {
+  drawerTitle: { fontSize: 20, fontWeight: '800' },
+  drawerDetailCard: {
+    borderRadius: 22,
+    padding: 16,
+    borderWidth: 1,
+    marginBottom: 20,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(148, 163, 184, 0.15)',
+  },
+  detailLabel: { fontSize: 13, fontWeight: '500' },
+  detailValue: {
     fontSize: 14,
     fontWeight: '600',
+    maxWidth: '60%',
+    textAlign: 'right',
   },
-  activityDate: {
-    fontSize: 11,
-    marginTop: 2,
+  detailValueMono: { fontSize: 12, fontFamily: 'monospace' },
+  drawerCloseBtn: {
+    height: 50,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  activityDelta: {
-    fontSize: 15,
-    fontWeight: '800',
-  },
+  drawerCloseBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
 });

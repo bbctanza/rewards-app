@@ -5,7 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  RefreshControl,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -14,20 +14,26 @@ import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/hooks/use-theme';
 
+const AVATAR_PALETTE = ['#3B82F6', '#10B981', '#6366F1', '#F59E0B', '#EC4899', '#8B5CF6'];
+function getAvatarBgColor(nameOrId?: string) {
+  if (!nameOrId) return AVATAR_PALETTE[0];
+  let sum = 0;
+  for (let i = 0; i < nameOrId.length; i++) sum += nameOrId.charCodeAt(i);
+  return AVATAR_PALETTE[sum % AVATAR_PALETTE.length];
+}
+
 export default function StaffDashboard() {
-  const { profile, signOut } = useAuth();
+  const { profile } = useAuth();
   const router = useRouter();
   const colors = useTheme();
 
   const [pointsToday, setPointsToday] = useState(0);
   const [pendingCount, setPendingCount] = useState(0);
-  const [memberCount, setmemberCount] = useState(0);
+  const [memberCount, setMemberCount] = useState(0);
   const [recentLogs, setRecentLogs] = useState<any[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
 
   const fetchDashboardStats = useCallback(async () => {
     try {
-      // 1. Calculate points awarded today
       const startOfDay = new Date();
       startOfDay.setHours(0, 0, 0, 0);
 
@@ -37,26 +43,23 @@ export default function StaffDashboard() {
         .gte('created_at', startOfDay.toISOString())
         .gt('points_delta', 0) as any);
 
-      const totalToday = (logsToday ?? []).reduce((acc: number, curr: any) => acc + (curr.points_delta || 0), 0);
+      const totalToday = (logsToday ?? []).reduce(
+        (acc: number, curr: any) => acc + (curr.points_delta || 0), 0
+      );
       setPointsToday(totalToday);
 
-      // 2. Count pending proof submissions
       const { count: pending } = await supabase
         .from('proof_submissions')
         .select('*', { count: 'exact', head: true })
         .eq('status', 'pending');
-
       setPendingCount(pending ?? 0);
 
-      // 3. Count total students
       const { count: students } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true })
         .eq('role', 'user');
+      setMemberCount(students ?? 0);
 
-      setmemberCount(students ?? 0);
-
-      // 4. Fetch recent staff audit logs
       const { data: logs } = await supabase
         .from('audit_logs')
         .select(`
@@ -68,19 +71,13 @@ export default function StaffDashboard() {
           recipient:profiles!recipient_id(display_name)
         `)
         .order('created_at', { ascending: false })
-        .limit(6);
+        .limit(8);
 
       if (logs) setRecentLogs(logs);
     } catch (err) {
       console.error('Error fetching staff dashboard stats:', err);
     }
   }, []);
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await fetchDashboardStats();
-    setRefreshing(false);
-  }, [fetchDashboardStats]);
 
   useEffect(() => {
     fetchDashboardStats();
@@ -90,109 +87,159 @@ export default function StaffDashboard() {
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView
         contentContainerStyle={styles.container}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor="#F59E0B"
-          />
-        }
         showsVerticalScrollIndicator={false}>
 
         {/* Top Header */}
         <View style={styles.headerRow}>
           <View>
             <View style={styles.roleBadge}>
-              <Text style={styles.roleBadgeText}>LEADER PORTAL</Text>
+              <Text style={styles.roleBadgeText}>STAFF</Text>
             </View>
             <Text style={[styles.nameText, { color: colors.text }]}>
-              {profile?.display_name ?? 'Leader'}
+              {profile?.display_name ?? 'Staff Member'}
             </Text>
           </View>
 
-          <TouchableOpacity style={styles.signOutButton} onPress={signOut}>
-            <Ionicons name="log-out-outline" size={22} color="#EF4444" />
+          <TouchableOpacity
+            style={styles.avatarButton}
+            onPress={() => router.push('/staff/profile')}
+            activeOpacity={0.8}>
+            {profile?.avatar_url ? (
+              <Image source={{ uri: profile.avatar_url }} style={styles.topAvatarImage} />
+            ) : (
+              <View
+                style={[
+                  styles.topAvatarFallback,
+                  { backgroundColor: getAvatarBgColor(profile?.display_name || profile?.id) },
+                ]}>
+                <Text style={styles.topAvatarInitial}>
+                  {profile?.display_name ? profile.display_name[0].toUpperCase() : 'S'}
+                </Text>
+              </View>
+            )}
           </TouchableOpacity>
         </View>
 
-        {/* Stats Overview Grid */}
-        <View style={styles.statsGrid}>
-          {/* Card 1: Points Awarded Today */}
-          <View style={styles.heroStatCard}>
-            <Text style={styles.heroStatLabel}>POINTS DISTRIBUTED TODAY</Text>
-            <View style={styles.heroStatValueRow}>
-              <Text style={styles.heroStatValue}>{pointsToday}</Text>
-              <Text style={styles.heroStatUnit}>PTS</Text>
+        {/* Hero Card (borderRadius: 22) */}
+        <View style={[styles.heroCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+          <View style={styles.heroTopRow}>
+            <Text style={[styles.heroLabel, { color: colors.textMuted }]}>DISTRIBUTED TODAY</Text>
+            <View style={styles.heroStatusBadge}>
+              <Text style={styles.heroStatusBadgeText}>Active Session</Text>
             </View>
-            <Text style={styles.heroStatSub}>Total volume distributed to students</Text>
           </View>
 
-          {/* Card 2: Pending Approvals */}
-          <TouchableOpacity
-            style={[styles.smallStatCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/staff/approval')}>
-            <View style={[styles.statIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]}>
-              <Ionicons name="time" size={22} color="#F59E0B" />
-            </View>
-            <Text style={[styles.statNumber, { color: colors.text }]}>{pendingCount}</Text>
-            <Text style={[styles.statLabel, { color: colors.textMuted }]}>Pending Approvals</Text>
-          </TouchableOpacity>
+          <View style={styles.heroValueRow}>
+            <Text style={[styles.heroValue, { color: colors.text }]}>{pointsToday}</Text>
+            <Text style={[styles.heroUnit, { color: '#3B82F6' }]}>PTS</Text>
+          </View>
 
-          {/* Card 3: Total Students */}
-          <TouchableOpacity
-            style={[styles.smallStatCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/staff/give-points')}>
-            <View style={[styles.statIconBg, { backgroundColor: 'rgba(99, 102, 241, 0.15)' }]}>
-              <Ionicons name="people" size={22} color="#818CF8" />
-            </View>
-            <Text style={[styles.statNumber, { color: colors.text }]}>{memberCount}</Text>
-            <Text style={[styles.statLabel, { color: colors.textMuted }]}>Registered Members</Text>
-          </TouchableOpacity>
+          <Text style={[styles.heroSub, { color: colors.textMuted }]}>
+            Total points awarded across quests & manual grants today
+          </Text>
+
+          <View style={styles.heroActionsRow}>
+            <TouchableOpacity
+              style={[styles.heroBtn, { backgroundColor: '#3B82F6' }]}
+              onPress={() => router.push('/staff/give-points')}
+              activeOpacity={0.85}>
+              <Ionicons name="flash-outline" size={18} color="#FFFFFF" />
+              <Text style={styles.heroBtnText}>Grant Points</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.heroBtn, styles.heroBtnOutline, { borderColor: colors.border, backgroundColor: colors.inputBackground }]}
+              onPress={() => router.push('/staff/approval')}
+              activeOpacity={0.85}>
+              <Ionicons name="checkmark-done-circle-outline" size={18} color={colors.text} />
+              <Text style={[styles.heroBtnText, { color: colors.text }]}>
+                Review ({pendingCount})
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
-        {/* Quick Actions */}
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Quick Actions</Text>
-        <View style={styles.actionRow}>
+        {/* Stats Row (borderRadius: 22) */}
+        <View style={styles.statsRow}>
           <TouchableOpacity
-            style={[styles.actionCard, { backgroundColor: '#F59E0B' }]}
+            style={[styles.statCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
             onPress={() => router.push('/staff/approval')}
             activeOpacity={0.85}>
-            <Ionicons name="checkmark-done-circle" size={24} color="#FFFFFF" />
-            <Text style={styles.actionCardTitle}>Approval Queue</Text>
-            <Text style={styles.actionCardSub}>{pendingCount} pending requests</Text>
+            <View style={[styles.statIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
+              <Ionicons name="time-outline" size={22} color="#F59E0B" />
+            </View>
+            <View style={styles.statTextContainer}>
+              <Text style={[styles.statNumber, { color: colors.text }]}>{pendingCount}</Text>
+              <Text style={[styles.statLabel, { color: colors.textMuted }]}>Pending Approvals</Text>
+            </View>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionCard, { backgroundColor: colors.primary }]}
+            style={[styles.statCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
             onPress={() => router.push('/staff/give-points')}
             activeOpacity={0.85}>
-            <Ionicons name="flash" size={24} color="#FFFFFF" />
-            <Text style={styles.actionCardTitle}>Give Points</Text>
-            <Text style={styles.actionCardSub}>Manual override</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.actionCard, { backgroundColor: '#8B5CF6' }]}
-            onPress={() => router.push('/staff/redemptions')}
-            activeOpacity={0.85}>
-            <Ionicons name="gift" size={24} color="#FFFFFF" />
-            <Text style={styles.actionCardTitle}>Reward Claims</Text>
-            <Text style={styles.actionCardSub}>Verify redemptions</Text>
+            <View style={[styles.statIconBg, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
+              <Ionicons name="people-outline" size={22} color="#3B82F6" />
+            </View>
+            <View style={styles.statTextContainer}>
+              <Text style={[styles.statNumber, { color: colors.text }]}>{memberCount}</Text>
+              <Text style={[styles.statLabel, { color: colors.textMuted }]}>Active Members</Text>
+            </View>
           </TouchableOpacity>
         </View>
 
-        {/* Recent Audit Log Activity */}
+        {/* Quick Shortcuts (borderRadius: 22) */}
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Quick Actions</Text>
+        <View style={styles.shortcutsRow}>
+          <TouchableOpacity
+            style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
+            onPress={() => router.push('/staff/approval')}
+            activeOpacity={0.85}>
+            <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
+              <Ionicons name="checkmark-circle-outline" size={24} color="#F59E0B" />
+            </View>
+            <Text style={[styles.shortcutTitle, { color: colors.text }]}>Approve</Text>
+            <Text style={[styles.shortcutSub, { color: colors.textMuted }]}>{pendingCount} pending</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
+            onPress={() => router.push('/staff/give-points')}
+            activeOpacity={0.85}>
+            <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
+              <Ionicons name="flash-outline" size={24} color="#3B82F6" />
+            </View>
+            <Text style={[styles.shortcutTitle, { color: colors.text }]}>Give Points</Text>
+            <Text style={[styles.shortcutSub, { color: colors.textMuted }]}>Manual award</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
+            onPress={() => router.push('/staff/redemptions')}
+            activeOpacity={0.85}>
+            <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(16, 185, 129, 0.12)' }]}>
+              <Ionicons name="ribbon-outline" size={24} color="#10B981" />
+            </View>
+            <Text style={[styles.shortcutTitle, { color: colors.text }]}>Claims</Text>
+            <Text style={[styles.shortcutSub, { color: colors.textMuted }]}>Fulfill code</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Recent Distribution Log */}
         <View style={styles.feedHeaderRow}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Recent Distribution Log</Text>
-          <TouchableOpacity onPress={onRefresh}>
-            <Text style={[styles.refreshText, { color: '#F59E0B' }]}>Refresh</Text>
+          <TouchableOpacity onPress={fetchDashboardStats}>
+            <Text style={[styles.refreshText, { color: '#3B82F6' }]}>Refresh</Text>
           </TouchableOpacity>
         </View>
 
         {recentLogs.length === 0 ? (
           <View style={[styles.emptyCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-            <Ionicons name="clipboard-outline" size={32} color={colors.textMuted} />
-            <Text style={[styles.emptyText, { color: colors.text }]}>No point distributions recorded</Text>
+            <Ionicons name="clipboard-outline" size={36} color={colors.textMuted} />
+            <Text style={[styles.emptyText, { color: colors.text }]}>No distributions recorded</Text>
+            <Text style={[styles.emptySub, { color: colors.textMuted }]}>
+              Points awarded by staff will appear here.
+            </Text>
           </View>
         ) : (
           recentLogs.map((item) => {
@@ -200,39 +247,45 @@ export default function StaffDashboard() {
             return (
               <View
                 key={item.id}
-                style={[styles.logRow, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+                style={[styles.logCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
                 <View
                   style={[
                     styles.logIconBg,
                     {
                       backgroundColor: isPositive
-                        ? 'rgba(16, 185, 129, 0.15)'
-                        : 'rgba(239, 68, 68, 0.15)',
+                        ? 'rgba(16, 185, 129, 0.12)'
+                        : 'rgba(239, 68, 68, 0.12)',
                     },
                   ]}>
                   <Ionicons
-                    name={isPositive ? 'add' : 'remove'}
-                    size={20}
+                    name={isPositive ? 'add-circle-outline' : 'remove-circle-outline'}
+                    size={22}
                     color={isPositive ? '#10B981' : '#EF4444'}
                   />
                 </View>
 
                 <View style={styles.logInfo}>
-                  <Text style={[styles.logRecipient, { color: colors.text }]}>
+                  <Text style={[styles.logRecipient, { color: colors.text }]} numberOfLines={1}>
                     {item.recipient?.display_name ?? 'Member'}
                   </Text>
-                  <Text style={[styles.logReason, { color: colors.textMuted }]}>
-                    {item.reason || item.action}
+                  <Text style={[styles.logReason, { color: colors.textMuted }]} numberOfLines={1}>
+                    {item.reason || item.action.replace(/_/g, ' ')}
                   </Text>
                 </View>
 
-                <Text
+                <View
                   style={[
-                    styles.logDelta,
-                    { color: isPositive ? '#10B981' : '#EF4444' },
+                    styles.statusBadge,
+                    {
+                      backgroundColor: isPositive
+                        ? 'rgba(16, 185, 129, 0.12)'
+                        : 'rgba(239, 68, 68, 0.12)',
+                    },
                   ]}>
-                  {isPositive ? `+${item.points_delta}` : item.points_delta} pts
-                </Text>
+                  <Text style={[styles.statusBadgeText, { color: isPositive ? '#10B981' : '#EF4444' }]}>
+                    {isPositive ? `+${item.points_delta}` : item.points_delta} PTS
+                  </Text>
+                </View>
               </View>
             );
           })
@@ -243,14 +296,14 @@ export default function StaffDashboard() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
+  screen: { flex: 1 },
   container: {
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 40,
   },
+
+  // Header
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -259,163 +312,176 @@ const styles = StyleSheet.create({
   },
   roleBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: 'rgba(59, 130, 246, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
     marginBottom: 4,
   },
   roleBadgeText: {
-    color: '#F59E0B',
+    color: '#3B82F6',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
-  nameText: {
-    fontSize: 24,
-    fontWeight: '800',
+  nameText: { fontSize: 24, fontWeight: '800' },
+  avatarButton: { padding: 2 },
+  topAvatarImage: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: '#3B82F6',
   },
-  signOutButton: {
-    padding: 8,
-    borderRadius: 20,
-    backgroundColor: 'rgba(239, 68, 68, 0.1)',
-  },
-  statsGrid: {
-    gap: 12,
-    marginBottom: 24,
-  },
-  heroStatCard: {
-    backgroundColor: '#78350F',
-    borderRadius: 24,
-    padding: 22,
-    borderWidth: 1.2,
-    borderColor: '#B45309',
-  },
-  heroStatLabel: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#FDE68A',
-    letterSpacing: 1,
-  },
-  heroStatValueRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    marginVertical: 4,
-  },
-  heroStatValue: {
-    fontSize: 48,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    marginRight: 6,
-  },
-  heroStatUnit: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#FCD34D',
-  },
-  heroStatSub: {
-    fontSize: 12,
-    color: '#FEF3C7',
-  },
-  smallStatCard: {
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  statIconBg: {
+  topAvatarFallback: {
     width: 44,
     height: 44,
     borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  statNumber: {
-    fontSize: 22,
-    fontWeight: '800',
+  topAvatarInitial: { fontSize: 18, fontWeight: '800', color: '#FFFFFF' },
+
+  // Hero Card
+  heroCard: {
+    borderRadius: 22,
+    padding: 22,
+    borderWidth: 1,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 3,
   },
-  statLabel: {
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    marginBottom: 14,
-  },
-  actionRow: {
+  heroTopRow: {
     flexDirection: 'row',
-    gap: 12,
-    marginBottom: 28,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
   },
-  actionCard: {
+  heroLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1 },
+  heroStatusBadge: {
+    backgroundColor: 'rgba(59, 130, 246, 0.12)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  heroStatusBadgeText: { color: '#3B82F6', fontSize: 11, fontWeight: '700' },
+  heroValueRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginBottom: 6,
+  },
+  heroValue: { fontSize: 48, fontWeight: '900', marginRight: 8 },
+  heroUnit: { fontSize: 18, fontWeight: '800' },
+  heroSub: { fontSize: 12, marginBottom: 18 },
+  heroActionsRow: { flexDirection: 'row', gap: 12 },
+  heroBtn: {
     flex: 1,
-    borderRadius: 20,
-    padding: 18,
+    flexDirection: 'row',
+    height: 48,
+    borderRadius: 22,
     justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
   },
-  actionCardTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    marginTop: 8,
+  heroBtnOutline: { borderWidth: 1 },
+  heroBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+
+  // Stats Row
+  statsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
+  statCard: {
+    flex: 1,
+    borderRadius: 22,
+    padding: 16,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 2,
   },
-  actionCardSub: {
-    fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.8)',
-    marginTop: 2,
+  statIconBg: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
+  statTextContainer: { flex: 1 },
+  statNumber: { fontSize: 22, fontWeight: '800' },
+  statLabel: { fontSize: 11, fontWeight: '500', marginTop: 2 },
+
+  // Shortcuts
+  sectionTitle: { fontSize: 18, fontWeight: '800', marginBottom: 14 },
+  shortcutsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
+  shortcutCard: {
+    flex: 1,
+    borderRadius: 22,
+    padding: 16,
+    alignItems: 'center',
+    borderWidth: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  shortcutIconBg: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  shortcutTitle: { fontSize: 14, fontWeight: '700' },
+  shortcutSub: { fontSize: 11, marginTop: 2 },
+
+  // Feed
   feedHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 14,
   },
-  refreshText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
+  refreshText: { fontSize: 13, fontWeight: '600' },
   emptyCard: {
-    borderRadius: 18,
-    padding: 28,
+    borderRadius: 22,
+    padding: 32,
     alignItems: 'center',
     borderWidth: 1,
   },
-  emptyText: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginTop: 8,
-  },
-  logRow: {
+  emptyText: { fontSize: 15, fontWeight: '700', marginTop: 8 },
+  emptySub: { fontSize: 12, marginTop: 2 },
+  logCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 8,
+    borderRadius: 22,
+    padding: 16,
+    marginBottom: 10,
     borderWidth: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    elevation: 1,
   },
   logIconBg: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
   },
-  logInfo: {
-    flex: 1,
-  },
-  logRecipient: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  logReason: {
-    fontSize: 12,
-    marginTop: 2,
-  },
-  logDelta: {
-    fontSize: 14,
-    fontWeight: '800',
-  },
+  logInfo: { flex: 1, marginRight: 8 },
+  logRecipient: { fontSize: 14, fontWeight: '700' },
+  logReason: { fontSize: 12, marginTop: 2 },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14 },
+  statusBadgeText: { fontSize: 13, fontWeight: '800' },
 });

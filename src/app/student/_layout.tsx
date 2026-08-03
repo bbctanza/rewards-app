@@ -1,16 +1,15 @@
-import React from 'react';
-import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/hooks/use-theme';
-import { Platform } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from "@/hooks/use-theme";
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
+import { Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function MemberLayout() {
   const colors = useTheme();
   const insets = useSafeAreaInsets();
 
   const bottomInset = Math.max(insets.bottom, 12);
-  const tabHeight = (Platform.OS === 'ios' ? 56 : 60) + bottomInset;
+  const tabHeight = (Platform.OS === "ios" ? 56 : 60) + bottomInset;
 
   return (
     <Tabs
@@ -28,16 +27,17 @@ export default function MemberLayout() {
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: {
           fontSize: 12,
-          fontWeight: '600',
+          fontWeight: "600",
         },
-      }}>
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: "Home",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'home' : 'home-outline'}
+              name={focused ? "home" : "home-outline"}
               size={24}
               color={color}
             />
@@ -47,10 +47,10 @@ export default function MemberLayout() {
       <Tabs.Screen
         name="quests"
         options={{
-          title: 'Quests',
+          title: "Quests",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'compass' : 'compass-outline'}
+              name={focused ? "compass" : "compass-outline"}
               size={24}
               color={color}
             />
@@ -60,10 +60,10 @@ export default function MemberLayout() {
       <Tabs.Screen
         name="rewards"
         options={{
-          title: 'Rewards',
+          title: "Rewards",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'trophy' : 'trophy-outline'}
+              name={focused ? "trophy" : "trophy-outline"}
               size={24}
               color={color}
             />
@@ -73,10 +73,10 @@ export default function MemberLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: "Profile",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'person' : 'person-outline'}
+              name={focused ? "person" : "person-outline"}
               size={24}
               color={color}
             />

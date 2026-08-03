@@ -1,39 +1,47 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/hooks/use-theme";
+import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useRouter } from "expo-router";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Alert,
-  RefreshControl,
-  Image,
-  Platform,
-  Modal,
-  TextInput,
-  ActivityIndicator,
-  BackHandler,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import QRCode from 'react-native-qrcode-svg';
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/hooks/use-theme';
+    ActivityIndicator,
+    Alert,
+    BackHandler,
+    Image,
+    Modal,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View
+} from "react-native";
+import QRCode from "react-native-qrcode-svg";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 interface MenuItem {
   id: string;
   title: string;
   icon: keyof typeof Ionicons.glyphMap;
   action: () => void;
-  group: 'settings' | 'activity';
+  group: "settings" | "activity";
   keywords: string[];
 }
 
-const RECENT_SEARCHES_KEY = '@recent_settings_searches_v1';
+const RECENT_SEARCHES_KEY = "@recent_settings_searches_v1";
 
-const AVATAR_PALETTE = ['#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#6366F1', '#14B8A6', '#F97316'];
+const AVATAR_PALETTE = [
+  "#8B5CF6",
+  "#EC4899",
+  "#F59E0B",
+  "#10B981",
+  "#3B82F6",
+  "#6366F1",
+  "#14B8A6",
+  "#F97316",
+];
 function getAvatarBgColor(nameOrId?: string) {
   if (!nameOrId) return AVATAR_PALETTE[0];
   let sum = 0;
@@ -47,13 +55,13 @@ export default function MemberProfileHub() {
   const colors = useTheme();
 
   const [refreshing, setRefreshing] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
 
   const [reportModalVisible, setReportModalVisible] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
-  const [issueText, setIssueText] = useState('');
+  const [issueText, setIssueText] = useState("");
   const [submittingIssue, setSubmittingIssue] = useState(false);
 
   // Intercept Back Button when Search is Active
@@ -61,13 +69,16 @@ export default function MemberProfileHub() {
     const onBackPress = () => {
       if (isSearchFocused || searchQuery) {
         setIsSearchFocused(false);
-        setSearchQuery('');
+        setSearchQuery("");
         return true; // Intercepted back action!
       }
       return false;
     };
 
-    const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      onBackPress,
+    );
     return () => subscription.remove();
   }, [isSearchFocused, searchQuery]);
 
@@ -88,7 +99,10 @@ export default function MemberProfileHub() {
   const saveRecentSearch = async (term: string) => {
     if (!term.trim()) return;
     const cleanTerm = term.trim();
-    const updated = [cleanTerm, ...recentSearches.filter(item => item !== cleanTerm)].slice(0, 5);
+    const updated = [
+      cleanTerm,
+      ...recentSearches.filter((item) => item !== cleanTerm),
+    ].slice(0, 5);
     setRecentSearches(updated);
     await AsyncStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
   };
@@ -105,16 +119,16 @@ export default function MemberProfileHub() {
   }, [refreshProfile]);
 
   const handleSignOut = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert("Sign Out", "Are you sure you want to sign out?", [
+      { text: "Cancel", style: "cancel" },
       {
-        text: 'Sign Out',
-        style: 'destructive',
+        text: "Sign Out",
+        style: "destructive",
         onPress: async () => {
           try {
             await signOut();
           } catch (e: any) {
-            Alert.alert('Error', e.message);
+            Alert.alert("Error", e.message);
           }
         },
       },
@@ -123,100 +137,154 @@ export default function MemberProfileHub() {
 
   const handleSendReport = () => {
     if (!issueText.trim()) {
-      Alert.alert('Empty Report', 'Please describe the issue before submitting.');
+      Alert.alert(
+        "Empty Report",
+        "Please describe the issue before submitting.",
+      );
       return;
     }
     setSubmittingIssue(true);
     setTimeout(() => {
       setSubmittingIssue(false);
       setReportModalVisible(false);
-      setIssueText('');
-      Alert.alert('Report Submitted', 'Thank you! Our support team has received your report.');
+      setIssueText("");
+      Alert.alert(
+        "Report Submitted",
+        "Thank you! Our support team has received your report.",
+      );
     }, 800);
   };
 
   const truncatedId = profile?.id
     ? `${profile.id.slice(0, 8)}...${profile.id.slice(-4)}`
-    : 'ID: Unknown';
+    : "ID: Unknown";
 
   // All Menu Items Definitions
   const allMenuItems: MenuItem[] = [
     {
-      id: 'security',
-      title: 'Security',
-      icon: 'lock-closed',
-      group: 'settings',
-      keywords: ['security', 'password', 'email', 'oauth', 'google', 'apple', 'discord', 'credentials'],
+      id: "security",
+      title: "Security",
+      icon: "lock-closed",
+      group: "settings",
+      keywords: [
+        "security",
+        "password",
+        "email",
+        "oauth",
+        "google",
+        "apple",
+        "discord",
+        "credentials",
+      ],
       action: () => {
-        saveRecentSearch('Security');
+        saveRecentSearch("Security");
         setIsSearchFocused(false);
-        setSearchQuery('');
-        router.push('/student/profile/security');
+        setSearchQuery("");
+        router.push("/student/profile/security");
       },
     },
     {
-      id: 'notification',
-      title: 'Notification Preferences',
-      icon: 'notifications',
-      group: 'settings',
-      keywords: ['notification', 'alerts', 'push', 'quest approval', 'milestone', 'messages'],
+      id: "notification",
+      title: "Notification Preferences",
+      icon: "notifications",
+      group: "settings",
+      keywords: [
+        "notification",
+        "alerts",
+        "push",
+        "quest approval",
+        "milestone",
+        "messages",
+      ],
       action: () => {
-        saveRecentSearch('Notification Preferences');
+        saveRecentSearch("Notification Preferences");
         setIsSearchFocused(false);
-        setSearchQuery('');
-        router.push('/student/profile/notifications');
+        setSearchQuery("");
+        router.push("/student/profile/notifications");
       },
     },
     {
-      id: 'appearance',
-      title: 'Appearance & Theme',
-      icon: 'color-palette',
-      group: 'settings',
-      keywords: ['appearance', 'theme', 'dark mode', 'light', 'oled', 'haptics', 'color'],
+      id: "appearance",
+      title: "Appearance & Theme",
+      icon: "color-palette",
+      group: "settings",
+      keywords: [
+        "appearance",
+        "theme",
+        "dark mode",
+        "light",
+        "oled",
+        "haptics",
+        "color",
+      ],
       action: () => {
-        saveRecentSearch('Appearance & Theme');
+        saveRecentSearch("Appearance & Theme");
         setIsSearchFocused(false);
-        setSearchQuery('');
-        router.push('/student/profile/appearance');
+        setSearchQuery("");
+        router.push("/student/profile/appearance");
       },
     },
     {
-      id: 'history',
-      title: 'Transaction History',
-      icon: 'time',
-      group: 'activity',
-      keywords: ['transaction', 'history', 'points', 'ledger', 'logs', 'audit', 'earned'],
+      id: "history",
+      title: "Transaction History",
+      icon: "time",
+      group: "activity",
+      keywords: [
+        "transaction",
+        "history",
+        "points",
+        "ledger",
+        "logs",
+        "audit",
+        "earned",
+      ],
       action: () => {
-        saveRecentSearch('Transaction History');
+        saveRecentSearch("Transaction History");
         setIsSearchFocused(false);
-        setSearchQuery('');
-        router.push('/student/profile/history');
+        setSearchQuery("");
+        router.push("/student/profile/history");
       },
     },
     {
-      id: 'report',
-      title: 'Report an Issue',
-      icon: 'bug',
-      group: 'activity',
-      keywords: ['report', 'issue', 'bug', 'feedback', 'help', 'problem', 'support'],
+      id: "report",
+      title: "Report an Issue",
+      icon: "bug",
+      group: "activity",
+      keywords: [
+        "report",
+        "issue",
+        "bug",
+        "feedback",
+        "help",
+        "problem",
+        "support",
+      ],
       action: () => {
-        saveRecentSearch('Report an Issue');
+        saveRecentSearch("Report an Issue");
         setIsSearchFocused(false);
-        setSearchQuery('');
+        setSearchQuery("");
         setReportModalVisible(true);
       },
     },
     {
-      id: 'faq',
-      title: 'FAQ & Support',
-      icon: 'help-circle',
-      group: 'activity',
-      keywords: ['faq', 'help', 'support', 'questions', 'version', 'about', 'how to'],
+      id: "faq",
+      title: "FAQ & Support",
+      icon: "help-circle",
+      group: "activity",
+      keywords: [
+        "faq",
+        "help",
+        "support",
+        "questions",
+        "version",
+        "about",
+        "how to",
+      ],
       action: () => {
-        saveRecentSearch('FAQ & Support');
+        saveRecentSearch("FAQ & Support");
         setIsSearchFocused(false);
-        setSearchQuery('');
-        router.push('/student/profile/about');
+        setSearchQuery("");
+        router.push("/student/profile/about");
       },
     },
   ];
@@ -231,40 +299,62 @@ export default function MemberProfileHub() {
     if (!searchQuery.trim()) return [];
     const query = searchQuery.toLowerCase().trim();
     return allMenuItems.filter(
-      item =>
+      (item) =>
         item.title.toLowerCase().includes(query) ||
-        item.keywords.some(k => k.toLowerCase().includes(query))
+        item.keywords.some((k) => k.toLowerCase().includes(query)),
     );
   }, [searchQuery]);
 
   const filteredSettingsItems = useMemo(() => {
-    if (searchQuery.trim()) return searchResults.filter(item => item.group === 'settings');
-    return allMenuItems.filter(item => item.group === 'settings');
+    if (searchQuery.trim())
+      return searchResults.filter((item) => item.group === "settings");
+    return allMenuItems.filter((item) => item.group === "settings");
   }, [searchQuery, searchResults]);
 
   const filteredActivityItems = useMemo(() => {
-    if (searchQuery.trim()) return searchResults.filter(item => item.group === 'activity');
-    return allMenuItems.filter(item => item.group === 'activity');
+    if (searchQuery.trim())
+      return searchResults.filter((item) => item.group === "activity");
+    return allMenuItems.filter((item) => item.group === "activity");
   }, [searchQuery, searchResults]);
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
-      <View style={{ flex: 1, position: 'relative' }}>
+    <SafeAreaView
+      style={[styles.screen, { backgroundColor: colors.background }]}
+    >
+      <View style={{ flex: 1, position: "relative" }}>
         <ScrollView
           contentContainerStyle={styles.container}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+            />
           }
-          showsVerticalScrollIndicator={false}>
-
+          showsVerticalScrollIndicator={false}
+        >
           {/* Page Title Header */}
           <View style={styles.headerTitleContainer}>
-            <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>Settings</Text>
+            <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>
+              Settings
+            </Text>
           </View>
 
           {/* Functional Search Bar Input */}
-          <View style={[styles.searchBar, { backgroundColor: colors.inputBackground, borderColor: isSearchFocused ? colors.text : colors.border }]}>
-            <Ionicons name="search-outline" size={20} color={isSearchFocused ? colors.text : colors.textMuted} />
+          <View
+            style={[
+              styles.searchBar,
+              {
+                backgroundColor: colors.inputBackground,
+                borderColor: isSearchFocused ? colors.text : colors.border,
+              },
+            ]}
+          >
+            <Ionicons
+              name="search-outline"
+              size={20}
+              color={isSearchFocused ? colors.text : colors.textMuted}
+            />
             <TextInput
               style={[styles.searchInput, { color: colors.text }]}
               placeholder="Search settings..."
@@ -274,62 +364,113 @@ export default function MemberProfileHub() {
               onFocus={() => setIsSearchFocused(true)}
             />
             {searchQuery ? (
-              <TouchableOpacity onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+              <TouchableOpacity onPress={() => setSearchQuery("")}>
+                <Ionicons
+                  name="close-circle"
+                  size={18}
+                  color={colors.textMuted}
+                />
               </TouchableOpacity>
             ) : isSearchFocused ? (
-              <TouchableOpacity onPress={() => {
-                setIsSearchFocused(false);
-                setSearchQuery('');
-              }}>
-                <Text style={[styles.cancelSearchText, { color: colors.text }]}>Cancel</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setIsSearchFocused(false);
+                  setSearchQuery("");
+                }}
+              >
+                <Text style={[styles.cancelSearchText, { color: colors.text }]}>
+                  Cancel
+                </Text>
               </TouchableOpacity>
             ) : null}
           </View>
 
           {/* Custom Profile Card */}
-          <View style={[styles.profileCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+          <View
+            style={[
+              styles.profileCard,
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
+            ]}
+          >
             {/* Top User Info Section */}
             <TouchableOpacity
               style={styles.topProfileSection}
-              onPress={() => router.push('/student/profile/edit')}
-              activeOpacity={0.7}>
+              onPress={() => router.push("/student/profile/edit")}
+              activeOpacity={0.7}
+            >
               {profile?.avatar_url ? (
-                <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} />
+                <Image
+                  source={{ uri: profile.avatar_url }}
+                  style={styles.avatarImage}
+                />
               ) : (
-                <View style={[styles.avatarCircle, { backgroundColor: getAvatarBgColor(profile?.display_name || profile?.id) }]}>
+                <View
+                  style={[
+                    styles.avatarCircle,
+                    {
+                      backgroundColor: getAvatarBgColor(
+                        profile?.display_name || profile?.id,
+                      ),
+                    },
+                  ]}
+                >
                   <Text style={styles.avatarInitial}>
-                    {profile?.display_name ? profile.display_name[0].toUpperCase() : 'M'}
+                    {profile?.display_name
+                      ? profile.display_name[0].toUpperCase()
+                      : "M"}
                   </Text>
                 </View>
               )}
 
               <View style={styles.profileTextContainer}>
-                <Text style={[styles.displayName, { color: colors.text }]} numberOfLines={1}>
-                  {profile?.display_name ?? 'Member'}
+                <Text
+                  style={[styles.displayName, { color: colors.text }]}
+                  numberOfLines={1}
+                >
+                  {profile?.display_name ?? "Member"}
                 </Text>
-                
+
                 <View style={styles.emailRow}>
-                  <Ionicons name="mail-outline" size={14} color={colors.textMuted} />
-                  <Text style={[styles.emailText, { color: colors.textMuted }]} numberOfLines={1}>
-                    {user?.email ?? 'member@rewards.app'}
+                  <Ionicons
+                    name="mail-outline"
+                    size={14}
+                    color={colors.textMuted}
+                  />
+                  <Text
+                    style={[styles.emailText, { color: colors.textMuted }]}
+                    numberOfLines={1}
+                  >
+                    {user?.email ?? "member@rewards.app"}
                   </Text>
                 </View>
               </View>
 
-              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+              <Ionicons
+                name="chevron-forward"
+                size={20}
+                color={colors.textMuted}
+              />
             </TouchableOpacity>
 
-            <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
+            <View
+              style={[styles.cardDivider, { backgroundColor: colors.border }]}
+            />
 
             {/* Bottom ID & QR Trigger Section */}
             <TouchableOpacity
               style={styles.bottomQrSection}
               onPress={() => setShowQrModal(true)}
-              activeOpacity={0.7}>
+              activeOpacity={0.7}
+            >
               <View style={styles.idRow}>
                 <Ionicons name="key" size={20} color={colors.text} />
-                <Text style={[styles.idText, { color: colors.text }]} numberOfLines={1}>
+                <Text
+                  style={[styles.idText, { color: colors.text }]}
+                  numberOfLines={1}
+                >
                   {truncatedId}
                 </Text>
               </View>
@@ -344,23 +485,51 @@ export default function MemberProfileHub() {
           {filteredSettingsItems.length > 0 && (
             <View style={styles.groupSection}>
               <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                {searchQuery.trim() ? 'Settings Results' : 'Settings & Preferences'}
+                {searchQuery.trim()
+                  ? "Settings Results"
+                  : "Settings & Preferences"}
               </Text>
-              <View style={[styles.menuGroupCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+              <View
+                style={[
+                  styles.menuGroupCard,
+                  {
+                    backgroundColor: colors.cardBackground,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
                 {filteredSettingsItems.map((item, index) => (
                   <React.Fragment key={item.id}>
                     <TouchableOpacity
                       style={styles.menuRow}
                       onPress={item.action}
-                      activeOpacity={0.7}>
+                      activeOpacity={0.7}
+                    >
                       <View style={styles.menuRowLeft}>
-                        <Ionicons name={item.icon} size={20} color={colors.text} />
-                        <Text style={[styles.menuRowTitle, { color: colors.text }]}>{item.title}</Text>
+                        <Ionicons
+                          name={item.icon}
+                          size={20}
+                          color={colors.text}
+                        />
+                        <Text
+                          style={[styles.menuRowTitle, { color: colors.text }]}
+                        >
+                          {item.title}
+                        </Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                      <Ionicons
+                        name="chevron-forward"
+                        size={18}
+                        color={colors.textMuted}
+                      />
                     </TouchableOpacity>
                     {index < filteredSettingsItems.length - 1 && (
-                      <View style={[styles.groupDivider, { backgroundColor: colors.border }]} />
+                      <View
+                        style={[
+                          styles.groupDivider,
+                          { backgroundColor: colors.border },
+                        ]}
+                      />
                     )}
                   </React.Fragment>
                 ))}
@@ -372,23 +541,51 @@ export default function MemberProfileHub() {
           {filteredActivityItems.length > 0 && (
             <View style={styles.groupSection}>
               <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                {searchQuery.trim() ? 'Activity & Support Results' : 'Activity & Support'}
+                {searchQuery.trim()
+                  ? "Activity & Support Results"
+                  : "Activity & Support"}
               </Text>
-              <View style={[styles.menuGroupCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+              <View
+                style={[
+                  styles.menuGroupCard,
+                  {
+                    backgroundColor: colors.cardBackground,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
                 {filteredActivityItems.map((item, index) => (
                   <React.Fragment key={item.id}>
                     <TouchableOpacity
                       style={styles.menuRow}
                       onPress={item.action}
-                      activeOpacity={0.7}>
+                      activeOpacity={0.7}
+                    >
                       <View style={styles.menuRowLeft}>
-                        <Ionicons name={item.icon} size={20} color={colors.text} />
-                        <Text style={[styles.menuRowTitle, { color: colors.text }]}>{item.title}</Text>
+                        <Ionicons
+                          name={item.icon}
+                          size={20}
+                          color={colors.text}
+                        />
+                        <Text
+                          style={[styles.menuRowTitle, { color: colors.text }]}
+                        >
+                          {item.title}
+                        </Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                      <Ionicons
+                        name="chevron-forward"
+                        size={18}
+                        color={colors.textMuted}
+                      />
                     </TouchableOpacity>
                     {index < filteredActivityItems.length - 1 && (
-                      <View style={[styles.groupDivider, { backgroundColor: colors.border }]} />
+                      <View
+                        style={[
+                          styles.groupDivider,
+                          { backgroundColor: colors.border },
+                        ]}
+                      />
                     )}
                   </React.Fragment>
                 ))}
@@ -397,18 +594,28 @@ export default function MemberProfileHub() {
           )}
 
           {/* NO SEARCH RESULTS FALLBACK */}
-          {searchQuery.trim() && filteredSettingsItems.length === 0 && filteredActivityItems.length === 0 && (
-            <View style={styles.noResultsCard}>
-              <Ionicons name="search" size={40} color={colors.textMuted} />
-              <Text style={[styles.noResultsTitle, { color: colors.text }]}>No Settings Found</Text>
-              <Text style={[styles.noResultsSub, { color: colors.textMuted }]}>
-                No matching settings for "{searchQuery}"
-              </Text>
-            </View>
-          )}
+          {searchQuery.trim() &&
+            filteredSettingsItems.length === 0 &&
+            filteredActivityItems.length === 0 && (
+              <View style={styles.noResultsCard}>
+                <Ionicons name="search" size={40} color={colors.textMuted} />
+                <Text style={[styles.noResultsTitle, { color: colors.text }]}>
+                  No Settings Found
+                </Text>
+                <Text
+                  style={[styles.noResultsSub, { color: colors.textMuted }]}
+                >
+                  No matching settings for "{searchQuery}"
+                </Text>
+              </View>
+            )}
 
           {/* Sign Out Button */}
-          <TouchableOpacity style={styles.signOutBtn} onPress={handleSignOut} activeOpacity={0.8}>
+          <TouchableOpacity
+            style={styles.signOutBtn}
+            onPress={handleSignOut}
+            activeOpacity={0.8}
+          >
             <Ionicons name="log-out-outline" size={20} color="#EF4444" />
             <Text style={styles.signOutText}>Sign Out</Text>
           </TouchableOpacity>
@@ -416,20 +623,37 @@ export default function MemberProfileHub() {
 
         {/* ABSOLUTELY POSITIONED FLOATING HOVER SUGGESTIONS PANEL */}
         {isSearchFocused && !searchQuery.trim() && (
-          <View style={[styles.floatingSuggestionsPanel, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-            
+          <View
+            style={[
+              styles.floatingSuggestionsPanel,
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
+            ]}
+          >
             {/* 1. RECENT SEARCHES (UP TO 5 ITEMS) */}
             {recentSearches.length > 0 && (
               <View style={styles.suggestionSection}>
                 <View style={styles.suggestionSectionHeader}>
-                  <Text style={[styles.suggestionSectionTitle, { color: colors.textMuted }]}>Recent Searches</Text>
+                  <Text
+                    style={[
+                      styles.suggestionSectionTitle,
+                      { color: colors.textMuted },
+                    ]}
+                  >
+                    Recent Searches
+                  </Text>
                   <TouchableOpacity onPress={clearRecentSearches}>
                     <Text style={styles.clearHistoryText}>Clear</Text>
                   </TouchableOpacity>
                 </View>
 
                 {recentSearches.map((term, idx) => {
-                  const targetItem = allMenuItems.find(m => m.title.toLowerCase() === term.toLowerCase()) || allMenuItems[0];
+                  const targetItem =
+                    allMenuItems.find(
+                      (m) => m.title.toLowerCase() === term.toLowerCase(),
+                    ) || allMenuItems[0];
                   return (
                     <TouchableOpacity
                       key={`recent-${idx}`}
@@ -437,28 +661,61 @@ export default function MemberProfileHub() {
                       onPress={() => {
                         setSearchQuery(term);
                         targetItem.action();
-                      }}>
+                      }}
+                    >
                       <Ionicons name="time" size={18} color={colors.text} />
-                      <Text style={[styles.suggestionText, { color: colors.text }]}>{term}</Text>
-                      <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+                      <Text
+                        style={[styles.suggestionText, { color: colors.text }]}
+                      >
+                        {term}
+                      </Text>
+                      <Ionicons
+                        name="chevron-forward"
+                        size={14}
+                        color={colors.textMuted}
+                      />
                     </TouchableOpacity>
                   );
                 })}
-                <View style={[styles.groupDivider, { backgroundColor: colors.border, marginVertical: 10 }]} />
+                <View
+                  style={[
+                    styles.groupDivider,
+                    { backgroundColor: colors.border, marginVertical: 10 },
+                  ]}
+                />
               </View>
             )}
 
             {/* 2. SUGGESTED SETTINGS (5 POPULAR MONOCHROME ITEMS) */}
             <View style={styles.suggestionSection}>
-              <Text style={[styles.suggestionSectionTitle, { color: colors.textMuted }]}>Suggested Settings</Text>
+              <Text
+                style={[
+                  styles.suggestionSectionTitle,
+                  { color: colors.textMuted },
+                ]}
+              >
+                Suggested Settings
+              </Text>
               {popularSuggestions.map((item) => (
                 <TouchableOpacity
                   key={`suggested-${item.id}`}
                   style={styles.suggestionRow}
-                  onPress={item.action}>
+                  onPress={item.action}
+                >
                   <Ionicons name={item.icon} size={18} color={colors.text} />
-                  <Text style={[styles.suggestionText, { color: colors.text, flex: 1 }]}>{item.title}</Text>
-                  <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+                  <Text
+                    style={[
+                      styles.suggestionText,
+                      { color: colors.text, flex: 1 },
+                    ]}
+                  >
+                    {item.title}
+                  </Text>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={colors.textMuted}
+                  />
                 </TouchableOpacity>
               ))}
             </View>
@@ -469,14 +726,31 @@ export default function MemberProfileHub() {
       {/* Report an Issue Modal */}
       <Modal visible={reportModalVisible} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-            <Text style={[styles.modalTitle, { color: colors.text }]}>Report an Issue 🐛</Text>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <Text style={[styles.modalTitle, { color: colors.text }]}>
+              Report an Issue 🐛
+            </Text>
             <Text style={[styles.modalSubtitle, { color: colors.textMuted }]}>
               Found a bug or problem? Let us know so we can fix it quickly!
             </Text>
 
             <TextInput
-              style={[styles.modalInput, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.text }]}
+              style={[
+                styles.modalInput,
+                {
+                  backgroundColor: colors.inputBackground,
+                  borderColor: colors.border,
+                  color: colors.text,
+                },
+              ]}
               placeholder="Describe the issue here..."
               placeholderTextColor={colors.textMuted}
               multiline
@@ -487,19 +761,28 @@ export default function MemberProfileHub() {
 
             <View style={styles.modalActions}>
               <TouchableOpacity
-                style={[styles.modalBtn, { backgroundColor: colors.inputBackground }]}
-                onPress={() => setReportModalVisible(false)}>
-                <Text style={[styles.modalBtnText, { color: colors.text }]}>Cancel</Text>
+                style={[
+                  styles.modalBtn,
+                  { backgroundColor: colors.inputBackground },
+                ]}
+                onPress={() => setReportModalVisible(false)}
+              >
+                <Text style={[styles.modalBtnText, { color: colors.text }]}>
+                  Cancel
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={[styles.modalBtn, { backgroundColor: colors.primary }]}
                 onPress={handleSendReport}
-                disabled={submittingIssue}>
+                disabled={submittingIssue}
+              >
                 {submittingIssue ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <Text style={[styles.modalBtnText, { color: '#FFFFFF' }]}>Submit Report</Text>
+                  <Text style={[styles.modalBtnText, { color: "#FFFFFF" }]}>
+                    Submit Report
+                  </Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -510,12 +793,26 @@ export default function MemberProfileHub() {
       {/* QR Code Pass Modal */}
       <Modal visible={showQrModal} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalCard, styles.qrCardModal, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-            <TouchableOpacity style={styles.modalCloseBtn} onPress={() => setShowQrModal(false)}>
+          <View
+            style={[
+              styles.modalCard,
+              styles.qrCardModal,
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <TouchableOpacity
+              style={styles.modalCloseBtn}
+              onPress={() => setShowQrModal(false)}
+            >
               <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
 
-            <Text style={[styles.modalTitle, { color: colors.text }]}>Member ID Pass</Text>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>
+              Member ID Pass
+            </Text>
             <Text style={[styles.qrModalSubtitle, { color: colors.textMuted }]}>
               Show this QR code to leaders to receive points
             </Text>
@@ -527,7 +824,7 @@ export default function MemberProfileHub() {
                     id: profile.id,
                     name: profile.display_name,
                     role: profile.role,
-                    type: 'rewards_user_id',
+                    type: "rewards_user_id",
                   })}
                   size={180}
                   backgroundColor="#FFFFFF"
@@ -560,19 +857,19 @@ const styles = StyleSheet.create({
   },
   mainHeaderTitle: {
     fontSize: 34,
-    fontWeight: '800',
-    fontFamily: 'Inter_800ExtraBold',
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     letterSpacing: -0.5,
   },
   mainHeaderSub: {
     fontSize: 16,
-    fontWeight: '500',
-    fontFamily: 'Inter_500Medium',
+    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
     marginTop: 2,
   },
   searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 18,
@@ -583,17 +880,17 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 16,
-    fontWeight: '500',
-    fontFamily: 'Inter_500Medium',
+    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
     padding: 0,
   },
   cancelSearchText: {
     fontSize: 14,
-    fontWeight: '700',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   floatingSuggestionsPanel: {
-    position: 'absolute',
+    position: "absolute",
     top: 118,
     left: 20,
     right: 20,
@@ -602,7 +899,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 18,
     borderWidth: 1,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.2,
     shadowRadius: 16,
@@ -611,59 +908,59 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   suggestionSectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 10,
   },
   suggestionSectionTitle: {
     fontSize: 11,
-    fontWeight: '800',
-    fontFamily: 'Inter_700Bold',
-    textTransform: 'uppercase',
+    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
+    textTransform: "uppercase",
     letterSpacing: 0.5,
     marginBottom: 10,
   },
   clearHistoryText: {
     fontSize: 12,
-    fontWeight: '700',
-    fontFamily: 'Inter_700Bold',
-    color: '#EF4444',
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
+    color: "#EF4444",
   },
   suggestionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingVertical: 12,
     gap: 12,
   },
   suggestionText: {
     fontSize: 15,
-    fontWeight: '600',
-    fontFamily: 'Inter_600SemiBold',
+    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   profileCard: {
     borderRadius: 24,
     padding: 20,
     borderWidth: 1,
     marginBottom: 14,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
     elevation: 3,
   },
   topProfileSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingBottom: 16,
   },
   avatarCircle: {
     width: 58,
     height: 58,
     borderRadius: 29,
-    backgroundColor: '#F59E0B',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#F59E0B",
+    justifyContent: "center",
+    alignItems: "center",
     marginRight: 14,
   },
   avatarImage: {
@@ -674,58 +971,58 @@ const styles = StyleSheet.create({
   },
   avatarInitial: {
     fontSize: 26,
-    fontWeight: '800',
-    fontFamily: 'Inter_800ExtraBold',
-    color: '#FFFFFF',
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
+    color: "#FFFFFF",
   },
   profileTextContainer: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   displayName: {
     fontSize: 19,
-    fontWeight: '800',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
     marginBottom: 4,
   },
   emailRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
   },
   emailText: {
     fontSize: 13,
-    fontWeight: '500',
-    fontFamily: 'Inter_500Medium',
+    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
   },
   cardDivider: {
     height: 1,
     opacity: 0.6,
   },
   bottomQrSection: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingTop: 16,
   },
   idRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
   },
   idText: {
     fontSize: 14,
-    fontWeight: '700',
-    fontFamily: 'Inter_600SemiBold',
+    fontWeight: "700",
+    fontFamily: "Inter_600SemiBold",
   },
   qrBadge: {
     padding: 4,
   },
   pointsPillBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(245, 158, 11, 0.15)",
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 16,
@@ -733,18 +1030,18 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   pointsPillText: {
-    color: '#F59E0B',
+    color: "#F59E0B",
     fontSize: 14,
-    fontWeight: '800',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
   },
   groupSection: {
     marginBottom: 8,
   },
   sectionTitle: {
     fontSize: 15,
-    fontWeight: '800',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
     marginBottom: 10,
   },
   menuGroupCard: {
@@ -753,28 +1050,28 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderWidth: 1,
     marginBottom: 14,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 8,
     elevation: 2,
   },
   menuRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingVertical: 16,
   },
   menuRowLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 14,
     flex: 1,
   },
   menuRowTitle: {
     fontSize: 16,
-    fontWeight: '600',
-    fontFamily: 'Inter_600SemiBold',
+    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   groupDivider: {
     height: 1,
@@ -782,60 +1079,60 @@ const styles = StyleSheet.create({
   },
   noResultsCard: {
     padding: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   noResultsTitle: {
     fontSize: 17,
-    fontWeight: '800',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
     marginTop: 12,
     marginBottom: 4,
   },
   noResultsSub: {
     fontSize: 13,
-    fontFamily: 'Inter_500Medium',
+    fontFamily: "Inter_500Medium",
   },
   signOutBtn: {
-    flexDirection: 'row',
+    flexDirection: "row",
     height: 52,
     borderRadius: 20,
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    backgroundColor: "rgba(239, 68, 68, 0.12)",
     borderWidth: 1.2,
-    borderColor: 'rgba(239, 68, 68, 0.3)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    borderColor: "rgba(239, 68, 68, 0.3)",
+    justifyContent: "center",
+    alignItems: "center",
     gap: 8,
     marginTop: 8,
   },
   signOutText: {
-    color: '#EF4444',
+    color: "#EF4444",
     fontSize: 15,
-    fontWeight: '700',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: "rgba(0,0,0,0.6)",
     paddingHorizontal: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   modalCard: {
-    width: '100%',
+    width: "100%",
     borderRadius: 24,
     padding: 20,
     borderWidth: 1,
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: '800',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
     marginBottom: 6,
   },
   modalSubtitle: {
     fontSize: 13,
-    fontFamily: 'Inter_500Medium',
+    fontFamily: "Inter_500Medium",
     marginBottom: 16,
   },
   modalInput: {
@@ -843,14 +1140,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     fontSize: 15,
-    fontFamily: 'Inter_500Medium',
+    fontFamily: "Inter_500Medium",
     height: 100,
-    textAlignVertical: 'top',
+    textAlignVertical: "top",
     marginBottom: 20,
   },
   modalActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
+    flexDirection: "row",
+    justifyContent: "flex-end",
     gap: 12,
   },
   modalBtn: {
@@ -860,32 +1157,32 @@ const styles = StyleSheet.create({
   },
   modalBtnText: {
     fontSize: 14,
-    fontWeight: '700',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   qrCardModal: {
-    alignItems: 'center',
-    position: 'relative',
+    alignItems: "center",
+    position: "relative",
     paddingVertical: 28,
   },
   modalCloseBtn: {
-    position: 'absolute',
+    position: "absolute",
     top: 16,
     right: 16,
   },
   qrModalSubtitle: {
     fontSize: 13,
-    fontFamily: 'Inter_500Medium',
+    fontFamily: "Inter_500Medium",
     marginBottom: 20,
   },
   qrWrapper: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     marginBottom: 14,
   },
   qrCodeIdText: {
     fontSize: 12,
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: "Inter_600SemiBold",
   },
 });
