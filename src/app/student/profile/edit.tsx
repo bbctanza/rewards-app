@@ -1,26 +1,35 @@
-import React, { useState } from 'react';
+import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/hooks/use-theme";
+import { supabase } from "@/lib/supabase";
+import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-  Alert,
-  ActivityIndicator,
-  Platform,
-  Image,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
-import QRCode from 'react-native-qrcode-svg';
-import { useAuth } from '@/context/AuthContext';
-import { supabase } from '@/lib/supabase';
-import { useTheme } from '@/hooks/use-theme';
+    ActivityIndicator,
+    Alert,
+    Image,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
+import QRCode from "react-native-qrcode-svg";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-const AVATAR_PALETTE = ['#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#6366F1', '#14B8A6', '#F97316'];
+const AVATAR_PALETTE = [
+  "#8B5CF6",
+  "#EC4899",
+  "#F59E0B",
+  "#10B981",
+  "#3B82F6",
+  "#6366F1",
+  "#14B8A6",
+  "#F97316",
+];
 function getAvatarBgColor(nameOrId?: string) {
   if (!nameOrId) return AVATAR_PALETTE[0];
   let sum = 0;
@@ -30,24 +39,28 @@ function getAvatarBgColor(nameOrId?: string) {
 
 export default function ProfileEditScreen() {
   const router = useRouter();
-  const { profile, refreshProfile } = useAuth();
+  const { profile, user, refreshProfile } = useAuth();
   const colors = useTheme();
 
-  const [displayName, setDisplayName] = useState(profile?.display_name || '');
-  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url || '');
+  const [displayName, setDisplayName] = useState(profile?.display_name || "");
+  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url || "");
   const [saving, setSaving] = useState(false);
 
   // Pick image from device library
   const handlePickDeviceImage = async () => {
     try {
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== 'granted') {
-        Alert.alert('Permission Denied', 'Camera roll permission is required to select photos.');
+      const { status } =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert(
+          "Permission Denied",
+          "Camera roll permission is required to select photos.",
+        );
         return;
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
+        mediaTypes: ["images"],
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.8,
@@ -57,79 +70,134 @@ export default function ProfileEditScreen() {
         setAvatarUrl(result.assets[0].uri);
       }
     } catch (e: any) {
-      Alert.alert('Error selecting image', e.message);
+      Alert.alert("Error selecting image", e.message);
     }
   };
 
   const handleSave = async () => {
     if (!displayName.trim()) {
-      Alert.alert('Validation Error', 'Display name cannot be empty.');
+      Alert.alert("Validation Error", "Display name cannot be empty.");
       return;
     }
     try {
       setSaving(true);
       const { error } = await supabase
-        .from('profiles')
+        .from("profiles")
         .update({
           display_name: displayName.trim(),
           avatar_url: avatarUrl.trim() || null,
         })
-        .eq('id', profile?.id || '');
+        .eq("id", profile?.id || "");
 
       if (error) throw error;
 
       await refreshProfile();
-      Alert.alert('Success', 'Your profile details and picture have been updated.');
+      Alert.alert(
+        "Success",
+        "Your profile details and picture have been updated.",
+      );
     } catch (err: any) {
-      Alert.alert('Update Failed', err.message ?? 'Could not update profile.');
+      Alert.alert("Update Failed", err.message ?? "Could not update profile.");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      style={[styles.screen, { backgroundColor: colors.background }]}
+    >
       {/* Header Bar */}
       <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>Profile & QR Code</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>
+          Profile & QR Code
+        </Text>
         <View style={{ width: 24 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Profile Picture & Display Name Card */}
-        <View style={[styles.card, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-          <Text style={[styles.cardTitle, { color: colors.text }]}>Profile Picture</Text>
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: colors.cardBackground,
+              borderColor: colors.border,
+            },
+          ]}
+        >
+          <Text style={[styles.cardTitle, { color: colors.text }]}>
+            Profile Picture
+          </Text>
 
           {/* Avatar Preview */}
           <View style={styles.avatarContainer}>
-            <TouchableOpacity style={styles.avatarTouch} onPress={handlePickDeviceImage} activeOpacity={0.8}>
+            <TouchableOpacity
+              style={styles.avatarTouch}
+              onPress={handlePickDeviceImage}
+              activeOpacity={0.8}
+            >
               {avatarUrl ? (
                 <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />
               ) : (
-                <View style={[styles.avatarFallback, { backgroundColor: getAvatarBgColor(displayName || user?.id) }]}>
+                <View
+                  style={[
+                    styles.avatarFallback,
+                    {
+                      backgroundColor: getAvatarBgColor(
+                        displayName || user?.id,
+                      ),
+                    },
+                  ]}
+                >
                   <Text style={styles.avatarInitial}>
-                    {displayName ? displayName[0].toUpperCase() : 'M'}
+                    {displayName ? displayName[0].toUpperCase() : "M"}
                   </Text>
                 </View>
               )}
-              <View style={[styles.cameraBadge, { backgroundColor: colors.primary, borderColor: colors.background }]}>
+              <View
+                style={[
+                  styles.cameraBadge,
+                  {
+                    backgroundColor: colors.primary,
+                    borderColor: colors.background,
+                  },
+                ]}
+              >
                 <Ionicons name="camera" size={16} color="#FFFFFF" />
               </View>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.pickDeviceBtn} onPress={handlePickDeviceImage}>
+            <TouchableOpacity
+              style={styles.pickDeviceBtn}
+              onPress={handlePickDeviceImage}
+            >
               <Ionicons name="image-outline" size={18} color={colors.primary} />
-              <Text style={[styles.pickDeviceText, { color: colors.primary }]}>Choose Photo from Device</Text>
+              <Text style={[styles.pickDeviceText, { color: colors.primary }]}>
+                Choose Photo from Device
+              </Text>
             </TouchableOpacity>
           </View>
 
           {/* Display Name Input */}
-          <Text style={[styles.subLabel, { color: colors.textMuted }]}>Display Name</Text>
+          <Text style={[styles.subLabel, { color: colors.textMuted }]}>
+            Display Name
+          </Text>
           <TextInput
-            style={[styles.input, { backgroundColor: colors.inputBackground, borderColor: colors.border, color: colors.text }]}
+            style={[
+              styles.input,
+              {
+                backgroundColor: colors.inputBackground,
+                borderColor: colors.border,
+                color: colors.text,
+              },
+            ]}
             value={displayName}
             onChangeText={setDisplayName}
             placeholder="Enter display name..."
@@ -139,7 +207,8 @@ export default function ProfileEditScreen() {
           <TouchableOpacity
             style={[styles.saveBtn, { backgroundColor: colors.primary }]}
             onPress={handleSave}
-            disabled={saving}>
+            disabled={saving}
+          >
             {saving ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
@@ -149,8 +218,19 @@ export default function ProfileEditScreen() {
         </View>
 
         {/* Member QR Code Card (Hidden from main profile view) */}
-        <View style={[styles.card, styles.qrCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-          <Text style={[styles.cardTitle, { color: colors.text }]}>Member Identification QR Code</Text>
+        <View
+          style={[
+            styles.card,
+            styles.qrCard,
+            {
+              backgroundColor: colors.cardBackground,
+              borderColor: colors.border,
+            },
+          ]}
+        >
+          <Text style={[styles.cardTitle, { color: colors.text }]}>
+            Member Identification QR Code
+          </Text>
           <Text style={[styles.qrSub, { color: colors.textMuted }]}>
             Show this QR code to staff members to receive points instantly
           </Text>
@@ -161,7 +241,7 @@ export default function ProfileEditScreen() {
                 value={JSON.stringify({
                   id: profile.id,
                   name: profile.display_name,
-                  type: 'rewards_student_id',
+                  type: "rewards_student_id",
                 })}
                 size={180}
                 backgroundColor="#FFFFFF"
@@ -184,9 +264,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
@@ -196,7 +276,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: "800",
   },
   container: {
     paddingHorizontal: 20,
@@ -211,15 +291,15 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: "800",
     marginBottom: 16,
   },
   avatarContainer: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 20,
   },
   avatarTouch: {
-    position: 'relative',
+    position: "relative",
     marginBottom: 12,
   },
   avatarImage: {
@@ -231,45 +311,45 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: '#F59E0B',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#F59E0B",
+    justifyContent: "center",
+    alignItems: "center",
   },
   avatarInitial: {
     fontSize: 38,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontWeight: "800",
+    color: "#FFFFFF",
   },
   cameraBadge: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 0,
     right: 0,
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#F59E0B',
+    backgroundColor: "#F59E0B",
     borderWidth: 2.5,
-    borderColor: '#FFFFFF',
-    justifyContent: 'center',
-    alignItems: 'center',
+    borderColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
   },
   pickDeviceBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 16,
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    backgroundColor: "rgba(245, 158, 11, 0.12)",
   },
   pickDeviceText: {
-    color: '#F59E0B',
+    color: "#F59E0B",
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   subLabel: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     marginBottom: 8,
   },
   input: {
@@ -283,30 +363,30 @@ const styles = StyleSheet.create({
   saveBtn: {
     height: 48,
     borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   saveBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '800',
+    color: "#FFFFFF",
+    fontWeight: "800",
     fontSize: 15,
   },
   qrCard: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   qrSub: {
     fontSize: 13,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: 20,
   },
   qrWrapper: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     marginBottom: 12,
   },
   qrCodeId: {
     fontSize: 12,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
   },
 });

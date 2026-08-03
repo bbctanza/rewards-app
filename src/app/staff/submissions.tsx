@@ -1,0 +1,995 @@
+import { useTheme } from "@/hooks/use-theme";
+import { supabase } from "@/lib/supabase";
+import type { Database } from "@/types/database";
+import { Ionicons } from "@expo/vector-icons";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+    ActivityIndicator,
+    Alert,
+    Animated,
+    Dimensions,
+    PanResponder,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+
+const PRESET_POINTS = [10, 25, 50, 100, 250];
+const SCREEN_WIDTH = Dimensions.get("window").width;
+const SWIPE_THRESHOLD = 120;
+const STAFF_PRIMARY = "#3B82F6";
+
+export default function SubmissionsHub() {
+  const colors = useTheme();
+  const [activeTab, setActiveTab] = useState<"approve" | "grant">("approve");
+
+  // Approval state
+  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [appLoading, setAppLoading] = useState(true);
+  const [appProcessing, setAppProcessing] = useState(false);
+  const [appNote, setAppNote] = useState("");
+  const pan = useRef(new Animated.ValueXY()).current;
+
+  // Give Points state
+  const [grantSearchQuery, setGrantSearchQuery] = useState("");
+  const [students, setStudents] = useState<ProfileRow[]>([]);
+  const [grantSearching, setGrantSearching] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<ProfileRow | null>(null);
+  const [points, setPoints] = useState("50");
+  const [reason, setReason] = useState("");
+  const [grantSubmitting, setGrantSubmitting] = useState(false);
+
+  // Fetch pending submissions for approval
+  const fetchPendingSubmissions = useCallback(async () => {
+    try {
+      setAppLoading(true);
+      const { data, error } = await supabase
+        .from("proof_submissions")
+        .select(
+          `
+          id,
+          proof_text,
+          proof_image_url,
+          created_at,
+          student:profiles!student_id(id, display_name),
+          quest:quests!quest_id(id, title, points_reward)
+        `,
+        )
+        .eq("status", "pending")
+        .order("created_at", { ascending: true });
+
+      if (!error && data) {
+        setSubmissions(data);
+      }
+    } finally {
+      setAppLoading(false);
+    }
+  }, []);
+
+  // Search members for grant points
+  const searchMembers = useCallback(async (query: string) => {
+    try {
+      setGrantSearching(true);
+      let builder = supabase.from("profiles").select("*").eq("role", "user");
+
+      if (query.trim()) {
+        builder = builder.ilike("display_name", `%${query.trim()}%`);
+      }
+
+      const { data, error } = await builder.limit(10);
+      if (!error && data) {
+        setStudents(data);
+      }
+    } finally {
+      setGrantSearching(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === "approve") {
+      fetchPendingSubmissions();
+    }
+  }, [activeTab, fetchPendingSubmissions]);
+
+  useEffect(() => {
+    searchMembers(grantSearchQuery);
+  }, [grantSearchQuery, searchMembers]);
+
+  const currentSubmission = submissions[0];
+
+  // Approval handlers
+  const handleApprove = useCallback(
+    async (submissionId: string) => {
+      try {
+        setAppProcessing(true);
+        const { error } = await supabase.rpc(
+          "rpc_approve_submission" as any,
+          {
+            p_submission_id: submissionId,
+            p_reviewer_note: appNote.trim() || undefined,
+          } as any,
+        );
+
+        if (error) throw error;
+
+        setSubmissions((prev) =>
+          prev.filter((item) => item.id !== submissionId),
+        );
+        setAppNote("");
+      } catch (err: any) {
+        Alert.alert("Approval failed", err.message ?? "Unknown error");
+      } finally {
+        setAppProcessing(false);
+        pan.setValue({ x: 0, y: 0 });
+      }
+    },
+    [appNote, pan],
+  );
+
+  const handleDeny = useCallback(
+    async (submissionId: string) => {
+      try {
+        setAppProcessing(true);
+        const { error } = await supabase.rpc(
+          "rpc_deny_submission" as any,
+          {
+            p_submission_id: submissionId,
+            p_reviewer_note: appNote.trim() || undefined,
+          } as any,
+        );
+
+        if (error) throw error;
+
+        setSubmissions((prev) =>
+          prev.filter((item) => item.id !== submissionId),
+        );
+        setAppNote("");
+      } catch (err: any) {
+        Alert.alert("Denial failed", err.message ?? "Unknown error");
+      } finally {
+        setAppProcessing(false);
+        pan.setValue({ x: 0, y: 0 });
+      }
+    },
+    [appNote, pan],
+  );
+
+  // Grant points handler
+  async function handleGrantPoints() {
+    if (!selectedMember) {
+      Alert.alert(
+        "Select a member",
+        "Please select a member to award points to.",
+      );
+      return;
+    }
+
+    const numericPoints = parseInt(points, 10);
+    if (isNaN(numericPoints) || numericPoints <= 0) {
+      Alert.alert(
+        "Invalid points",
+        "Please enter a valid positive number of points.",
+      );
+      return;
+    }
+
+    if (!reason.trim()) {
+      Alert.alert(
+        "Reason Required 📋",
+        "Staff must provide a clear reason for manual point grants for audit logging.",
+      );
+      return;
+    }
+
+    try {
+      setGrantSubmitting(true);
+      const { data, error } = await supabase.rpc(
+        "rpc_staff_grant_points" as any,
+        {
+          p_recipient_id: selectedMember.id,
+          p_points: numericPoints,
+          p_reason: reason.trim(),
+        } as any,
+      );
+
+      if (error) throw error;
+
+      Alert.alert(
+        "Points Granted!",
+        `Successfully awarded +${numericPoints} points to ${selectedMember.display_name}.`,
+        [
+          {
+            text: "Great!",
+            onPress: () => {
+              setReason("");
+              setSelectedMember(null);
+              searchMembers(grantSearchQuery);
+            },
+          },
+        ],
+      );
+    } catch (err: any) {
+      Alert.alert("Point grant failed", err.message ?? "Unknown error");
+    } finally {
+      setGrantSubmitting(false);
+    }
+  }
+
+  // Pan responder for swipe cards
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], {
+        useNativeDriver: false,
+      }),
+      onPanResponderRelease: (_, gesture) => {
+        if (gesture.dx > SWIPE_THRESHOLD && currentSubmission) {
+          Animated.spring(pan, {
+            toValue: { x: SCREEN_WIDTH + 100, y: gesture.dy },
+            useNativeDriver: false,
+          }).start(() => handleApprove(currentSubmission.id));
+        } else if (gesture.dx < -SWIPE_THRESHOLD && currentSubmission) {
+          Animated.spring(pan, {
+            toValue: { x: -SCREEN_WIDTH - 100, y: gesture.dy },
+            useNativeDriver: false,
+          }).start(() => handleDeny(currentSubmission.id));
+        } else {
+          Animated.spring(pan, {
+            toValue: { x: 0, y: 0 },
+            friction: 5,
+            useNativeDriver: false,
+          }).start();
+        }
+      },
+    }),
+  ).current;
+
+  const rotate = pan.x.interpolate({
+    inputRange: [-SCREEN_WIDTH / 2, 0, SCREEN_WIDTH / 2],
+    outputRange: ["-10deg", "0deg", "10deg"],
+    extrapolate: "clamp",
+  });
+
+  const rotateAndTranslate = {
+    transform: [{ rotate }, ...pan.getTranslateTransform()],
+  };
+
+  return (
+    <SafeAreaView
+      style={[styles.screen, { backgroundColor: colors.background }]}
+    >
+      {/* Header */}
+      <View style={styles.headerTitleContainer}>
+        <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>
+          Submissions & Grants
+        </Text>
+      </View>
+
+      {/* Tab Selector */}
+      <View
+        style={[
+          styles.tabContainer,
+          {
+            backgroundColor: colors.cardBackground,
+            borderColor: colors.border,
+          },
+        ]}
+      >
+        <TouchableOpacity
+          style={[
+            styles.tab,
+            activeTab === "approve" && styles.tabActive,
+            activeTab === "approve" && { backgroundColor: STAFF_PRIMARY },
+          ]}
+          onPress={() => setActiveTab("approve")}
+        >
+          <Ionicons
+            name="checkmark-circle"
+            size={18}
+            color={activeTab === "approve" ? "#FFFFFF" : colors.textMuted}
+          />
+          <Text
+            style={[
+              styles.tabText,
+              { color: activeTab === "approve" ? "#FFFFFF" : colors.text },
+            ]}
+          >
+            Approvals
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.tab,
+            activeTab === "grant" && styles.tabActive,
+            activeTab === "grant" && { backgroundColor: STAFF_PRIMARY },
+          ]}
+          onPress={() => setActiveTab("grant")}
+        >
+          <Ionicons
+            name="add-circle"
+            size={18}
+            color={activeTab === "grant" ? "#FFFFFF" : colors.textMuted}
+          />
+          <Text
+            style={[
+              styles.tabText,
+              { color: activeTab === "grant" ? "#FFFFFF" : colors.text },
+            ]}
+          >
+            Give Points
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Approval Tab Content */}
+      {activeTab === "approve" && (
+        <View style={{ flex: 1 }}>
+          {appLoading ? (
+            <View style={styles.loaderContainer}>
+              <ActivityIndicator size="large" color={STAFF_PRIMARY} />
+            </View>
+          ) : submissions.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <View style={styles.emptyCard}>
+                <Ionicons
+                  name="checkmark-done-circle"
+                  size={56}
+                  color="#10B981"
+                />
+                <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                  All Caught Up!
+                </Text>
+                <Text style={[styles.emptySub, { color: colors.textMuted }]}>
+                  There are no pending proof submissions in the queue right now.
+                </Text>
+
+                <TouchableOpacity
+                  style={styles.refreshBtn}
+                  onPress={fetchPendingSubmissions}
+                >
+                  <Ionicons name="refresh" size={18} color="#FFFFFF" />
+                  <Text style={styles.refreshBtnText}>Check Again</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : (
+            <View style={styles.deckContainer}>
+              <Animated.View
+                style={[
+                  styles.card,
+                  {
+                    backgroundColor: colors.cardBackground,
+                    borderColor: colors.border,
+                  },
+                  rotateAndTranslate,
+                ]}
+                {...panResponder.panHandlers}
+              >
+                <View style={styles.cardHeader}>
+                  <View style={styles.studentBadge}>
+                    <Ionicons name="person" size={14} color="#818CF8" />
+                    <Text style={styles.studentBadgeText}>
+                      {currentSubmission?.student?.display_name ?? "Member"}
+                    </Text>
+                  </View>
+
+                  <View style={styles.pointsBadge}>
+                    <Ionicons name="sparkles" size={14} color="#F59E0B" />
+                    <Text style={styles.pointsBadgeText}>
+                      +{currentSubmission?.quest?.points_reward ?? 0} pts
+                    </Text>
+                  </View>
+                </View>
+
+                <Text style={[styles.questTitle, { color: colors.text }]}>
+                  {currentSubmission?.quest?.title}
+                </Text>
+
+                <Text style={[styles.proofLabel, { color: colors.textMuted }]}>
+                  Submitted Proof:
+                </Text>
+                <View
+                  style={[
+                    styles.proofBox,
+                    {
+                      backgroundColor: colors.inputBackground,
+                      borderColor: colors.border,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.proofText, { color: colors.text }]}>
+                    "
+                    {currentSubmission?.proof_text ||
+                      "No description provided."}
+                    "
+                  </Text>
+                </View>
+
+                <Text style={[styles.proofLabel, { color: colors.textMuted }]}>
+                  Reviewer Note (Optional):
+                </Text>
+                <TextInput
+                  style={[
+                    styles.noteInput,
+                    {
+                      backgroundColor: colors.inputBackground,
+                      borderColor: colors.border,
+                      color: colors.text,
+                    },
+                  ]}
+                  placeholder="Add optional note to member..."
+                  placeholderTextColor={colors.textMuted}
+                  value={appNote}
+                  onChangeText={setAppNote}
+                />
+
+                <View style={styles.actionButtonsRow}>
+                  <TouchableOpacity
+                    style={[styles.actionBtn, styles.denyBtn]}
+                    onPress={() => handleDeny(currentSubmission.id)}
+                    disabled={appProcessing}
+                  >
+                    <Ionicons name="close" size={26} color="#EF4444" />
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.actionBtn, styles.approveBtn]}
+                    onPress={() => handleApprove(currentSubmission.id)}
+                    disabled={appProcessing}
+                  >
+                    <Ionicons name="checkmark" size={26} color="#10B981" />
+                  </TouchableOpacity>
+                </View>
+              </Animated.View>
+            </View>
+          )}
+        </View>
+      )}
+
+      {/* Give Points Tab Content */}
+      {activeTab === "grant" && (
+        <ScrollView
+          contentContainerStyle={styles.grantContainer}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={[styles.stepLabel, { color: colors.text }]}>
+            1. Select Member:
+          </Text>
+          <View
+            style={[
+              styles.searchWrapper,
+              {
+                backgroundColor: colors.inputBackground,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <Ionicons name="search" size={20} color={colors.textMuted} />
+            <TextInput
+              style={[styles.searchInput, { color: colors.text }]}
+              placeholder="Search member by name..."
+              placeholderTextColor={colors.textMuted}
+              value={grantSearchQuery}
+              onChangeText={setGrantSearchQuery}
+            />
+          </View>
+
+          {selectedMember ? (
+            <View style={styles.selectedCard}>
+              <View style={styles.selectedLeft}>
+                <Ionicons name="checkmark-circle" size={24} color="#10B981" />
+                <View>
+                  <Text style={styles.selectedName}>
+                    {selectedMember.display_name}
+                  </Text>
+                  <Text style={styles.selectedPts}>
+                    Current balance: {selectedMember.points_balance} pts
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity onPress={() => setSelectedMember(null)}>
+                <Text style={styles.changeBtn}>Change</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.studentsListContainer}>
+              {grantSearching ? (
+                <ActivityIndicator size="small" color={STAFF_PRIMARY} />
+              ) : students.length === 0 ? (
+                <Text style={styles.noMembersText}>No members found</Text>
+              ) : (
+                students.map((student) => (
+                  <TouchableOpacity
+                    key={student.id}
+                    style={[
+                      styles.studentRow,
+                      {
+                        backgroundColor: colors.inputBackground,
+                        borderColor: colors.border,
+                      },
+                    ]}
+                    onPress={() => setSelectedMember(student)}
+                  >
+                    <View
+                      style={[
+                        styles.avatarMini,
+                        { backgroundColor: STAFF_PRIMARY },
+                      ]}
+                    >
+                      <Text style={styles.avatarInitial}>
+                        {student.display_name?.[0].toUpperCase()}
+                      </Text>
+                    </View>
+                    <View style={styles.studentInfo}>
+                      <Text
+                        style={[styles.studentName, { color: colors.text }]}
+                      >
+                        {student.display_name}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.studentBalance,
+                          { color: colors.textMuted },
+                        ]}
+                      >
+                        Balance: {student.points_balance} pts
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ))
+              )}
+            </View>
+          )}
+
+          <Text
+            style={[styles.stepLabel, { color: colors.text, marginTop: 24 }]}
+          >
+            2. Select Points Amount:
+          </Text>
+          <View style={styles.presetRow}>
+            {PRESET_POINTS.map((preset) => (
+              <TouchableOpacity
+                key={preset}
+                style={[
+                  styles.presetChip,
+                  { borderColor: colors.border },
+                  points === preset.toString() && styles.presetChipSelected,
+                  points === preset.toString() && {
+                    backgroundColor: STAFF_PRIMARY,
+                  },
+                ]}
+                onPress={() => setPoints(preset.toString())}
+              >
+                <Text
+                  style={[
+                    styles.presetText,
+                    {
+                      color:
+                        points === preset.toString() ? "#FFFFFF" : colors.text,
+                    },
+                  ]}
+                >
+                  {preset}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <View
+            style={[
+              styles.customInput,
+              {
+                backgroundColor: colors.inputBackground,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <TextInput
+              style={[{ color: colors.text, flex: 1 }]}
+              placeholder="Or enter custom amount..."
+              placeholderTextColor={colors.textMuted}
+              value={points}
+              onChangeText={setPoints}
+              keyboardType="numeric"
+            />
+          </View>
+
+          <Text style={[styles.stepLabel, { color: colors.text }]}>
+            3. Audit Reason (Required):
+          </Text>
+          <TextInput
+            style={[
+              styles.reasonInput,
+              {
+                backgroundColor: colors.inputBackground,
+                borderColor: colors.border,
+                color: colors.text,
+              },
+            ]}
+            placeholder="Why are these points being granted?"
+            placeholderTextColor={colors.textMuted}
+            value={reason}
+            onChangeText={setReason}
+            multiline
+          />
+
+          <TouchableOpacity
+            style={[styles.grantBtn, { backgroundColor: STAFF_PRIMARY }]}
+            onPress={handleGrantPoints}
+            disabled={grantSubmitting}
+          >
+            {grantSubmitting ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <>
+                <Ionicons name="gift" size={18} color="#FFFFFF" />
+                <Text style={styles.grantBtnText}>Grant Points</Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </ScrollView>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  headerTitleContainer: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    marginBottom: 16,
+  },
+  mainHeaderTitle: {
+    fontSize: 34,
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
+    letterSpacing: -0.5,
+  },
+  tabContainer: {
+    flexDirection: "row",
+    marginHorizontal: 20,
+    marginBottom: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 4,
+    gap: 4,
+  },
+  tab: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    borderRadius: 14,
+    gap: 6,
+  },
+  tabActive: {
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  tabText: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
+  },
+
+  // Approval styles
+  loaderContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 24,
+  },
+  emptyCard: {
+    width: "100%",
+    backgroundColor: "rgba(16, 185, 129, 0.08)",
+    borderRadius: 28,
+    padding: 36,
+    alignItems: "center",
+    borderWidth: 1.2,
+    borderColor: "rgba(16, 185, 129, 0.25)",
+  },
+  emptyTitle: {
+    fontSize: 22,
+    fontWeight: "800",
+    marginTop: 14,
+  },
+  emptySub: {
+    fontSize: 14,
+    textAlign: "center",
+    marginTop: 6,
+    lineHeight: 20,
+  },
+  refreshBtn: {
+    flexDirection: "row",
+    backgroundColor: "#10B981",
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    marginTop: 24,
+    alignItems: "center",
+    gap: 8,
+  },
+  refreshBtnText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+    fontSize: 14,
+  },
+  deckContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingBottom: 30,
+  },
+  card: {
+    width: "100%",
+    borderRadius: 28,
+    padding: 24,
+    borderWidth: 1.2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    elevation: 8,
+  },
+  cardHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  studentBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(99, 102, 241, 0.15)",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    gap: 6,
+  },
+  studentBadgeText: {
+    color: "#818CF8",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  pointsBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(245, 158, 11, 0.15)",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    gap: 6,
+  },
+  pointsBadgeText: {
+    color: "#F59E0B",
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  questTitle: {
+    fontSize: 22,
+    fontWeight: "800",
+    marginBottom: 16,
+  },
+  proofLabel: {
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+    marginBottom: 6,
+  },
+  proofBox: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 16,
+    marginBottom: 16,
+  },
+  proofText: {
+    fontSize: 15,
+    fontStyle: "italic",
+    lineHeight: 22,
+  },
+  noteInput: {
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 14,
+    marginBottom: 24,
+  },
+  actionButtonsRow: {
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+    alignItems: "center",
+  },
+  actionBtn: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  denyBtn: {
+    backgroundColor: "rgba(239, 68, 68, 0.15)",
+    borderWidth: 1.5,
+    borderColor: "#EF4444",
+  },
+  approveBtn: {
+    backgroundColor: "rgba(16, 185, 129, 0.15)",
+    borderWidth: 1.5,
+    borderColor: "#10B981",
+  },
+
+  // Give Points styles
+  grantContainer: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 40,
+  },
+  stepLabel: {
+    fontSize: 15,
+    fontWeight: "700",
+    marginTop: 14,
+    marginBottom: 10,
+  },
+  searchWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 16,
+    borderWidth: 1,
+    height: 52,
+    paddingHorizontal: 16,
+    marginBottom: 12,
+    gap: 10,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+  },
+  studentsListContainer: {
+    marginBottom: 12,
+  },
+  noMembersText: {
+    fontSize: 13,
+    fontStyle: "italic",
+    textAlign: "center",
+    marginVertical: 8,
+  },
+  studentRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 8,
+    borderWidth: 1,
+  },
+  avatarMini: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
+  },
+  avatarInitial: {
+    color: "#FFFFFF",
+    fontWeight: "800",
+    fontSize: 16,
+  },
+  studentInfo: {
+    flex: 1,
+  },
+  studentName: {
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  studentBalance: {
+    fontSize: 12,
+    marginTop: 2,
+  },
+  selectedCard: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "rgba(16, 185, 129, 0.12)",
+    borderRadius: 20,
+    padding: 16,
+    borderWidth: 1.2,
+    borderColor: "#10B981",
+    marginBottom: 16,
+  },
+  selectedLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  selectedName: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: "#FFFFFF",
+  },
+  selectedPts: {
+    fontSize: 12,
+    color: "#A7F3D0",
+    marginTop: 2,
+  },
+  changeBtn: {
+    color: "#34D399",
+    fontWeight: "700",
+    fontSize: 13,
+  },
+  presetRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 10,
+  },
+  presetChip: {
+    flex: 1,
+    height: 44,
+    borderRadius: 14,
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  presetChipSelected: {
+    backgroundColor: STAFF_PRIMARY,
+    borderColor: STAFF_PRIMARY,
+  },
+  presetText: {
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  customInput: {
+    borderRadius: 16,
+    borderWidth: 1,
+    height: 50,
+    paddingHorizontal: 16,
+    fontSize: 14,
+    marginBottom: 16,
+  },
+  reasonInput: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 14,
+    fontSize: 14,
+    textAlignVertical: "top",
+    height: 90,
+    marginBottom: 24,
+  },
+  grantBtn: {
+    flexDirection: "row",
+    borderRadius: 22,
+    height: 54,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+    shadowColor: STAFF_PRIMARY,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  grantBtnText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "800",
+  },
+});

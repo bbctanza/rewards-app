@@ -1,21 +1,20 @@
-import '@/global.css';
-import { useEffect } from 'react';
-import { ActivityIndicator, View, StatusBar } from 'react-native';
-import { Redirect, Slot } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import "@/global.css";
 import {
-  useFonts,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  Inter_800ExtraBold,
-} from '@expo-google-fonts/inter';
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+    useFonts,
+} from "@expo-google-fonts/inter";
+import { DarkTheme, DefaultTheme, Redirect, Slot, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
+import { ActivityIndicator, StatusBar, View } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { AuthProvider, useAuth } from '@/context/AuthContext';
-import { ThemeContextProvider, useAppTheme } from '@/context/ThemeContext';
+import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { ThemeContextProvider, useAppTheme } from "@/context/ThemeContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -30,13 +29,18 @@ function RootNavigator() {
 
   // Signed in — route by role
   if (session) {
-    if (role === 'admin') {
+    if (role === "admin") {
       return <Redirect href="/admin" />;
     }
-    if (role === 'staff') {
+    if (role === "staff") {
       return <Redirect href="/staff" />;
     }
     return <Redirect href="/student" />;
+  }
+
+  // Not signed in — redirect to auth
+  if (!loading) {
+    return <Redirect href="/auth/sign-in" />;
   }
 
   return null;
@@ -62,7 +66,14 @@ function MainAppContent() {
 
   if (authLoading || !fontsLoaded) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background }}>
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: colors.background,
+        }}
+      >
         <ActivityIndicator size="large" color="#F59E0B" />
       </View>
     );
@@ -72,12 +83,25 @@ function MainAppContent() {
     <SafeAreaProvider>
       <StatusBar
         translucent={false}
-        barStyle={isDark ? 'light-content' : 'dark-content'}
+        barStyle={isDark ? "light-content" : "dark-content"}
         backgroundColor={colors.headerBackground}
       />
       <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-        <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center' }}>
-          <View style={{ flex: 1, width: '100%', maxWidth: 768, backgroundColor: colors.background }}>
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: colors.background,
+            alignItems: "center",
+          }}
+        >
+          <View
+            style={{
+              flex: 1,
+              width: "100%",
+              maxWidth: 768,
+              backgroundColor: colors.background,
+            }}
+          >
             <RootNavigator />
             <Slot />
           </View>
@@ -87,7 +111,7 @@ function MainAppContent() {
   );
 }
 
-import { ToastProvider } from '@/context/ToastContext';
+import { ToastProvider } from "@/context/ToastContext";
 
 export default function RootLayout() {
   return (

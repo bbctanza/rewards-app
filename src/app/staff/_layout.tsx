@@ -45,29 +45,12 @@ export default function StaffLayout() {
         }}
       />
       <Tabs.Screen
-        name="approval"
+        name="submissions"
         options={{
-          title: "Approval",
+          title: "Submissions",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={
-                focused
-                  ? "checkmark-done-circle"
-                  : "checkmark-done-circle-outline"
-              }
-              size={24}
-              color={color}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="give-points"
-        options={{
-          title: "Give Points",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "flash" : "flash-outline"}
+              name={focused ? "document-text" : "document-text-outline"}
               size={24}
               color={color}
             />

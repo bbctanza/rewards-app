@@ -1,19 +1,19 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useTheme } from "@/hooks/use-theme";
+import { supabase } from "@/lib/supabase";
+import { Ionicons } from "@expo/vector-icons";
+import { useCallback, useEffect, useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  RefreshControl,
-  ActivityIndicator,
-  Image,
-  TextInput,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { supabase } from '@/lib/supabase';
-import { useTheme } from '@/hooks/use-theme';
+    ActivityIndicator,
+    FlatList,
+    Image,
+    RefreshControl,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 interface RedemptionItem {
   id: string;
@@ -29,20 +29,22 @@ export default function AdminRedemptionsScreen() {
   const [redemptions, setRedemptions] = useState<RedemptionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
 
   const fetchRedemptions = useCallback(async () => {
     try {
       const { data, error } = await supabase
-        .from('redemptions')
-        .select(`
+        .from("redemptions")
+        .select(
+          `
           id,
           points_spent,
           redeemed_at,
           student:profiles!student_id(display_name, avatar_url),
           prize:prizes!prize_id(title, image_url)
-        `)
-        .order('redeemed_at', { ascending: false });
+        `,
+        )
+        .order("redeemed_at", { ascending: false });
 
       if (!error && data) {
         setRedemptions(data as any);
@@ -65,18 +67,24 @@ export default function AdminRedemptionsScreen() {
   const filteredRedemptions = redemptions.filter((item) => {
     const query = searchQuery.toLowerCase().trim();
     if (!query) return true;
-    const studentObj = Array.isArray(item.student) ? item.student[0] : item.student;
+    const studentObj = Array.isArray(item.student)
+      ? item.student[0]
+      : item.student;
     const prizeObj = Array.isArray(item.prize) ? item.prize[0] : item.prize;
-    const studentName = studentObj?.display_name?.toLowerCase() ?? '';
-    const prizeTitle = prizeObj?.title?.toLowerCase() ?? '';
+    const studentName = studentObj?.display_name?.toLowerCase() ?? "";
+    const prizeTitle = prizeObj?.title?.toLowerCase() ?? "";
     return studentName.includes(query) || prizeTitle.includes(query);
   });
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      style={[styles.screen, { backgroundColor: colors.background }]}
+    >
       {/* Page Title */}
       <View style={styles.pageTitleContainer}>
-        <Text style={[styles.pageTitle, { color: colors.text }]}>Reward Claims</Text>
+        <Text style={[styles.pageTitle, { color: colors.text }]}>
+          Reward Claims
+        </Text>
       </View>
 
       <FlatList
@@ -84,22 +92,42 @@ export default function AdminRedemptionsScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+          />
         }
         ListHeaderComponent={
           <View style={styles.searchContainer}>
-            <View style={[styles.searchBar, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
-              <Ionicons name="search-outline" size={20} color={colors.textMuted} />
+            <View
+              style={[
+                styles.searchBar,
+                {
+                  backgroundColor: colors.inputBackground,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Ionicons
+                name="search-outline"
+                size={20}
+                color={colors.textMuted}
+              />
               <TextInput
                 style={[styles.searchInput, { color: colors.text }]}
-                placeholder="Search student or prize title..."
+                placeholder="Search member or prize title..."
                 placeholderTextColor={colors.textMuted}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
               />
               {searchQuery ? (
-                <TouchableOpacity onPress={() => setSearchQuery('')}>
-                  <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+                <TouchableOpacity onPress={() => setSearchQuery("")}>
+                  <Ionicons
+                    name="close-circle"
+                    size={18}
+                    color={colors.textMuted}
+                  />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -111,67 +139,134 @@ export default function AdminRedemptionsScreen() {
               <ActivityIndicator size="large" color={colors.primary} />
             </View>
           ) : (
-            <View style={[styles.emptyCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-              <Ionicons name="gift-outline" size={40} color={colors.textMuted} />
-              <Text style={[styles.emptyTitle, { color: colors.text }]}>No Redemptions Found</Text>
+            <View
+              style={[
+                styles.emptyCard,
+                {
+                  backgroundColor: colors.cardBackground,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Ionicons
+                name="gift-outline"
+                size={40}
+                color={colors.textMuted}
+              />
+              <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                No Redemptions Found
+              </Text>
               <Text style={[styles.emptySub, { color: colors.textMuted }]}>
-                {searchQuery ? `No redemptions matching "${searchQuery}"` : 'No student has claimed a prize yet.'}
+                {searchQuery
+                  ? `No redemptions matching "${searchQuery}"`
+                  : "No member has claimed a prize yet."}
               </Text>
             </View>
           )
         }
         renderItem={({ item }) => {
-          const studentObj = Array.isArray(item.student) ? item.student[0] : item.student;
-          const prizeObj = Array.isArray(item.prize) ? item.prize[0] : item.prize;
+          const studentObj = Array.isArray(item.student)
+            ? item.student[0]
+            : item.student;
+          const prizeObj = Array.isArray(item.prize)
+            ? item.prize[0]
+            : item.prize;
 
-          const dateStr = new Date(item.redeemed_at).toLocaleDateString(undefined, {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-          });
+          const dateStr = new Date(item.redeemed_at).toLocaleDateString(
+            undefined,
+            {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            },
+          );
 
           return (
-            <View style={[styles.redemptionCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
+            <View
+              style={[
+                styles.redemptionCard,
+                {
+                  backgroundColor: colors.cardBackground,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
               <View style={styles.cardHeader}>
-                {/* Student Avatar */}
+                {/* Member Avatar */}
                 {studentObj?.avatar_url ? (
-                  <Image source={{ uri: studentObj.avatar_url }} style={styles.studentAvatar} />
+                  <Image
+                    source={{ uri: studentObj.avatar_url }}
+                    style={styles.studentAvatar}
+                  />
                 ) : (
-                  <View style={[styles.studentAvatarFallback, { backgroundColor: colors.primary }]}>
+                  <View
+                    style={[
+                      styles.studentAvatarFallback,
+                      { backgroundColor: colors.primary },
+                    ]}
+                  >
                     <Text style={styles.studentAvatarInitial}>
-                      {studentObj?.display_name ? studentObj.display_name[0].toUpperCase() : 'S'}
+                      {studentObj?.display_name
+                        ? studentObj.display_name[0].toUpperCase()
+                        : "S"}
                     </Text>
                   </View>
                 )}
 
                 <View style={styles.studentInfo}>
                   <Text style={[styles.studentName, { color: colors.text }]}>
-                    {studentObj?.display_name ?? 'Unknown Student'}
+                    {studentObj?.display_name ?? "Unknown Member"}
                   </Text>
-                  <Text style={[styles.timeText, { color: colors.textMuted }]}>{dateStr}</Text>
+                  <Text style={[styles.timeText, { color: colors.textMuted }]}>
+                    {dateStr}
+                  </Text>
                 </View>
 
-                <View style={[styles.pointsBadge, { backgroundColor: colors.inputBackground }]}>
-                  <Text style={[styles.pointsBadgeText, { color: colors.primary }]}>
+                <View
+                  style={[
+                    styles.pointsBadge,
+                    { backgroundColor: colors.inputBackground },
+                  ]}
+                >
+                  <Text
+                    style={[styles.pointsBadgeText, { color: colors.primary }]}
+                  >
                     {item.points_spent} PTS
                   </Text>
                 </View>
               </View>
 
-              <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
+              <View
+                style={[styles.cardDivider, { backgroundColor: colors.border }]}
+              />
 
               <View style={styles.prizeDetailsRow}>
                 {prizeObj?.image_url ? (
-                  <Image source={{ uri: prizeObj.image_url }} style={styles.prizeRowImage} />
+                  <Image
+                    source={{ uri: prizeObj.image_url }}
+                    style={styles.prizeRowImage}
+                  />
                 ) : (
-                  <View style={[styles.prizeRowBadge, { backgroundColor: colors.inputBackground }]}>
-                    <Ionicons name="gift-outline" size={18} color={colors.primary} />
+                  <View
+                    style={[
+                      styles.prizeRowBadge,
+                      { backgroundColor: colors.inputBackground },
+                    ]}
+                  >
+                    <Ionicons
+                      name="gift-outline"
+                      size={18}
+                      color={colors.primary}
+                    />
                   </View>
                 )}
-                <Text style={[styles.prizeTitle, { color: colors.text }]} numberOfLines={1}>
-                  {prizeObj?.title ?? 'Prize Voucher'}
+                <Text
+                  style={[styles.prizeTitle, { color: colors.text }]}
+                  numberOfLines={1}
+                >
+                  {prizeObj?.title ?? "Prize Voucher"}
                 </Text>
               </View>
             </View>
@@ -193,8 +288,8 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 34,
-    fontWeight: '800',
-    fontFamily: 'Inter_800ExtraBold',
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     letterSpacing: -0.5,
   },
   listContent: {
@@ -206,8 +301,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 18,
@@ -217,47 +312,47 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    fontWeight: '500',
-    fontFamily: 'Inter_500Medium',
+    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
     padding: 0,
   },
   loaderContainer: {
     paddingVertical: 40,
-    alignItems: 'center',
+    alignItems: "center",
   },
   emptyCard: {
     padding: 32,
     borderRadius: 24,
     borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   emptyTitle: {
     fontSize: 17,
-    fontWeight: '800',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
     marginTop: 12,
     marginBottom: 4,
   },
   emptySub: {
     fontSize: 13,
-    fontFamily: 'Inter_500Medium',
-    textAlign: 'center',
+    fontFamily: "Inter_500Medium",
+    textAlign: "center",
   },
   redemptionCard: {
     borderRadius: 24,
     padding: 16,
     borderWidth: 1,
     marginBottom: 12,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 8,
     elevation: 2,
   },
   cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   studentAvatar: {
@@ -269,26 +364,26 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   studentAvatarInitial: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "800",
+    color: "#FFFFFF",
+    fontFamily: "Inter_700Bold",
   },
   studentInfo: {
     flex: 1,
   },
   studentName: {
     fontSize: 16,
-    fontWeight: '700',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   timeText: {
     fontSize: 12,
-    fontFamily: 'Inter_500Medium',
+    fontFamily: "Inter_500Medium",
     marginTop: 2,
   },
   pointsBadge: {
@@ -298,8 +393,8 @@ const styles = StyleSheet.create({
   },
   pointsBadgeText: {
     fontSize: 13,
-    fontWeight: '800',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "800",
+    fontFamily: "Inter_700Bold",
   },
   cardDivider: {
     height: 1,
@@ -307,8 +402,8 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   prizeDetailsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   prizeRowImage: {
@@ -320,13 +415,13 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   prizeTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    fontFamily: 'Inter_700Bold',
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
     flex: 1,
   },
 });

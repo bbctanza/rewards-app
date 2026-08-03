@@ -3,13 +3,13 @@
 ## 1. Project Core Concept
 
 A gamified Rewards Mobile App built with **React Native (Expo SDK 56)** and **Supabase BaaS**.
-Staff award points to students for completing tasks/quests, and students save up points to redeem real-world prizes.
+Staff award points to members for completing tasks/quests, and members save up points to redeem real-world prizes.
 
 ---
 
 ## 2. User Roles & Security
 
-- **Roles**: `user` (student), `staff` (leader), `admin`.
+- **Roles**: `user` (member), `staff` (leader), `admin`.
 - **Server-Side Authority**: Clients NEVER update point totals directly. All point changes (approvals, manual grants, redemptions) MUST go through Supabase Database Functions (RPCs) using atomic transactions.
 - **Audit Logging**: Manual point grants by Staff/Admin are recorded in an immutable `audit_logs` table (`actor_id`, `recipient_id`, `points_delta`, `reason`, `created_at`).
 - **Row Level Security (RLS)**: Enforce role-based table write permissions directly in Supabase policies.
@@ -24,7 +24,7 @@ Prizes are highly customizable and dynamic:
 - `points_required`
 - `is_active` (boolean — draft until published by Staff/Admin)
 - `stock_quantity` (null = unlimited, integer = limited inventory with auto-locking)
-- `max_claims_per_user` (null = unlimited, integer = per-student cap)
+- `max_claims_per_user` (null = unlimited, integer = per-member cap)
 - `expires_at` (optional timestamp for timed prizes)
 
 ---
@@ -47,8 +47,8 @@ Prizes are highly customizable and dynamic:
   - `(student)/profile`: Identification QR code, transaction history, theme/account settings.
 - **Staff Layout**:
   - `(staff)/index`: Staff Dashboard (daily stats, active counters).
-  - `(staff)/approval`: Tinder-like swipe deck (`react-native-gesture-handler` + `react-native-reanimated`) to approve/deny proof submissions.
-  - `(staff)/give-points`: Search student by name/email/QR to grant points with required audit note.
+  - `(staff)/submissions`: Combined Approval & Give Points interface with tabs (Swipeable approval queue + manual grant interface).
+  - `(staff)/redemptions`: Claims fulfillment management.
 - **Admin Features**:
   - Quest & Prize creation/management UI + Audit log viewer.
 
@@ -112,9 +112,9 @@ Prizes are highly customizable and dynamic:
 ### ✅ Phase 4 — Staff UI
 
 - [x] Staff Tab Navigation with active tab icons (`src/app/staff/_layout.tsx`)
-- [x] Staff Dashboard (`src/app/staff/index.tsx`): Points Distributed Today metric, Pending Approvals counter, Registered Students counter, Recent Audit Distribution Log
-- [x] Swipeable Approval Queue (`src/app/staff/approval.tsx`): Tinder-style card deck with PanResponder gesture handling (Swipe Right = Approve, Swipe Left = Deny), review notes, `rpc_approve_submission` & `rpc_deny_submission` RPC calls
-- [x] Give Points Manual Override (`src/app/staff/give-points.tsx`): Real-time student search, preset point chips (+10, +25, +50, +100, +250), compulsory audit reason logging, `rpc_staff_grant_points` server authority
+- [x] Staff Dashboard (`src/app/staff/index.tsx`): Points Distributed Today metric, Pending Approvals counter, Registered Members counter, Recent Audit Distribution Log
+- [x] Combined Submissions Hub (`src/app/staff/submissions.tsx`): Tab-based interface with Approval Queue (Tinder-style card deck with PanResponder gesture handling) and Give Points (member search with preset point chips)
+- [x] Claims Manager (`src/app/staff/redemptions.tsx`): View and fulfill member reward claims
 
 ### ✅ Phase 5 — Admin UI & Polish
 
