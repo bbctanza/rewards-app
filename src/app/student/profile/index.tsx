@@ -4,9 +4,9 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Alert } from "@/utils/alert";
 import {
     ActivityIndicator,
-    Alert,
     BackHandler,
     Image,
     Modal,
@@ -462,7 +462,7 @@ export default function MemberProfileScreen() {
             {/* Bottom Key ID Row */}
             <View style={styles.bottomQrSection}>
               <View style={styles.idRow}>
-                <Ionicons name="key-outline" size={18} color={colors.text} />
+                <Ionicons name="key-outline" size={20} color={colors.text} />
                 <Text
                   style={[styles.idText, { color: colors.text }]}
                   numberOfLines={1}
@@ -470,6 +470,14 @@ export default function MemberProfileScreen() {
                   {truncatedId}
                 </Text>
               </View>
+
+              <TouchableOpacity
+                style={{ padding: 4 }}
+                onPress={() => setShowQrModal(true)}
+                activeOpacity={0.7}
+              >
+                <Ionicons name="qr-code-outline" size={22} color={colors.text} />
+              </TouchableOpacity>
             </View>
           </View>
 
@@ -1007,8 +1015,12 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontFamily: "Inter_600SemiBold",
   },
-  qrBadge: {
-    padding: 4,
+  qrBadgeBtn: {
+    padding: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
   pointsPillBar: {
     flexDirection: "row",

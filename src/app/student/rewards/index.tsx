@@ -179,8 +179,8 @@ export default function RewardsScreen() {
               ) : null}
             </View>
 
-            {/* Category Filter Tabs */}
-            <FlatList
+            {/* Category Filter Tabs (Temporarily Disabled) */}
+            {/* <FlatList
               horizontal
               showsHorizontalScrollIndicator={false}
               data={CATEGORIES}
@@ -208,7 +208,7 @@ export default function RewardsScreen() {
                   </TouchableOpacity>
                 );
               }}
-            />
+            /> */}
           </View>
         }
         ListEmptyComponent={

@@ -15,3 +15,7 @@ Agents working on this repository MUST strictly follow the architectural guideli
 7. **Prizes**: Highly customizable Starbucks/McDo style rewards (stock limits, per-user limits, progress bars, Lottie confetti).
 8. **UI/UX & Design Language**: Default to light mode; crisp rounded card containers (`borderRadius: 22`), pill category scrollbars, integrated search inputs with clear icons, floating bottom sheet modal drawers, bold headings, and color-coded status badges.
 9. **Terminology**: Use 'Rewards' (never 'Prizes') across all user-facing UI labels and screen titles.
+10. **Alerts & Dialogs**: NEVER import `Alert` from `react-native` or use browser native dialogs (`alert`, `confirm`). ALWAYS import `Alert` from `@/utils/alert` or use `useToast()` / `ToastContext` / `ConfirmContext` so alerts display as clean in-app Toasts and custom Modals on web.
+11. **Zero-Layout-Shift Photo Pickers**: Ensure image selection containers (empty state Camera/Gallery picker vs. attached state image preview box) maintain identical fixed height and layout bounds so swapping images causes 0 visual layout shift or jumping.
+12. **Role Profile Layout Differences**: ONLY the `user`/`student` (Member) profile card contains the bottom Key ID row and QR Code button pass modal. Admin and Staff profiles MUST NOT feature Key ID or QR Code buttons (their profile card is strictly top profile info).
+

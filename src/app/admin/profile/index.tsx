@@ -3,9 +3,9 @@ import { useTheme } from "@/hooks/use-theme";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
+import { Alert } from "@/utils/alert";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Modal,
   RefreshControl,
@@ -85,10 +85,6 @@ export default function AdminProfileScreen() {
       );
     }, 800);
   };
-
-  const truncatedId = profile?.id
-    ? `${profile.id.slice(0, 8)}...${profile.id.slice(-4)}`
-    : "ID: Unknown";
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -173,15 +169,6 @@ export default function AdminProfileScreen() {
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
           </TouchableOpacity>
-
-          {/* Bottom Key ID Row */}
-          <View style={[styles.idDivider, { backgroundColor: colors.border }]} />
-          <View style={styles.idRow}>
-            <View style={styles.idLeftGroup}>
-              <Ionicons name="key-outline" size={18} color={colors.text} />
-              <Text style={[styles.idText, { color: colors.text }]}>{truncatedId}</Text>
-            </View>
-          </View>
         </View>
 
         {/* Section 1: Settings & Preferences */}
@@ -306,7 +293,7 @@ export default function AdminProfileScreen() {
 
             <TouchableOpacity
               style={styles.menuRow}
-              onPress={() => Alert.alert("FAQ & Support", "Rewards System Version 1.0 (SDK 56)")}
+              onPress={() => router.push("/admin/profile/about" as any)}
               activeOpacity={0.7}
             >
               <View style={styles.menuRowLeft}>
@@ -461,25 +448,6 @@ const styles = StyleSheet.create({
   emailText: {
     fontSize: 13,
     fontFamily: "Inter_500Medium",
-  },
-  idDivider: {
-    height: 1,
-    marginVertical: 14,
-  },
-  idRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  idLeftGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  idText: {
-    fontSize: 14,
-    fontWeight: "700",
-    fontFamily: "Inter_700Bold",
   },
   groupSection: {
     marginBottom: 20,

@@ -4,9 +4,9 @@ import type { Database } from "@/types/database";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Alert } from "@/utils/alert";
 import {
     ActivityIndicator,
-    Alert,
     Animated,
     Dimensions,
     PanResponder,

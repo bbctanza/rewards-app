@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { Alert } from '@/utils/alert';
 import {
   View,
   Text,
@@ -8,7 +9,6 @@ import {
   Modal,
   TextInput,
   Switch,
-  Alert,
   ActivityIndicator,
   ScrollView,
 } from 'react-native';

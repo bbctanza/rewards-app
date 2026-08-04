@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { Alert } from '@/utils/alert';
 import {
   View,
   Text,
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  Alert,
   ActivityIndicator,
   TextInput,
 } from 'react-native';

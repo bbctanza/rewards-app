@@ -32,6 +32,9 @@ Prizes are highly customizable and dynamic:
 ## 4. Design & UI Experience
 
 - **Theme**: Full Dark & Light Mode support.
+- **Alerts & Toast System**: NEVER use native `Alert` from `react-native` or browser native dialogs (`alert`/`confirm`). ALWAYS import `Alert` from `@/utils/alert` or use `useToast()` / `ToastContext` / `ConfirmContext` for clean, fully compatible in-app notifications on Web and Mobile.
+- **Zero-Layout-Shift Photo Pickers**: Image selection UI (empty vs preview states) must maintain fixed equal height to avoid visual layout jumps.
+- **Role Profile Layouts**: ONLY the Member profile card features the Key ID row and QR Code button modal. Staff and Admin profile cards contain strictly top profile info (no Key ID or QR button).
 - **Micro-Animations**: `lottie-react-native` for interactive elements and full-screen confetti upon prize redemption.
 - **Progress Bars**: Prize cards display progress percentage (e.g. _"80% of the way to Coffee! (400/500 pts)"_).
 - **Push Notifications**: Expo Notifications on point approvals and manual grants (`expo_push_token` stored in profiles).

@@ -6,9 +6,9 @@ import type { Database } from "@/types/database";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useState } from "react";
+import { Alert } from "@/utils/alert";
 import {
     ActivityIndicator,
-    Alert,
     Image,
     Modal,
     Platform,

@@ -4,8 +4,8 @@ import { supabase } from "@/lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React from "react";
+import { Alert } from "@/utils/alert";
 import {
-    Alert,
     ScrollView,
     StyleSheet,
     Text,

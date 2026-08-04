@@ -54,6 +54,9 @@ export interface Database {
           points_reward: number;
           claim_type: QuestClaimType;
           is_active: boolean;
+          is_deleted?: boolean;
+          archived_at?: string | null;
+          scheduled_deletion_at?: string | null;
           expires_at: string | null;
           max_claims: number | null;
           current_claims: number;
@@ -68,6 +71,9 @@ export interface Database {
           points_reward: number;
           claim_type?: QuestClaimType;
           is_active?: boolean;
+          is_deleted?: boolean;
+          archived_at?: string | null;
+          scheduled_deletion_at?: string | null;
           expires_at?: string | null;
           max_claims?: number | null;
           created_by: string;
@@ -79,6 +85,9 @@ export interface Database {
           points_reward?: number;
           claim_type?: QuestClaimType;
           is_active?: boolean;
+          is_deleted?: boolean;
+          archived_at?: string | null;
+          scheduled_deletion_at?: string | null;
           expires_at?: string | null;
           max_claims?: number | null;
         };
@@ -117,6 +126,9 @@ export interface Database {
           image_url: string | null;
           points_required: number;
           is_active: boolean;
+          is_deleted?: boolean;
+          archived_at?: string | null;
+          scheduled_deletion_at?: string | null;
           stock_quantity: number | null;
           current_stock_used: number;
           max_claims_per_user: number | null;
@@ -131,6 +143,9 @@ export interface Database {
           image_url?: string | null;
           points_required: number;
           is_active?: boolean;
+          is_deleted?: boolean;
+          archived_at?: string | null;
+          scheduled_deletion_at?: string | null;
           stock_quantity?: number | null;
           max_claims_per_user?: number | null;
           expires_at?: string | null;
@@ -142,6 +157,9 @@ export interface Database {
           image_url?: string | null;
           points_required?: number;
           is_active?: boolean;
+          is_deleted?: boolean;
+          archived_at?: string | null;
+          scheduled_deletion_at?: string | null;
           stock_quantity?: number | null;
           max_claims_per_user?: number | null;
           expires_at?: string | null;

@@ -3,9 +3,9 @@ import { supabase } from "@/lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Alert } from "@/utils/alert";
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Image,
   Modal,
@@ -49,8 +49,7 @@ export default function StaffRedemptionsScreen() {
 
   // Generate unique validation code from redemption ID
   const generateValidationCode = (id: string): string => {
-    const cleanId = id.replace(/-/g, "").slice(0, 6).toUpperCase();
-    return `RWD-${cleanId}`;
+    return id.replace(/-/g, "").slice(0, 6).toUpperCase();
   };
 
   const processBarcodeScanned = useCallback(
@@ -68,10 +67,8 @@ export default function StaffRedemptionsScreen() {
 
       const match = redemptions.find((r) => {
         const rawIdClean = r.id.replace(/-/g, "").slice(0, 6).toUpperCase();
-        const fullGen = `RWD-${rawIdClean}`;
         return (
           cleanScanned === rawIdClean ||
-          raw.toUpperCase() === fullGen ||
           r.id.toLowerCase() === raw.toLowerCase()
         );
       });
@@ -824,7 +821,7 @@ export default function StaffRedemptionsScreen() {
             <View style={styles.manualInputRow}>
               <TextInput
                 style={styles.manualInput}
-                placeholder="e.g. RWD-5D2310"
+                placeholder="e.g. 5D2310"
                 placeholderTextColor="#64748B"
                 value={manualCode}
                 onChangeText={setManualCode}

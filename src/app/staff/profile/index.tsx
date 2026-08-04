@@ -4,9 +4,9 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Alert } from "@/utils/alert";
 import {
     ActivityIndicator,
-    Alert,
     BackHandler,
     Image,
     Modal,
@@ -57,6 +57,7 @@ export default function StaffProfileScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [showQrModal, setShowQrModal] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
   const [issueText, setIssueText] = useState("");
   const [submittingIssue, setSubmittingIssue] = useState(false);
@@ -447,14 +448,6 @@ export default function StaffProfileScreen() {
                 color={colors.textMuted}
               />
             </TouchableOpacity>
-
-            <View style={[styles.idDivider, { backgroundColor: colors.border }]} />
-            <View style={styles.idRow}>
-              <View style={styles.idLeftGroup}>
-                <Ionicons name="key-outline" size={18} color={colors.text} />
-                <Text style={[styles.idText, { color: colors.text }]}>{truncatedId}</Text>
-              </View>
-            </View>
           </View>
 
           {/* Settings & Preferences Group */}
@@ -989,6 +982,62 @@ const styles = StyleSheet.create({
   modalActions: { flexDirection: "row", justifyContent: "flex-end", gap: 12 },
   modalBtn: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 14 },
   modalBtnText: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
+  },
+  qrBadgeBtn: {
+    padding: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  qrModalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  qrModalBox: {
+    width: "100%",
+    maxWidth: 340,
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 24,
+    elevation: 8,
+  },
+  qrModalTitle: {
+    fontSize: 20,
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
+  },
+  qrModalSub: {
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+    marginTop: 4,
+    marginBottom: 18,
+  },
+  qrCodeWrapper: {
+    padding: 16,
+    borderRadius: 18,
+    marginBottom: 16,
+  },
+  qrModalId: {
+    fontSize: 11,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.5,
+    marginBottom: 20,
+  },
+  closeQrBtn: {
+    width: "100%",
+    height: 44,
+    borderRadius: 14,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  closeQrBtnText: {
     fontSize: 14,
     fontWeight: "700",
     fontFamily: "Inter_700Bold",
