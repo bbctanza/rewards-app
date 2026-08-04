@@ -34,66 +34,79 @@ export default function AdminLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Rewards",
+          title: "Home",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? "gift" : "gift-outline"}
-              size={22}
+              name={focused ? "home" : "home-outline"}
+              size={24}
               color={color}
             />
           ),
         }}
       />
       <Tabs.Screen
-        name="quests-mgr"
+        name="rewards"
+        options={{
+          title: "Rewards",
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? "trophy" : "trophy-outline"}
+              size={24}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="quests"
         options={{
           title: "Quests",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? "compass" : "compass-outline"}
-              size={22}
+              size={24}
               color={color}
             />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Profile",
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? "person" : "person-outline"}
+              size={24}
+              color={color}
+            />
+          ),
+        }}
+      />
+
+      {/* Hidden Sub-routes */}
+      <Tabs.Screen
+        name="quests-mgr"
+        options={{
+          href: null,
         }}
       />
       <Tabs.Screen
         name="audit-logs"
         options={{
-          title: "Audit Logs",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "shield-checkmark" : "shield-checkmark-outline"}
-              size={22}
-              color={color}
-            />
-          ),
+          href: null,
         }}
       />
       <Tabs.Screen
         name="users-mgr"
         options={{
-          title: "Roles",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "people-circle" : "people-circle-outline"}
-              size={22}
-              color={color}
-            />
-          ),
+          href: null,
         }}
       />
       <Tabs.Screen
         name="redemptions"
         options={{
-          title: "Claims",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "ribbon" : "ribbon-outline"}
-              size={22}
-              color={color}
-            />
-          ),
+          href: null,
         }}
       />
     </Tabs>

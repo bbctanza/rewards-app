@@ -81,8 +81,8 @@ export default function ProfileEditScreen() {
     }
     try {
       setSaving(true);
-      const { error } = await supabase
-        .from("profiles")
+      const { error } = await (supabase
+        .from("profiles") as any)
         .update({
           display_name: displayName.trim(),
           avatar_url: avatarUrl.trim() || null,

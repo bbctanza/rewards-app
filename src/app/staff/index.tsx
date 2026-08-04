@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -23,7 +24,7 @@ function getAvatarBgColor(nameOrId?: string) {
 }
 
 export default function StaffDashboard() {
-  const { profile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
   const router = useRouter();
   const colors = useTheme();
 
@@ -31,6 +32,7 @@ export default function StaffDashboard() {
   const [pendingCount, setPendingCount] = useState(0);
   const [memberCount, setMemberCount] = useState(0);
   const [recentLogs, setRecentLogs] = useState<any[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
 
   const fetchDashboardStats = useCallback(async () => {
     try {
@@ -79,15 +81,35 @@ export default function StaffDashboard() {
     }
   }, []);
 
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await Promise.all([refreshProfile(), fetchDashboardStats()]);
+    setRefreshing(false);
+  }, [refreshProfile, fetchDashboardStats]);
+
   useEffect(() => {
-    fetchDashboardStats();
+    let isMounted = true;
+    const loadStats = async () => {
+      await fetchDashboardStats();
+    };
+    loadStats();
+    return () => {
+      isMounted = false;
+    };
   }, [fetchDashboardStats]);
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView
         contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#3B82F6"
+          />
+        }>
 
         {/* Top Header */}
         <View style={styles.headerRow}>
@@ -141,7 +163,7 @@ export default function StaffDashboard() {
           <View style={styles.heroActionsRow}>
             <TouchableOpacity
               style={[styles.heroBtn, { backgroundColor: '#3B82F6' }]}
-              onPress={() => router.push('/staff/give-points')}
+              onPress={() => router.push('/staff/submissions?tab=grant')}
               activeOpacity={0.85}>
               <Ionicons name="flash-outline" size={18} color="#FFFFFF" />
               <Text style={styles.heroBtnText}>Grant Points</Text>
@@ -149,7 +171,7 @@ export default function StaffDashboard() {
 
             <TouchableOpacity
               style={[styles.heroBtn, styles.heroBtnOutline, { borderColor: colors.border, backgroundColor: colors.inputBackground }]}
-              onPress={() => router.push('/staff/approval')}
+              onPress={() => router.push('/staff/submissions')}
               activeOpacity={0.85}>
               <Ionicons name="checkmark-done-circle-outline" size={18} color={colors.text} />
               <Text style={[styles.heroBtnText, { color: colors.text }]}>
@@ -163,7 +185,7 @@ export default function StaffDashboard() {
         <View style={styles.statsRow}>
           <TouchableOpacity
             style={[styles.statCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/staff/approval')}
+            onPress={() => router.push('/staff/submissions')}
             activeOpacity={0.85}>
             <View style={[styles.statIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
               <Ionicons name="time-outline" size={22} color="#F59E0B" />
@@ -176,7 +198,7 @@ export default function StaffDashboard() {
 
           <TouchableOpacity
             style={[styles.statCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/staff/give-points')}
+            onPress={() => router.push('/staff/submissions?tab=grant')}
             activeOpacity={0.85}>
             <View style={[styles.statIconBg, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
               <Ionicons name="people-outline" size={22} color="#3B82F6" />
@@ -193,7 +215,7 @@ export default function StaffDashboard() {
         <View style={styles.shortcutsRow}>
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/staff/approval')}
+            onPress={() => router.push('/staff/submissions')}
             activeOpacity={0.85}>
             <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
               <Ionicons name="checkmark-circle-outline" size={24} color="#F59E0B" />
@@ -204,7 +226,7 @@ export default function StaffDashboard() {
 
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/staff/give-points')}
+            onPress={() => router.push('/staff/submissions?tab=grant')}
             activeOpacity={0.85}>
             <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
               <Ionicons name="flash-outline" size={24} color="#3B82F6" />

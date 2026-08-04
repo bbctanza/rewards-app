@@ -48,7 +48,7 @@ interface MenuItem {
   keywords: string[];
 }
 
-export default function StaffProfileHub() {
+export default function StaffProfileScreen() {
   const router = useRouter();
   const { profile, user, signOut, refreshProfile } = useAuth();
   const colors = useTheme();
@@ -447,6 +447,14 @@ export default function StaffProfileHub() {
                 color={colors.textMuted}
               />
             </TouchableOpacity>
+
+            <View style={[styles.idDivider, { backgroundColor: colors.border }]} />
+            <View style={styles.idRow}>
+              <View style={styles.idLeftGroup}>
+                <Ionicons name="key-outline" size={18} color={colors.text} />
+                <Text style={[styles.idText, { color: colors.text }]}>{truncatedId}</Text>
+              </View>
+            </View>
           </View>
 
           {/* Settings & Preferences Group */}
@@ -791,6 +799,25 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 10,
     elevation: 3,
+  },
+  idDivider: {
+    height: 1,
+    marginVertical: 14,
+  },
+  idRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  idLeftGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  idText: {
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
   },
   topProfileSection: {
     flexDirection: "row",

@@ -9,6 +9,7 @@ export type Json =
 export type UserRole = "user" | "staff" | "admin";
 export type SubmissionStatus = "pending" | "approved" | "denied" | "rejected";
 export type QuestClaimType = "auto" | "proof_submission" | "staff_grant";
+export type RedemptionStatus = "unclaimed" | "claimed" | "fulfilled";
 export type AuditAction =
   | "staff_grant"
   | "quest_approved"
@@ -153,13 +154,17 @@ export interface Database {
           student_id: string;
           points_spent: number;
           redeemed_at: string;
+          status: RedemptionStatus;
         };
         Insert: {
           prize_id: string;
           student_id: string;
           points_spent: number;
+          status?: RedemptionStatus;
         };
-        Update: never;
+        Update: {
+          status?: RedemptionStatus;
+        };
       };
       audit_logs: {
         Row: {

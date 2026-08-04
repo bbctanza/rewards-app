@@ -48,11 +48,14 @@ export default function RewardsScreen() {
   const fetchPrizes = useCallback(async () => {
     try {
       const now = new Date().toISOString();
-      const { data, error } = await supabase
-        .from('prizes')
+      const { data, error } = await (supabase
+        .from('prizes') as any)
         .select('*')
         .eq('is_active', true)
-        .order('points_required', { ascending: true });
+        .order('points_required', { ascending: true }) as {
+          data: PrizeRow[] | null;
+          error: Error | null;
+        };
 
       if (!error && data) {
         const validPrizes = data.filter(

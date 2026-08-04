@@ -242,16 +242,27 @@ export default function RedeemedHistoryScreen() {
                     {prize.title}
                   </Text>
 
-                  <View
-                    style={[
-                      styles.timerBadge,
-                      { backgroundColor: "rgba(16, 185, 129, 0.15)" },
-                    ]}
-                  >
-                    <Text style={[styles.timerBadgeText, { color: "#10B981" }]}>
-                      Claimed
-                    </Text>
-                  </View>
+                  {(() => {
+                    const st = item.status || 'claimed';
+                    const config =
+                      st === 'fulfilled'
+                        ? { label: 'Fulfilled', color: '#10B981', bg: 'rgba(16, 185, 129, 0.15)' }
+                        : st === 'unclaimed'
+                        ? { label: 'Unclaimed', color: '#EF4444', bg: 'rgba(239, 68, 68, 0.15)' }
+                        : { label: 'Claimed', color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.15)' };
+                    return (
+                      <View
+                        style={[
+                          styles.timerBadge,
+                          { backgroundColor: config.bg },
+                        ]}
+                      >
+                        <Text style={[styles.timerBadgeText, { color: config.color }]}>
+                          {config.label}
+                        </Text>
+                      </View>
+                    );
+                  })()}
                 </View>
 
                 <View style={styles.bottomPointsRow}>
@@ -284,231 +295,121 @@ export default function RedeemedHistoryScreen() {
         {selectedRedemption && prizesMap[selectedRedemption.prize_id]
           ? (() => {
               const prize = prizesMap[selectedRedemption.prize_id];
+              const code = (selectedRedemption.id || "A1B2C3")
+                .replace(/-/g, "")
+                .slice(0, 6)
+                .toUpperCase();
+              const handleCopy = () => {
+                if (typeof navigator !== "undefined" && navigator.clipboard) {
+                  navigator.clipboard.writeText(code);
+                }
+                setCopiedCode(true);
+                showSuccess("Code Copied!", `Voucher code ${code} copied to clipboard`);
+                setTimeout(() => setCopiedCode(false), 2500);
+              };
+              const st = selectedRedemption.status || "claimed";
+              const statusBadge =
+                st === "fulfilled"
+                  ? { label: "FULFILLED", color: "#10B981", bg: "rgba(16, 185, 129, 0.12)" }
+                  : st === "unclaimed"
+                  ? { label: "UNCLAIMED", color: "#EF4444", bg: "rgba(239, 68, 68, 0.12)" }
+                  : { label: "CLAIMED", color: "#3B82F6", bg: "rgba(59, 130, 246, 0.12)" };
 
               return (
                 <>
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      marginBottom: 6,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 13,
-                        fontWeight: "600",
-                        color: colors.textMuted,
-                      }}
-                    >
-                      Voucher
-                    </Text>
-                    <TouchableOpacity
-                      style={styles.backBtn}
-                      onPress={() => setSelectedRedemption(null)}
-                    >
-                      <Ionicons
-                        name="close"
-                        size={20}
-                        color={colors.textMuted}
-                      />
+                  {/* Header */}
+                  <View style={[styles.drawerHeader, { borderBottomColor: colors.border }]}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                      <Text style={[styles.drawerTitle, { color: colors.text }]}>Claim Details</Text>
+                      <View style={{ backgroundColor: statusBadge.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 }}>
+                        <Text style={{ color: statusBadge.color, fontSize: 10, fontWeight: "800" }}>
+                          {statusBadge.label}
+                        </Text>
+                      </View>
+                    </View>
+                    <TouchableOpacity onPress={() => setSelectedRedemption(null)}>
+                      <Ionicons name="close" size={22} color={colors.textMuted} />
                     </TouchableOpacity>
                   </View>
 
-                  <Text
-                    style={{
-                      fontSize: 22,
-                      fontWeight: "800",
-                      color: colors.text,
-                      marginBottom: 6,
-                      letterSpacing: -0.3,
-                    }}
-                  >
-                    {prize.title}
-                  </Text>
-
-                  {prize.description ? (
-                    <Text
-                      style={{
-                        fontSize: 14,
-                        color: colors.textSecondary,
-                        marginBottom: 12,
-                        lineHeight: 20,
-                      }}
-                    >
-                      {prize.description}
-                    </Text>
-                  ) : null}
-
-                  {/* Status & Points Pill */}
-                  <View
-                    style={{ flexDirection: "row", marginBottom: 18, gap: 8 }}
-                  >
-                    <View
-                      style={{
-                        backgroundColor: "rgba(16, 185, 129, 0.15)",
-                        paddingHorizontal: 12,
-                        paddingVertical: 5,
-                        borderRadius: 14,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 12,
-                          fontWeight: "600",
-                          color: "#10B981",
-                        }}
-                      >
-                        Status: Claimed
-                      </Text>
-                    </View>
-
-                    <View
-                      style={{
-                        backgroundColor: colors.inputBackground,
-                        paddingHorizontal: 12,
-                        paddingVertical: 5,
-                        borderRadius: 14,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 12,
-                          fontWeight: "600",
-                          color: colors.textMuted,
-                        }}
-                      >
-                        {selectedRedemption.points_spent} Points Spent
-                      </Text>
+                  {/* REWARD section */}
+                  <View style={styles.detailSection}>
+                    <Text style={[styles.detailSectionTitle, { color: colors.textMuted }]}>REWARD</Text>
+                    <View style={styles.detailRow}>
+                      <View style={styles.iconBox}>
+                        {prize.image_url ? (
+                          <Image source={{ uri: prize.image_url }} style={styles.iconBoxImage} />
+                        ) : (
+                          <View style={[styles.iconBoxFallback, { backgroundColor: "rgba(139, 92, 246, 0.12)" }]}>
+                            <Ionicons name="gift-outline" size={20} color="#8B5CF6" />
+                          </View>
+                        )}
+                      </View>
+                      <View style={styles.detailTextCol}>
+                        <Text style={[styles.detailTitle, { color: colors.text }]}>{prize.title}</Text>
+                        <Text style={[styles.detailSub, { color: colors.textMuted }]}>
+                          {selectedRedemption.points_spent} points spent
+                        </Text>
+                      </View>
                     </View>
                   </View>
 
-                  {/* Voucher Code Section */}
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      fontWeight: "700",
-                      color: colors.text,
-                      marginBottom: 20,
-                      marginTop: 24,
-                    }}
-                  >
-                    Voucher Code
-                  </Text>
-
-                  {/* 6 Alphanumeric Code Display Card matching reference image */}
-                  {(() => {
-                    const code = (selectedRedemption.id || "A1B2C3")
-                      .replace(/-/g, "")
-                      .slice(0, 6)
-                      .toUpperCase();
-                    const handleCopy = () => {
-                      if (
-                        typeof navigator !== "undefined" &&
-                        navigator.clipboard
-                      ) {
-                        navigator.clipboard.writeText(code);
-                      }
-                      setCopiedCode(true);
-                      showSuccess(
-                        "Code Copied!",
-                        `Voucher code ${code} copied to clipboard`,
-                      );
-                      setTimeout(() => setCopiedCode(false), 2500);
-                    };
-
-                    return (
-                      <View style={{ marginBottom: 24, gap: 16 }}>
-                        {/* Barcode Display */}
-                        <View
-                          style={{
-                            alignItems: "center",
-                            paddingVertical: 20,
-                            paddingHorizontal: 16,
-                            backgroundColor: colors.inputBackground,
-                            borderRadius: 20,
-                            borderWidth: 1,
-                            borderColor: colors.border,
-                          }}
-                        >
-                          <Barcode
-                            value={code}
-                            format="CODE128"
-                            width={2}
-                            height={50}
-                          />
-                          <Text
-                            style={{
-                              fontSize: 12,
-                              fontWeight: "600",
-                              color: colors.textMuted,
-                              marginTop: 8,
-                            }}
-                          >
-                            {code}
-                          </Text>
-                        </View>
-
-                        {/* Code Copy Card */}
-                        <TouchableOpacity
-                          style={{
-                            alignItems: "center",
-                            justifyContent: "center",
-                            paddingVertical: 24,
-                            paddingHorizontal: 16,
-                            backgroundColor: colors.inputBackground,
-                            borderRadius: 20,
-                            borderWidth: 1,
-                            borderColor: colors.border,
-                            width: "100%",
-                          }}
-                          onPress={handleCopy}
-                          activeOpacity={0.75}
-                        >
-                          <Text
-                            style={{
-                              fontSize: 36,
-                              fontWeight: "700",
-                              color: colors.text,
-                              letterSpacing: 6,
-                              marginBottom: 8,
-                              fontFamily: "Inter_700Bold",
-                            }}
-                          >
-                            {code}
-                          </Text>
-
-                          <View
-                            style={{
-                              flexDirection: "row",
-                              alignItems: "center",
-                              gap: 6,
-                            }}
-                          >
-                            <Ionicons
-                              name={
-                                copiedCode ? "checkmark-circle" : "copy-outline"
-                              }
-                              size={16}
-                              color={copiedCode ? "#10B981" : colors.textMuted}
-                            />
-                            <Text
-                              style={{
-                                fontSize: 13,
-                                fontWeight: "500",
-                                color: copiedCode
-                                  ? "#10B981"
-                                  : colors.textMuted,
-                              }}
-                            >
-                              {copiedCode ? "Copied!" : "Tap to copy"}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
+                  {/* DATE CLAIMED section */}
+                  <View style={styles.detailSection}>
+                    <Text style={[styles.detailSectionTitle, { color: colors.textMuted }]}>DATE CLAIMED</Text>
+                    <View style={styles.detailRow}>
+                      <View style={[styles.iconBoxFallback, { backgroundColor: "rgba(59, 130, 246, 0.12)" }]}>
+                        <Ionicons name="calendar-outline" size={20} color="#3B82F6" />
                       </View>
-                    );
-                  })()}
+                      <View style={styles.detailTextCol}>
+                        <Text style={[styles.detailTitle, { color: colors.text }]}>
+                          {new Date(selectedRedemption.redeemed_at).toLocaleDateString(undefined, {
+                            weekday: "long", month: "short", day: "numeric",
+                          })}
+                        </Text>
+                        <Text style={[styles.detailSub, { color: colors.textMuted }]}>
+                          {new Date(selectedRedemption.redeemed_at).toLocaleTimeString(undefined, {
+                            hour: "2-digit", minute: "2-digit",
+                          })}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* VOUCHER CODE section */}
+                  <View style={styles.detailSection}>
+                    <Text style={[styles.detailSectionTitle, { color: colors.textMuted }]}>VOUCHER CODE</Text>
+                    <View
+                      style={{
+                        alignItems: "center",
+                        paddingVertical: 24,
+                        paddingHorizontal: 16,
+                        backgroundColor: colors.inputBackground,
+                        borderRadius: 20,
+                        borderWidth: 1,
+                        borderColor: colors.border,
+                      }}
+                    >
+                      <Barcode value={code} barWidth={2} height={50} />
+                      <TouchableOpacity
+                        onPress={handleCopy}
+                        activeOpacity={0.7}
+                        style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14 }}
+                      >
+                        <Text style={{ fontSize: 18, fontWeight: "700", color: colors.text, letterSpacing: 4, fontFamily: "Inter_700Bold" }}>
+                          {code}
+                        </Text>
+                        <Ionicons
+                          name={copiedCode ? "checkmark-circle" : "copy-outline"}
+                          size={18}
+                          color={copiedCode ? "#10B981" : colors.textMuted}
+                        />
+                      </TouchableOpacity>
+                      {copiedCode && (
+                        <Text style={{ fontSize: 12, color: "#10B981", marginTop: 4, fontWeight: "600" }}>Copied!</Text>
+                      )}
+                    </View>
+                  </View>
 
                   <TouchableOpacity
                     style={{
@@ -516,20 +417,12 @@ export default function RedeemedHistoryScreen() {
                       paddingVertical: 14,
                       borderRadius: 16,
                       alignItems: "center",
-                      marginTop: 28,
+                      marginTop: 8,
                     }}
                     onPress={() => setSelectedRedemption(null)}
                     activeOpacity={0.85}
                   >
-                    <Text
-                      style={{
-                        fontSize: 15,
-                        fontWeight: "700",
-                        color: colors.text,
-                      }}
-                    >
-                      Close
-                    </Text>
+                    <Text style={{ fontSize: 15, fontWeight: "700", color: colors.text }}>Close</Text>
                   </TouchableOpacity>
                 </>
               );
@@ -561,6 +454,67 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     justifyContent: "center",
     alignItems: "center",
+  },
+  /* Drawer detail styles matching staff UI */
+  drawerHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingBottom: 12,
+    marginBottom: 14,
+    borderBottomWidth: 1,
+  },
+  drawerTitle: {
+    fontSize: 20,
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
+  },
+  detailSection: {
+    marginBottom: 16,
+  },
+  detailSectionTitle: {
+    fontSize: 11,
+    fontWeight: "800",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    marginBottom: 8,
+    fontFamily: "Inter_700Bold",
+  },
+  detailRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  iconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    overflow: "hidden",
+  },
+  iconBoxImage: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+  },
+  iconBoxFallback: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  detailTextCol: {
+    flex: 1,
+  },
+  detailTitle: {
+    fontSize: 15,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
+  },
+  detailSub: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    marginTop: 2,
   },
   mainHeaderTitle: {
     fontSize: 24,

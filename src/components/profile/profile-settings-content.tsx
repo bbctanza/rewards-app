@@ -109,8 +109,8 @@ export function ProfileSettingsContent() {
     }
     try {
       setSavingName(true);
-      const { error } = await supabase
-        .from("profiles")
+      const { error } = await (supabase
+        .from("profiles") as any)
         .update({
           display_name: newDisplayName.trim(),
           avatar_url: newAvatarUrl.trim() || null,

@@ -112,17 +112,20 @@ function MainAppContent() {
 }
 
 import { ToastProvider } from "@/context/ToastContext";
+import { ConfirmProvider } from "@/context/ConfirmContext";
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <ToastProvider>
-        <ThemeContextProvider>
-          <AuthProvider>
-            <MainAppContent />
-          </AuthProvider>
-        </ThemeContextProvider>
-      </ToastProvider>
+      <ThemeContextProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <ConfirmProvider>
+              <MainAppContent />
+            </ConfirmProvider>
+          </ToastProvider>
+        </AuthProvider>
+      </ThemeContextProvider>
     </SafeAreaProvider>
   );
 }

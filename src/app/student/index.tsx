@@ -39,6 +39,7 @@ export default function MemberDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<FilterCategory>('all');
   const [selectedActivity, setSelectedActivity] = useState<AuditLogRow | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const fetchActivities = useCallback(async () => {
     if (!profile?.id) return;
@@ -53,6 +54,12 @@ export default function MemberDashboard() {
       setActivities(data);
     }
   }, [profile?.id]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await Promise.all([refreshProfile(), fetchActivities()]);
+    setRefreshing(false);
+  }, [refreshProfile, fetchActivities]);
 
   useEffect(() => {
     fetchActivities();
@@ -105,7 +112,14 @@ export default function MemberDashboard() {
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView
         contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+          />
+        }>
 
         {/* Top Header */}
         <View style={styles.headerRow}>

@@ -124,3 +124,89 @@ Prizes are highly customizable and dynamic:
 - [x] Master Audit Log Viewer (`src/app/admin/audit-logs.tsx`): Complete system audit ledger inspecting all point distribution activity across staff & students
 - [x] User Role Manager (`src/app/admin/users-mgr.tsx`): Search profiles and adjust user roles (`user`, `staff`, `admin`) to promote or demote team members
 - [x] Expo Metro Config (`metro.config.js`) configured for smooth bundling
+
+---
+
+## 8. Web Compatibility & Cross-Platform UI Patterns
+
+> **RULE: All agents MUST follow these patterns when adding user-facing feedback or confirmation actions across the entire app.**
+
+### 8.1 Toast Notifications (Single-Button / Info Alerts)
+
+All single-button `Alert.alert(title, message)` calls — success confirmations, error messages, missing-field warnings — **must route through the global Toast system**, never through `window.alert()`.
+
+**Files:**
+- `src/context/ToastContext.tsx` — Global provider with `showToast`, `showSuccess`, `showError`, `showWarning`, `showInfo`.
+- `src/utils/alert.ts` — `AppAlert.alert()` auto-routes single-button calls to `triggerGlobalToast(...)`.
+
+**Toast Types:** `success` (green), `error` (red), `warning` (amber), `info` (blue).
+
+**Integration:** `<ToastProvider>` is mounted inside `<AuthProvider>` in `src/app/_layout.tsx`.
+
+**Usage in screen code:**
+```tsx
+import { Alert } from '@/utils/alert';
+Alert.alert('Success ✨', 'Reward created!');   // → auto-shows green Toast
+Alert.alert('Error', 'Something went wrong.');   // → auto-shows red Toast
+```
+
+Or use the hook directly for typed control:
+```tsx
+const { showSuccess, showError } = useToast();
+showSuccess('Reward created!');
+showError('Something went wrong');
+```
+
+---
+
+### 8.2 Confirm Dialogs (Multi-Button Actions)
+
+All multi-button `Alert.alert(title, message, [{ text: 'Cancel' }, { text: 'Archive', style: 'destructive', onPress }])` calls — archive/unarchive, delete, role changes, approve/reject — **must route through the global Floating Confirm Modal**, never through `window.confirm()`.
+
+**Files:**
+- `src/context/ConfirmContext.tsx` — Global provider with floating `Modal` + themed icon, title, message, and action buttons. Renders a premium bottom-centered card with Cancel + Confirm buttons.
+- `src/utils/alert.ts` — `AppAlert.alert()` auto-routes multi-button calls to `triggerGlobalConfirm(...)`.
+
+**Visual Behavior:**
+- Destructive actions (`style: 'destructive'`) → Red icon + Red confirm button.
+- Non-destructive confirmations → Amber/Blue icon + Blue confirm button.
+- Backdrop tap dismisses dialog (calls the cancel button's handler).
+
+**Integration:** `<ConfirmProvider>` is mounted inside `<ToastProvider>` in `src/app/_layout.tsx`.
+
+**Provider Stack in `_layout.tsx`:**
+```tsx
+<ThemeContextProvider>
+  <AuthProvider>
+    <ToastProvider>
+      <ConfirmProvider>
+        <MainAppContent />
+      </ConfirmProvider>
+    </ToastProvider>
+  </AuthProvider>
+</ThemeContextProvider>
+```
+
+**Usage in screen code:**
+```tsx
+import { Alert } from '@/utils/alert';
+Alert.alert(
+  'Archive Reward',
+  'Are you sure you want to archive "Starbucks GC"?',
+  [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Archive', style: 'destructive', onPress: () => archiveItem() },
+  ]
+); // → auto-shows floating Confirm Modal instead of window.confirm()
+```
+
+---
+
+### 8.3 Hold-to-Archive Pattern (List Items)
+
+Admins can archive or unarchive **Rewards** and **Quests** by **pressing and holding (long press)** their card in the list. This triggers the Floating Confirm Modal above.
+
+- Archived items show with `opacity: 0.6` and an `INACTIVE` badge.
+- New items default to `is_active: true` (active).
+- The "Active & Available" toggle switch has been **removed from creation forms** to keep drawers compact.
+

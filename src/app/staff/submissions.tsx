@@ -2,6 +2,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/lib/supabase";
 import type { Database } from "@/types/database";
 import { Ionicons } from "@expo/vector-icons";
+import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
     ActivityIndicator,
@@ -25,9 +26,20 @@ const SCREEN_WIDTH = Dimensions.get("window").width;
 const SWIPE_THRESHOLD = 120;
 const STAFF_PRIMARY = "#3B82F6";
 
-export default function SubmissionsHub() {
+export default function SubmissionsScreen() {
   const colors = useTheme();
-  const [activeTab, setActiveTab] = useState<"approve" | "grant">("approve");
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [activeTab, setActiveTab] = useState<"approve" | "grant">(
+    params.tab === "grant" ? "grant" : "approve"
+  );
+
+  useEffect(() => {
+    if (params.tab === "grant") {
+      setActiveTab("grant");
+    } else if (params.tab === "approve") {
+      setActiveTab("approve");
+    }
+  }, [params.tab]);
 
   // Approval state
   const [submissions, setSubmissions] = useState<any[]>([]);

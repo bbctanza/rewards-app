@@ -49,7 +49,7 @@ function getAvatarBgColor(nameOrId?: string) {
   return AVATAR_PALETTE[sum % AVATAR_PALETTE.length];
 }
 
-export default function MemberProfileHub() {
+export default function MemberProfileScreen() {
   const router = useRouter();
   const { profile, user, signOut, refreshProfile } = useAuth();
   const colors = useTheme();
@@ -459,14 +459,10 @@ export default function MemberProfileHub() {
               style={[styles.cardDivider, { backgroundColor: colors.border }]}
             />
 
-            {/* Bottom ID & QR Trigger Section */}
-            <TouchableOpacity
-              style={styles.bottomQrSection}
-              onPress={() => setShowQrModal(true)}
-              activeOpacity={0.7}
-            >
+            {/* Bottom Key ID Row */}
+            <View style={styles.bottomQrSection}>
               <View style={styles.idRow}>
-                <Ionicons name="key" size={20} color={colors.text} />
+                <Ionicons name="key-outline" size={18} color={colors.text} />
                 <Text
                   style={[styles.idText, { color: colors.text }]}
                   numberOfLines={1}
@@ -474,11 +470,7 @@ export default function MemberProfileHub() {
                   {truncatedId}
                 </Text>
               </View>
-
-              <View style={styles.qrBadge}>
-                <Ionicons name="qr-code" size={22} color={colors.text} />
-              </View>
-            </TouchableOpacity>
+            </View>
           </View>
 
           {/* GROUP 1: PREFERENCES & SETTINGS */}

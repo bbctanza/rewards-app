@@ -1,4 +1,6 @@
 import { Alert as RNAlert, Platform } from 'react-native';
+import { triggerGlobalToast, ToastType } from '@/context/ToastContext';
+import { triggerGlobalConfirm } from '@/context/ConfirmContext';
 
 export interface AlertButton {
   text?: string;
@@ -18,41 +20,30 @@ export class AppAlert {
     buttons?: AlertButton[],
     options?: AlertOptions
   ): void {
-    if (Platform.OS === 'web') {
-      const fullMessage = message ? `${title}\n\n${message}` : title;
+    // Single-button notifications -> trigger Toast banner!
+    if (!buttons || buttons.length <= 1) {
+      let toastType: ToastType = 'info';
+      const lowerTitle = title.toLowerCase();
+      const lowerMsg = (message || '').toLowerCase();
 
-      if (!buttons || buttons.length === 0) {
-        window.alert(fullMessage);
-        return;
+      if (lowerTitle.includes('error') || lowerTitle.includes('failed') || lowerMsg.includes('error')) {
+        toastType = 'error';
+      } else if (lowerTitle.includes('success') || lowerTitle.includes('updated') || lowerTitle.includes('created') || lowerTitle.includes('✨')) {
+        toastType = 'success';
+      } else if (lowerTitle.includes('warning') || lowerTitle.includes('missing')) {
+        toastType = 'warning';
       }
 
-      if (buttons.length === 1) {
-        window.alert(fullMessage);
-        if (buttons[0].onPress) {
-          buttons[0].onPress();
-        }
-        return;
-      }
+      triggerGlobalToast(title, message, toastType);
 
-      // Two or more buttons — use confirm dialog logic for web fallback
-      const confirmButton = buttons.find((b) => b.style !== 'cancel') || buttons[0];
-      const cancelButton = buttons.find((b) => b.style === 'cancel');
-
-      const confirmed = window.confirm(fullMessage);
-      if (confirmed) {
-        if (confirmButton && confirmButton.onPress) {
-          confirmButton.onPress();
-        }
-      } else {
-        if (cancelButton && cancelButton.onPress) {
-          cancelButton.onPress();
-        }
+      if (buttons && buttons.length === 1 && buttons[0].onPress) {
+        buttons[0].onPress();
       }
       return;
     }
 
-    // Native platform fallback
-    RNAlert.alert(title, message, buttons, options);
+    // Multi-button confirmation dialogs -> trigger Floating Confirm Modal (replaces browser window.confirm!)
+    triggerGlobalConfirm({ title, message, buttons });
   }
 }
 
