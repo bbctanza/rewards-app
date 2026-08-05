@@ -1,21 +1,21 @@
 import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/lib/supabase";
 import type { Database } from "@/types/database";
-import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert } from "@/utils/alert";
+import { Ionicons } from "@expo/vector-icons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import {
-    ActivityIndicator,
-    Animated,
-    Dimensions,
-    PanResponder,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Animated,
+  Dimensions,
+  PanResponder,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -27,35 +27,34 @@ const SWIPE_THRESHOLD = 120;
 const STAFF_PRIMARY = "#3B82F6";
 
 export default function SubmissionsScreen() {
+  const router = useRouter();
   const colors = useTheme();
-  const params = useLocalSearchParams<{ tab?: string }>();
+  const params = useLocalSearchParams<{
+    tab?: string;
+    points?: string;
+    reason?: string;
+  }>();
   const [activeTab, setActiveTab] = useState<"approve" | "grant">(
-    params.tab === "grant" ? "grant" : "approve"
+    params.tab === "grant" ? "grant" : "approve",
   );
-
-  useEffect(() => {
-    if (params.tab === "grant") {
-      setActiveTab("grant");
-    } else if (params.tab === "approve") {
-      setActiveTab("approve");
-    }
-  }, [params.tab]);
-
-  // Approval state
-  const [submissions, setSubmissions] = useState<any[]>([]);
-  const [appLoading, setAppLoading] = useState(true);
-  const [appProcessing, setAppProcessing] = useState(false);
-  const [appNote, setAppNote] = useState("");
-  const pan = useRef(new Animated.ValueXY()).current;
 
   // Give Points state
   const [grantSearchQuery, setGrantSearchQuery] = useState("");
   const [students, setStudents] = useState<ProfileRow[]>([]);
   const [grantSearching, setGrantSearching] = useState(false);
   const [selectedMember, setSelectedMember] = useState<ProfileRow | null>(null);
-  const [points, setPoints] = useState("50");
-  const [reason, setReason] = useState("");
+  const [points, setPoints] = useState(params.points ?? "50");
+  const [reason, setReason] = useState(params.reason ?? "");
   const [grantSubmitting, setGrantSubmitting] = useState(false);
+
+  // Approval state
+  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [appLoading, setAppLoading] = useState(true);
+  const [appProcessing, setAppProcessing] = useState(false);
+  const [appNote, setAppNote] = useState("");
+
+  // Animated card swipe setup using useMemo & ref-backed callbacks (React Compiler safe)
+  const pan = useMemo(() => new Animated.ValueXY(), []);
 
   // Fetch pending submissions for approval
   const fetchPendingSubmissions = useCallback(async () => {
@@ -112,6 +111,23 @@ export default function SubmissionsScreen() {
   useEffect(() => {
     searchMembers(grantSearchQuery);
   }, [grantSearchQuery, searchMembers]);
+
+  // Sync state from params without cascading renders
+  const [prevParams, setPrevParams] = useState(params);
+  if (
+    params.tab !== prevParams.tab ||
+    params.points !== prevParams.points ||
+    params.reason !== prevParams.reason
+  ) {
+    setPrevParams(params);
+    if (params.tab === "grant") {
+      setActiveTab("grant");
+      if (params.points) setPoints(params.points);
+      if (params.reason) setReason(params.reason);
+    } else if (params.tab === "approve") {
+      setActiveTab("approve");
+    }
+  }
 
   const currentSubmission = submissions[0];
 
@@ -201,7 +217,7 @@ export default function SubmissionsScreen() {
 
     try {
       setGrantSubmitting(true);
-      const { data, error } = await supabase.rpc(
+      const { error } = await supabase.rpc(
         "rpc_staff_grant_points" as any,
         {
           p_recipient_id: selectedMember.id,
@@ -233,40 +249,50 @@ export default function SubmissionsScreen() {
     }
   }
 
-  // Pan responder for swipe cards
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], {
-        useNativeDriver: false,
+  const rotate = useMemo(
+    () =>
+      pan.x.interpolate({
+        inputRange: [-SCREEN_WIDTH / 2, 0, SCREEN_WIDTH / 2],
+        outputRange: ["-10deg", "0deg", "10deg"],
+        extrapolate: "clamp",
       }),
-      onPanResponderRelease: (_, gesture) => {
-        if (gesture.dx > SWIPE_THRESHOLD && currentSubmission) {
-          Animated.spring(pan, {
-            toValue: { x: SCREEN_WIDTH + 100, y: gesture.dy },
-            useNativeDriver: false,
-          }).start(() => handleApprove(currentSubmission.id));
-        } else if (gesture.dx < -SWIPE_THRESHOLD && currentSubmission) {
-          Animated.spring(pan, {
-            toValue: { x: -SCREEN_WIDTH - 100, y: gesture.dy },
-            useNativeDriver: false,
-          }).start(() => handleDeny(currentSubmission.id));
-        } else {
-          Animated.spring(pan, {
-            toValue: { x: 0, y: 0 },
-            friction: 5,
-            useNativeDriver: false,
-          }).start();
-        }
-      },
-    }),
-  ).current;
+    [pan],
+  );
 
-  const rotate = pan.x.interpolate({
-    inputRange: [-SCREEN_WIDTH / 2, 0, SCREEN_WIDTH / 2],
-    outputRange: ["-10deg", "0deg", "10deg"],
-    extrapolate: "clamp",
-  });
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], {
+          useNativeDriver: false,
+        }),
+        onPanResponderRelease: (_, gesture) => {
+          if (gesture.dx > SWIPE_THRESHOLD && currentSubmission) {
+            const subId = currentSubmission.id;
+            Animated.spring(pan, {
+              toValue: { x: SCREEN_WIDTH + 100, y: gesture.dy },
+              useNativeDriver: false,
+            }).start(() => handleApprove(subId));
+          } else if (
+            gesture.dx < -SWIPE_THRESHOLD &&
+            currentSubmission
+          ) {
+            const subId = currentSubmission.id;
+            Animated.spring(pan, {
+              toValue: { x: -SCREEN_WIDTH - 100, y: gesture.dy },
+              useNativeDriver: false,
+            }).start(() => handleDeny(subId));
+          } else {
+            Animated.spring(pan, {
+              toValue: { x: 0, y: 0 },
+              friction: 5,
+              useNativeDriver: false,
+            }).start();
+          }
+        },
+      }),
+    [pan, currentSubmission, handleApprove, handleDeny],
+  );
 
   const rotateAndTranslate = {
     transform: [{ rotate }, ...pan.getTranslateTransform()],
@@ -278,32 +304,64 @@ export default function SubmissionsScreen() {
     >
       {/* Header */}
       <View style={styles.headerTitleContainer}>
-        <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>
-          Submissions & Grants
-        </Text>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>
+            Submissions & Grants
+          </Text>
+          <TouchableOpacity
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+              borderRadius: 20,
+              backgroundColor: colors.inputBackground,
+              borderColor: colors.border,
+              borderWidth: 1,
+            }}
+            onPress={() => router.push("/staff/redemptions")}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="barcode-outline" size={18} color={colors.text} />
+            <Text
+              style={{
+                color: colors.text,
+                fontSize: 13,
+                fontWeight: "700",
+                fontFamily: "Inter_700Bold",
+              }}
+            >
+              Scan
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Tab Selector */}
-      <View
-        style={[
-          styles.tabContainer,
-          {
-            backgroundColor: colors.cardBackground,
-            borderColor: colors.border,
-          },
-        ]}
-      >
+      <View style={styles.tabContainer}>
         <TouchableOpacity
           style={[
             styles.tab,
-            activeTab === "approve" && styles.tabActive,
-            activeTab === "approve" && { backgroundColor: STAFF_PRIMARY },
+            activeTab === "approve"
+              ? { backgroundColor: STAFF_PRIMARY }
+              : {
+                  backgroundColor: colors.inputBackground,
+                  borderColor: colors.border,
+                  borderWidth: 1,
+                },
           ]}
           onPress={() => setActiveTab("approve")}
         >
           <Ionicons
             name="checkmark-circle"
-            size={18}
+            size={16}
             color={activeTab === "approve" ? "#FFFFFF" : colors.textMuted}
           />
           <Text
@@ -319,14 +377,19 @@ export default function SubmissionsScreen() {
         <TouchableOpacity
           style={[
             styles.tab,
-            activeTab === "grant" && styles.tabActive,
-            activeTab === "grant" && { backgroundColor: STAFF_PRIMARY },
+            activeTab === "grant"
+              ? { backgroundColor: STAFF_PRIMARY }
+              : {
+                  backgroundColor: colors.inputBackground,
+                  borderColor: colors.border,
+                  borderWidth: 1,
+                },
           ]}
           onPress={() => setActiveTab("grant")}
         >
           <Ionicons
             name="add-circle"
-            size={18}
+            size={16}
             color={activeTab === "grant" ? "#FFFFFF" : colors.textMuted}
           />
           <Text
@@ -382,7 +445,7 @@ export default function SubmissionsScreen() {
                   },
                   rotateAndTranslate,
                 ]}
-                {...panResponder.panHandlers}
+                {...(panResponder?.panHandlers || {})}
               >
                 <View style={styles.cardHeader}>
                   <View style={styles.studentBadge}>
@@ -417,10 +480,10 @@ export default function SubmissionsScreen() {
                   ]}
                 >
                   <Text style={[styles.proofText, { color: colors.text }]}>
-                    "
+                    &quot;
                     {currentSubmission?.proof_text ||
                       "No description provided."}
-                    "
+                    &quot;
                   </Text>
                 </View>
 
@@ -661,38 +724,27 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   mainHeaderTitle: {
-    fontSize: 34,
+    fontSize: 28,
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
-    letterSpacing: -0.5,
   },
   tabContainer: {
     flexDirection: "row",
     marginHorizontal: 20,
     marginBottom: 16,
-    borderRadius: 18,
-    borderWidth: 1,
-    padding: 4,
-    gap: 4,
+    gap: 10,
   },
   tab: {
-    flex: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    borderRadius: 14,
     gap: 6,
   },
-  tabActive: {
-    shadowColor: "#3B82F6",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
-  },
+  tabActive: {},
   tabText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: "700",
     fontFamily: "Inter_700Bold",
   },
@@ -711,23 +763,21 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     width: "100%",
-    backgroundColor: "rgba(16, 185, 129, 0.08)",
-    borderRadius: 28,
-    padding: 36,
+    borderRadius: 22,
+    padding: 32,
     alignItems: "center",
-    borderWidth: 1.2,
-    borderColor: "rgba(16, 185, 129, 0.25)",
+    borderWidth: 1,
   },
   emptyTitle: {
-    fontSize: 22,
+    fontSize: 17,
     fontWeight: "800",
-    marginTop: 14,
+    marginTop: 12,
   },
   emptySub: {
-    fontSize: 14,
+    fontSize: 13,
     textAlign: "center",
-    marginTop: 6,
-    lineHeight: 20,
+    marginTop: 4,
+    lineHeight: 18,
   },
   refreshBtn: {
     flexDirection: "row",
@@ -753,14 +803,14 @@ const styles = StyleSheet.create({
   },
   card: {
     width: "100%",
-    borderRadius: 28,
-    padding: 24,
-    borderWidth: 1.2,
+    borderRadius: 22,
+    padding: 20,
+    borderWidth: 1,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 6,
   },
   cardHeader: {
     flexDirection: "row",
@@ -865,10 +915,10 @@ const styles = StyleSheet.create({
   searchWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 16,
-    borderWidth: 1,
-    height: 52,
-    paddingHorizontal: 16,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    height: 46,
+    paddingHorizontal: 14,
     marginBottom: 12,
     gap: 10,
   },
@@ -970,15 +1020,15 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   customInput: {
-    borderRadius: 16,
+    borderRadius: 14,
     borderWidth: 1,
-    height: 50,
-    paddingHorizontal: 16,
+    height: 46,
+    paddingHorizontal: 14,
     fontSize: 14,
     marginBottom: 16,
   },
   reasonInput: {
-    borderRadius: 18,
+    borderRadius: 14,
     borderWidth: 1,
     padding: 14,
     fontSize: 14,
@@ -988,16 +1038,16 @@ const styles = StyleSheet.create({
   },
   grantBtn: {
     flexDirection: "row",
-    borderRadius: 22,
-    height: 54,
+    borderRadius: 20,
+    height: 50,
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
     shadowColor: STAFF_PRIMARY,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
   },
   grantBtnText: {
     color: "#FFFFFF",

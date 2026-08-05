@@ -28,180 +28,85 @@ type QuestRow = Database["public"]["Tables"]["quests"]["Row"];
 
 const ADMIN_PRIMARY = "#EF4444";
 
-// Interactive Rubber-Band Swipeable Quest Card Component
+// Swipeable Quest Card — matches rewards.tsx pattern exactly
 function SwipeableCatalogCard({
   item,
-  colors,
-  onOpenEdit,
-  onInitiateDelete,
-  onInitiateArchive,
+  onPress,
+  onDelete,
+  onArchive,
+  children,
 }: {
   item: QuestRow;
-  colors: any;
-  onOpenEdit: (item: QuestRow) => void;
-  onInitiateDelete: (item: QuestRow) => void;
-  onInitiateArchive: (item: QuestRow) => void;
+  onPress: () => void;
+  onDelete: () => void;
+  onArchive: () => void;
+  children: React.ReactNode;
 }) {
   const pan = useRef(new Animated.ValueXY()).current;
-  const isSwiping = useRef(false);
+  const [swipingDir, setSwipingDir] = useState<"left" | "right" | null>(null);
 
   const panResponder = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, gestureState) => {
-        return Math.abs(gestureState.dx) > 30 && Math.abs(gestureState.dy) < 20;
-      },
-      onPanResponderGrant: () => {
-        isSwiping.current = true;
+        return Math.abs(gestureState.dx) > 30 && Math.abs(gestureState.dy) < 15;
       },
       onPanResponderMove: (_, gestureState) => {
-        let dx = gestureState.dx;
-        if (dx > 200) dx = 200 + (dx - 200) * 0.2;
-        if (dx < -200) dx = -200 + (dx + 200) * 0.2;
-        pan.setValue({ x: dx, y: 0 });
+        pan.setValue({ x: gestureState.dx, y: 0 });
+        if (gestureState.dx < -50) setSwipingDir("left");
+        else if (gestureState.dx > 50) setSwipingDir("right");
+        else setSwipingDir(null);
       },
       onPanResponderRelease: (_, gestureState) => {
-        const dx = gestureState.dx;
-        if (dx < -160) {
-          Animated.timing(pan, {
-            toValue: { x: -400, y: 0 },
-            duration: 200,
-            useNativeDriver: false,
-          }).start(() => {
-            onInitiateDelete(item);
+        if (gestureState.dx < -160) {
+          Animated.timing(pan, { toValue: { x: -400, y: 0 }, duration: 180, useNativeDriver: true }).start(() => {
+            onDelete();
             pan.setValue({ x: 0, y: 0 });
+            setSwipingDir(null);
           });
-        } else if (dx > 160) {
-          Animated.timing(pan, {
-            toValue: { x: 400, y: 0 },
-            duration: 200,
-            useNativeDriver: false,
-          }).start(() => {
-            onInitiateArchive(item);
+        } else if (gestureState.dx > 160) {
+          Animated.timing(pan, { toValue: { x: 400, y: 0 }, duration: 180, useNativeDriver: true }).start(() => {
+            onArchive();
             pan.setValue({ x: 0, y: 0 });
+            setSwipingDir(null);
           });
         } else {
-          Animated.spring(pan, {
-            toValue: { x: 0, y: 0 },
-            friction: 7,
-            tension: 40,
-            useNativeDriver: false,
-          }).start(() => {
-            isSwiping.current = false;
+          Animated.spring(pan, { toValue: { x: 0, y: 0 }, friction: 6, useNativeDriver: true }).start(() => {
+            setSwipingDir(null);
           });
         }
       },
     })
   ).current;
 
-  const leftBgColor = pan.x.interpolate({
-    inputRange: [-200, -30, 0],
-    outputRange: ["rgba(239, 68, 68, 0.95)", "rgba(239, 68, 68, 0.35)", "transparent"],
-    extrapolate: "clamp",
-  });
-
-  const rightBgColor = pan.x.interpolate({
-    inputRange: [0, 30, 200],
-    outputRange: ["transparent", "rgba(245, 158, 11, 0.35)", "rgba(245, 158, 11, 0.95)"],
-    extrapolate: "clamp",
-  });
-
-  const claimTypeLabel =
-    item.claim_type === "proof_submission"
-      ? "PROOF REQUIRED"
-      : item.claim_type === "staff_grant"
-      ? "STAFF GRANT"
-      : "INSTANT CLAIM";
-
   return (
-    <View style={styles.swipeContainer}>
-      <Animated.View style={[styles.actionBackground, { backgroundColor: leftBgColor }]}>
-        <View style={styles.actionRightContent}>
-          <Ionicons name="trash-outline" size={24} color="#FFFFFF" />
-          <Text style={styles.actionText}>Delete</Text>
-        </View>
-      </Animated.View>
-
-      <Animated.View style={[styles.actionBackground, { backgroundColor: rightBgColor }]}>
-        <View style={styles.actionLeftContent}>
-          <Ionicons name="archive-outline" size={24} color="#FFFFFF" />
-          <Text style={styles.actionText}>Archive (15d)</Text>
-        </View>
-      </Animated.View>
-
-      <Animated.View
+    <View style={{ marginBottom: 12, borderRadius: 22, overflow: "hidden" }}>
+      <View
         style={[
-          styles.cardWrapper,
+          StyleSheet.absoluteFill,
           {
-            transform: [{ translateX: pan.x }],
+            backgroundColor: swipingDir === "left" ? "#EF4444" : swipingDir === "right" ? "#F59E0B" : "transparent",
+            borderRadius: 22,
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            paddingHorizontal: 20,
           },
         ]}
-        {...panResponder.panHandlers}
       >
-        <TouchableOpacity
-          style={[
-            styles.card,
-            {
-              backgroundColor: colors.cardBackground,
-              borderColor: colors.border,
-              opacity: item.is_active ? 1 : 0.65,
-            },
-          ]}
-          onPress={() => onOpenEdit(item)}
-          activeOpacity={0.85}
-        >
-          <View style={styles.cardHeader}>
-            <View style={[styles.iconBox, { backgroundColor: "rgba(239, 68, 68, 0.12)" }]}>
-              <Ionicons name="compass-outline" size={22} color={ADMIN_PRIMARY} />
-            </View>
-            <View style={styles.infoCol}>
-              <Text style={[styles.titleText, { color: colors.text }]} numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text style={[styles.ptsText, { color: ADMIN_PRIMARY }]}>+{item.points_reward} PTS</Text>
-            </View>
-            <TouchableOpacity onPress={() => onOpenEdit(item)} style={{ padding: 4 }}>
-              <Ionicons name="create-outline" size={20} color={colors.textMuted} />
-            </TouchableOpacity>
-          </View>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: swipingDir === "right" ? 1 : 0 }}>
+          <Ionicons name="archive-outline" size={22} color="#FFFFFF" />
+          <Text style={{ color: "#FFFFFF", fontWeight: "800", fontSize: 13 }}>Archive (15d)</Text>
+        </View>
 
-          {item.description ? (
-            <Text style={[styles.descText, { color: colors.textMuted }]} numberOfLines={2}>
-              {item.description}
-            </Text>
-          ) : null}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: swipingDir === "left" ? 1 : 0 }}>
+          <Text style={{ color: "#FFFFFF", fontWeight: "800", fontSize: 13 }}>Delete</Text>
+          <Ionicons name="trash-outline" size={22} color="#FFFFFF" />
+        </View>
+      </View>
 
-          {/* Minimal Meta Footer with Prominent Dots */}
-          <View style={[styles.metaFooter, { borderTopColor: "rgba(150, 150, 150, 0.08)" }]}>
-            <Text
-              style={[
-                styles.metaTagText,
-                { color: item.is_active ? "#10B981" : "#EF4444" },
-              ]}
-            >
-              {item.is_active ? "ACTIVE" : "INACTIVE"}
-            </Text>
-
-            <Text style={[styles.dotSeparator, { color: colors.textMuted }]}>•</Text>
-
-            <Text style={[styles.metaTagText, { color: ADMIN_PRIMARY }]}>
-              {item.points_reward} PTS
-            </Text>
-
-            <Text style={[styles.dotSeparator, { color: colors.textMuted }]}>•</Text>
-
-            <Text style={[styles.metaTagText, { color: "#3B82F6" }]}>
-              {claimTypeLabel}
-            </Text>
-
-            {item.expires_at && (
-              <>
-                <Text style={[styles.dotSeparator, { color: colors.textMuted }]}>•</Text>
-                <Text style={[styles.metaTagText, { color: "#F59E0B" }]}>
-                  EXP: {new Date(item.expires_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-                </Text>
-              </>
-            )}
-          </View>
+      <Animated.View {...panResponder.panHandlers} style={{ transform: pan.getTranslateTransform() }}>
+        <TouchableOpacity activeOpacity={0.95} onPress={onPress}>
+          {children}
         </TouchableOpacity>
       </Animated.View>
     </View>
@@ -216,33 +121,23 @@ export default function AdminQuestsScreen() {
 
   const [activeTab, setActiveTab] = useState<"quests" | "submissions" | "archived">("quests");
   const [searchQuery, setSearchQuery] = useState("");
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   // Quests State
   const [quests, setQuests] = useState<QuestRow[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [editingQuest, setEditingQuest] = useState<QuestRow | null>(null);
+
+  // Form State
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [pointsReward, setPointsReward] = useState("50");
-  const [category, setCategory] = useState("Daily");
-  const [isActive, setIsActive] = useState(true);
-  const [claimType, setClaimType] = useState<"auto" | "staff_grant" | "proof_submission">("auto");
+  const [pointsReward, setPointsReward] = useState("100");
+  const [claimType, setClaimType] = useState<"auto" | "proof_submission" | "staff_grant">("proof_submission");
   const [maxCompletions, setMaxCompletions] = useState("");
   const [expiryOption, setExpiryOption] = useState<"none" | "7" | "30" | "90">("none");
+  const [isActive, setIsActive] = useState(true);
   const [imageUrl, setImageUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  // Soft Deletion & 5-second Floating Undo Banner
-  const [hiddenItemIds, setHiddenItemIds] = useState<Set<string>>(new Set());
-  const [undoBanner, setUndoBanner] = useState<{
-    item: QuestRow;
-    action: "delete" | "archive";
-    secondsLeft: number;
-  } | null>(null);
-  const undoTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Submissions State
   const [submissions, setSubmissions] = useState<any[]>([]);
@@ -250,36 +145,53 @@ export default function AdminQuestsScreen() {
   const [detailModalVisible, setDetailModalVisible] = useState(false);
   const [actionProcessing, setActionProcessing] = useState(false);
 
+  // Undo Timer & Banner State
+  const [hiddenItemIds, setHiddenItemIds] = useState<Set<string>>(new Set());
+  const [undoBanner, setUndoBanner] = useState<{
+    item: QuestRow;
+    action: "delete" | "archive";
+    secondsLeft: number;
+  } | null>(null);
+  const undoTimerRef = useRef<any>(null);
+  const countdownIntervalRef = useRef<any>(null);
+
   const fetchQuests = useCallback(async () => {
-    const { data } = await supabase
-      .from("quests")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (data) setQuests(data);
+    try {
+      const { data, error } = await supabase.from("quests").select("*").order("created_at", { ascending: false });
+      if (!error && data) {
+        setQuests(data);
+      }
+    } catch (e) {
+      console.error(e);
+    }
   }, []);
 
   const fetchSubmissions = useCallback(async () => {
-    const { data } = await supabase
-      .from("proof_submissions")
-      .select(`
-        id,
-        proof_text,
-        proof_image_url,
-        status,
-        submitted_at,
-        reviewed_at,
-        rejection_reason,
-        student:profiles!student_id(id, display_name, avatar_url),
-        quest:quests!quest_id(id, title, points_reward)
-      `)
-      .order("submitted_at", { ascending: false });
-    if (data) setSubmissions(data as any);
+    try {
+      const { data, error } = await supabase
+        .from("proof_submissions")
+        .select(`
+          id,
+          status,
+          proof_text,
+          proof_image_url,
+          rejection_reason,
+          created_at,
+          student:profiles!student_id(id, display_name, avatar_url),
+          quest:quests!quest_id(id, title, points_reward)
+        `)
+        .order("created_at", { ascending: false });
+
+      if (!error && data) {
+        setSubmissions(data);
+      }
+    } catch (e) {
+      console.error(e);
+    }
   }, []);
 
   const loadAllData = useCallback(async () => {
-    setLoading(true);
     await Promise.all([fetchQuests(), fetchSubmissions()]);
-    setLoading(false);
   }, [fetchQuests, fetchSubmissions]);
 
   const onRefresh = useCallback(async () => {
@@ -359,7 +271,7 @@ export default function AdminQuestsScreen() {
       clearUndoTimer();
       setUndoBanner(null);
       try {
-        const { error } = await supabase.rpc("rpc_soft_delete_quest", {
+        const { error } = await (supabase as any).rpc("rpc_soft_delete_quest", {
           p_quest_id: item.id,
         });
         if (error) throw error;
@@ -393,7 +305,7 @@ export default function AdminQuestsScreen() {
       clearUndoTimer();
       setUndoBanner(null);
       try {
-        const { error } = await supabase.rpc("rpc_archive_quest", {
+        const { error } = await (supabase as any).rpc("rpc_archive_quest", {
           p_quest_id: item.id,
         });
         if (error) throw error;
@@ -425,7 +337,7 @@ export default function AdminQuestsScreen() {
 
   const handleRestoreQuest = async (item: QuestRow) => {
     try {
-      const { error } = await supabase.rpc("rpc_restore_quest", {
+      const { error } = await (supabase as any).rpc("rpc_restore_quest", {
         p_quest_id: item.id,
       });
       if (error) throw error;
@@ -466,7 +378,6 @@ export default function AdminQuestsScreen() {
     setTitle("");
     setDescription("");
     setPointsReward("50");
-    setCategory("Daily");
     setIsActive(true);
     setClaimType("auto");
     setMaxCompletions("");
@@ -480,7 +391,6 @@ export default function AdminQuestsScreen() {
     setTitle(item.title);
     setDescription(item.description ?? "");
     setPointsReward(item.points_reward.toString());
-    setCategory((item as any).category ?? "Daily");
     setIsActive(item.is_active);
     setClaimType(item.claim_type ?? "auto");
     setMaxCompletions((item as any).max_completions_per_user?.toString() ?? "");
@@ -517,8 +427,7 @@ export default function AdminQuestsScreen() {
     setSubmitting(true);
     try {
       if (editingQuest) {
-        const { error } = await supabase
-          .from("quests")
+        const { error } = await (supabase.from("quests") as any)
           .update({
             title: title.trim(),
             description: description.trim() || null,
@@ -528,12 +437,12 @@ export default function AdminQuestsScreen() {
             max_completions_per_user: maxCompVal,
             expires_at: calculatedExpiresAt,
             image_url: imageUrl.trim() || null,
-          } as any)
+          })
           .eq("id", editingQuest.id);
         if (error) throw error;
         Alert.alert("Updated!", "Quest updated successfully.");
       } else {
-        const { error } = await supabase.from("quests").insert({
+        const { error } = await (supabase.from("quests") as any).insert({
           title: title.trim(),
           description: description.trim() || null,
           points_reward: pts,
@@ -543,7 +452,7 @@ export default function AdminQuestsScreen() {
           expires_at: calculatedExpiresAt,
           image_url: imageUrl.trim() || null,
           created_by: profile?.id ?? "00000000-0000-0000-0000-000000000000",
-        } as any);
+        });
         if (error) throw error;
         Alert.alert("Created!", "New quest created successfully.");
       }
@@ -577,8 +486,7 @@ export default function AdminQuestsScreen() {
     setActionProcessing(true);
 
     try {
-      const { error } = await supabase
-        .from("proof_submissions")
+      const { error } = await (supabase.from("proof_submissions") as any)
         .update({
           status,
           reviewed_at: new Date().toISOString(),
@@ -594,15 +502,15 @@ export default function AdminQuestsScreen() {
         const studentId = selectedSubmission.student?.id;
 
         if (studentId && questPts > 0) {
-          const { data: studentProf } = await supabase
-            .from("profiles")
+          const { data: studentProf } = await (supabase
+            .from("profiles") as any)
             .select("points_balance")
             .eq("id", studentId)
             .single();
 
           const currentPts = studentProf?.points_balance ?? 0;
-          await supabase
-            .from("profiles")
+          await (supabase
+            .from("profiles") as any)
             .update({ points_balance: currentPts + questPts })
             .eq("id", studentId);
         }
@@ -631,14 +539,24 @@ export default function AdminQuestsScreen() {
         <View style={styles.headerTopRow}>
           <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>Quests</Text>
           {activeTab === "quests" && (
-            <TouchableOpacity
-              style={[styles.createHeaderBtn, { backgroundColor: ADMIN_PRIMARY }]}
-              onPress={openCreateModal}
-              activeOpacity={0.8}
-            >
-              <Ionicons name="add" size={18} color="#FFFFFF" />
-              <Text style={styles.createHeaderBtnText}>New Quest</Text>
-            </TouchableOpacity>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <TouchableOpacity
+                style={[styles.createHeaderBtn, { backgroundColor: colors.inputBackground, borderColor: colors.border, borderWidth: 1 }]}
+                onPress={() => router.push("/staff/redemptions")}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="barcode-outline" size={18} color={colors.text} />
+                <Text style={[styles.createHeaderBtnText, { color: colors.text }]}>Scan</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.createHeaderBtn, { backgroundColor: ADMIN_PRIMARY }]}
+                onPress={openCreateModal}
+                activeOpacity={0.8}
+              >
+                <Ionicons name="add" size={18} color="#FFFFFF" />
+                <Text style={styles.createHeaderBtnText}>New Quest</Text>
+              </TouchableOpacity>
+            </View>
           )}
         </View>
 
@@ -715,15 +633,77 @@ export default function AdminQuestsScreen() {
               <Text style={[styles.emptyTitle, { color: colors.text }]}>No Active Quests</Text>
             </View>
           }
-          renderItem={({ item }) => (
-            <SwipeableCatalogCard
-              item={item}
-              colors={colors}
-              onOpenEdit={openEditModal}
-              onInitiateDelete={handleInitiateDelete}
-              onInitiateArchive={handleInitiateArchive}
-            />
-          )}
+          renderItem={({ item }) => {
+            const claimTypeLabel =
+              item.claim_type === "proof_submission"
+                ? "PROOF REQUIRED"
+                : item.claim_type === "staff_grant"
+                ? "STAFF GRANT"
+                : "INSTANT CLAIM";
+            return (
+              <SwipeableCatalogCard
+                item={item}
+                onPress={() => openEditModal(item)}
+                onDelete={() => handleInitiateDelete(item)}
+                onArchive={() => handleInitiateArchive(item)}
+              >
+                <View
+                  style={[
+                    styles.card,
+                    {
+                      backgroundColor: colors.cardBackground,
+                      borderColor: colors.border,
+                      opacity: item.is_active ? 1 : 0.65,
+                      marginBottom: 0,
+                    },
+                  ]}
+                >
+                  <View style={styles.cardHeader}>
+                    <View style={[styles.iconBox, { backgroundColor: "rgba(239, 68, 68, 0.12)" }]}>
+                      <Ionicons name="compass-outline" size={22} color={ADMIN_PRIMARY} />
+                    </View>
+                    <View style={styles.infoCol}>
+                      <Text style={[styles.titleText, { color: colors.text }]} numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      <Text style={[styles.ptsText, { color: ADMIN_PRIMARY }]}>+{item.points_reward} PTS</Text>
+                    </View>
+                    <TouchableOpacity onPress={() => openEditModal(item)} style={{ padding: 4 }}>
+                      <Ionicons name="create-outline" size={20} color={colors.textMuted} />
+                    </TouchableOpacity>
+                  </View>
+
+                  {item.description ? (
+                    <Text style={[styles.descText, { color: colors.textMuted }]} numberOfLines={2}>
+                      {item.description}
+                    </Text>
+                  ) : null}
+
+                  <View style={[styles.metaFooter, { borderTopColor: "rgba(150, 150, 150, 0.08)" }]}>
+                    <Text style={[styles.metaTagText, { color: item.is_active ? "#10B981" : "#EF4444" }]}>
+                      {item.is_active ? "ACTIVE" : "INACTIVE"}
+                    </Text>
+                    <Text style={[styles.dotSeparator, { color: colors.textMuted }]}>•</Text>
+                    <Text style={[styles.metaTagText, { color: ADMIN_PRIMARY }]}>
+                      {item.points_reward} PTS
+                    </Text>
+                    <Text style={[styles.dotSeparator, { color: colors.textMuted }]}>•</Text>
+                    <Text style={[styles.metaTagText, { color: "#3B82F6" }]}>
+                      {claimTypeLabel}
+                    </Text>
+                    {item.expires_at && (
+                      <>
+                        <Text style={[styles.dotSeparator, { color: colors.textMuted }]}>•</Text>
+                        <Text style={[styles.metaTagText, { color: "#F59E0B" }]}>
+                          EXP: {new Date(item.expires_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                        </Text>
+                      </>
+                    )}
+                  </View>
+                </View>
+              </SwipeableCatalogCard>
+            );
+          }}
         />
       )}
 
@@ -898,22 +878,19 @@ export default function AdminQuestsScreen() {
 
       {/* Floating 5-Second Undo Banner */}
       {undoBanner && (
-        <View style={styles.floatingUndoContainer}>
-          <View style={styles.floatingUndoBox}>
-            <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Ionicons
-                name={undoBanner.action === "delete" ? "trash-outline" : "archive-outline"}
-                size={20}
-                color="#FFFFFF"
-              />
-              <Text style={styles.floatingUndoText} numberOfLines={1}>
-                {undoBanner.action === "delete" ? "Moved to Trash" : "Archived for 15d"} ({undoBanner.secondsLeft}s)
-              </Text>
-            </View>
-            <TouchableOpacity style={styles.undoActionBtn} onPress={handlePerformUndo}>
-              <Text style={styles.undoActionText}>UNDO</Text>
-            </TouchableOpacity>
+        <View style={styles.undoFloatingBanner}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.undoTitleText}>
+              {undoBanner.action === "delete" ? "Quest moved to trash" : "Quest archived (15d auto-delete)"}
+            </Text>
+            <Text style={styles.undoSubText} numberOfLines={1}>
+              &quot;{undoBanner.item.title}&quot;
+            </Text>
           </View>
+          <TouchableOpacity style={styles.undoBtn} onPress={handlePerformUndo}>
+            <Ionicons name="arrow-undo-outline" size={16} color="#FFFFFF" />
+            <Text style={styles.undoBtnText}>UNDO ({undoBanner.secondsLeft}s)</Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -1159,48 +1136,37 @@ export default function AdminQuestsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  headerTitleContainer: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
+  headerTitleContainer: { paddingHorizontal: 20, paddingTop: 16, marginBottom: 16 },
   headerTopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 },
   mainHeaderTitle: {
-    fontSize: 34,
+    fontSize: 28,
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
-    letterSpacing: -0.5,
   },
   createHeaderBtn: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 14,
+    borderRadius: 20,
     gap: 6,
   },
-  createHeaderBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800", fontFamily: "Inter_700Bold" },
-  tabContainer: { flexDirection: "row", gap: 8 },
-  tabPill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 14 },
+  createHeaderBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  tabContainer: { flexDirection: "row", gap: 10 },
+  tabPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
   tabPillText: { fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  listContent: { paddingHorizontal: 20, paddingBottom: 60 },
+  listContent: { paddingHorizontal: 20, paddingBottom: 100 },
   searchBarContainer: { marginBottom: 16 },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1.5,
     gap: 10,
   },
   searchInput: { flex: 1, fontSize: 15, fontWeight: "500", fontFamily: "Inter_500Medium", padding: 0 },
-  swipeContainer: { marginBottom: 12, position: "relative" },
-  actionBackground: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: 22,
-    justifyContent: "center",
-  },
-  actionLeftContent: { flexDirection: "row", alignItems: "center", paddingLeft: 20, gap: 8 },
-  actionRightContent: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", paddingRight: 20, gap: 8 },
-  actionText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", fontFamily: "Inter_700Bold" },
-  cardWrapper: { borderRadius: 22 },
   card: { borderRadius: 22, padding: 16, borderWidth: 1 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8 },
   iconBox: { width: 44, height: 44, borderRadius: 14, justifyContent: "center", alignItems: "center" },
@@ -1224,28 +1190,40 @@ const styles = StyleSheet.create({
   emptyCard: { padding: 40, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center", gap: 10, marginTop: 20 },
   emptyTitle: { fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },
   actionBtnIcon: { width: 34, height: 34, borderRadius: 10, justifyContent: "center", alignItems: "center" },
-  floatingUndoContainer: { position: "absolute", bottom: 20, left: 20, right: 20, zIndex: 999 },
-  floatingUndoBox: {
+  undoFloatingBanner: {
+    position: "absolute",
+    bottom: 20,
+    left: 20,
+    right: 20,
     backgroundColor: "#1E293B",
     borderRadius: 18,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    padding: 14,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     elevation: 8,
-    shadowColor: "#000",
+    shadowColor: "#000000",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    zIndex: 9999,
   },
-  floatingUndoText: { color: "#FFFFFF", fontSize: 14, fontWeight: "600", fontFamily: "Inter_600SemiBold" },
-  undoActionBtn: { paddingHorizontal: 12, paddingVertical: 6, backgroundColor: ADMIN_PRIMARY, borderRadius: 10 },
-  undoActionText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800", fontFamily: "Inter_700Bold" },
-  drawerOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
-  drawerContent: { borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: "90%" },
-  sheetHandle: { width: 38, height: 5, borderRadius: 3, alignSelf: "center", marginTop: 10, marginBottom: 6 },
-  drawerScrollContent: { paddingHorizontal: 22, paddingTop: 4, paddingBottom: 12 },
+  undoTitleText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
+  undoSubText: { color: "#94A3B8", fontSize: 11, marginTop: 1 },
+  undoBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: ADMIN_PRIMARY,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+  },
+  undoBtnText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
+  drawerOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
+  drawerContent: { borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 12, maxHeight: "85%" },
+  sheetHandle: { width: 36, height: 4, borderRadius: 2, alignSelf: "center", marginBottom: 12 },
+  drawerScrollContent: { paddingHorizontal: 20, paddingBottom: 24 },
   drawerHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -1258,14 +1236,14 @@ const styles = StyleSheet.create({
   drawerTitle: { fontSize: 20, fontWeight: "800", fontFamily: "Inter_800ExtraBold" },
   titleSwitchRow: { flexDirection: "row", gap: 12, alignItems: "center", marginBottom: 2 },
   switchCol: { alignItems: "center", justifyContent: "center" },
-  inputLabel: { fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold", marginTop: 14, marginBottom: 6 },
-  input: { borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, height: 50, fontSize: 14, fontFamily: "Inter_500Medium" },
-  expiryPillRow: { flexDirection: "row", gap: 8 },
-  expiryPill: { paddingHorizontal: 8, paddingVertical: 9, borderRadius: 12 },
-  expiryPillText: { fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  photoContainer: { height: 50, marginVertical: 2, justifyContent: "center" },
+  inputLabel: { fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold", marginTop: 10, marginBottom: 4 },
+  input: { borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, height: 46, fontSize: 14, fontFamily: "Inter_500Medium" },
+  expiryPillRow: { flexDirection: "row", gap: 8, marginTop: 4, marginBottom: 8 },
+  expiryPill: { flex: 1, height: 38, borderRadius: 12, justifyContent: "center", alignItems: "center" },
+  expiryPillText: { fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
+  photoContainer: { height: 52, marginTop: 4, marginBottom: 4, justifyContent: "center" },
   photoPreviewBox: {
-    height: 50,
+    height: 52,
     borderRadius: 14,
     borderWidth: 1,
     paddingHorizontal: 14,

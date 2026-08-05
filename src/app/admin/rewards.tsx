@@ -276,6 +276,20 @@ export default function AdminRewardsScreen() {
     pendingTimersRef.current[item.id] = { timer, interval };
   }, [fetchPrizes]);
 
+  const handlePerformUndo = useCallback((id: string) => {
+    if (pendingTimersRef.current[id]) {
+      clearTimeout(pendingTimersRef.current[id].timer);
+      clearInterval(pendingTimersRef.current[id].interval);
+      delete pendingTimersRef.current[id];
+    }
+    setHiddenItemIds((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+    setUndoBanner((prev) => (prev?.item.id === id ? null : prev));
+  }, []);
+
   const handleRestorePrize = useCallback(
     async (item: PrizeRow) => {
       try {
@@ -486,10 +500,19 @@ export default function AdminRewardsScreen() {
         setScannedActive(true);
         return;
       }
-      const cleanScanned = raw.toUpperCase().replace(/^RWD-/, "");
+      let cleanScanned = raw;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && parsed.id) {
+          cleanScanned = parsed.id;
+        }
+      } catch (e) {
+        cleanScanned = raw.toUpperCase().replace(/^RWD-/, "");
+      }
       const match = redemptions.find((r) => {
         const rawIdClean = r.id.replace(/-/g, "").slice(0, 6).toUpperCase();
         return (
+          cleanScanned === r.id ||
           cleanScanned === rawIdClean ||
           raw.toUpperCase() === rawIdClean
         );
@@ -1900,28 +1923,6 @@ export default function AdminRewardsScreen() {
               </TouchableOpacity>
             )}
           </View>
-
-          <View style={{ paddingVertical: 16 }}>
-            <TextInput
-              style={[
-                styles.input,
-                { backgroundColor: "#1E293B", color: "#FFFFFF" },
-              ]}
-              placeholder="Or enter code (e.g. 5D2310)..."
-              placeholderTextColor="#64748B"
-              value={manualCode}
-              onChangeText={setManualCode}
-            />
-            <TouchableOpacity
-              style={[
-                styles.createHeaderBtn,
-                { backgroundColor: ADMIN_PRIMARY, marginTop: 10, height: 44 },
-              ]}
-              onPress={() => processBarcodeScanned(manualCode)}
-            >
-              <Text style={styles.createHeaderBtnText}>Submit Code</Text>
-            </TouchableOpacity>
-          </View>
         </SafeAreaView>
       </Modal>
     </SafeAreaView>
@@ -2026,6 +2027,11 @@ const styles = StyleSheet.create({
   statusDot: { width: 7, height: 7, borderRadius: 4 },
   inlineMetaText: { fontSize: 12, fontFamily: "Inter_500Medium" },
   dotSeparator: { fontSize: 14, fontWeight: "700", marginHorizontal: 3 },
+  metaBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
   floatingCameraBtn: {
     position: "absolute",
     bottom: 30,

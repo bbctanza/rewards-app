@@ -1,9 +1,10 @@
 import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/lib/supabase";
+import { Alert } from "@/utils/alert";
 import { Ionicons } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert } from "@/utils/alert";
 import {
   ActivityIndicator,
   FlatList,
@@ -17,7 +18,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 interface RedemptionItem {
   id: string;
@@ -31,12 +35,12 @@ interface RedemptionItem {
 const STAFF_PRIMARY = "#3B82F6";
 
 export default function StaffRedemptionsScreen() {
+  const router = useRouter();
   const colors = useTheme();
   const insets = useSafeAreaInsets();
 
   const [permission, requestPermission] = useCameraPermissions();
   const [scannerVisible, setScannerVisible] = useState(false);
-  const [manualCode, setManualCode] = useState("");
   const [scannedActive, setScannedActive] = useState(true);
 
   const [redemptions, setRedemptions] = useState<RedemptionItem[]>([]);
@@ -51,96 +55,6 @@ export default function StaffRedemptionsScreen() {
   const generateValidationCode = (id: string): string => {
     return id.replace(/-/g, "").slice(0, 6).toUpperCase();
   };
-
-  const processBarcodeScanned = useCallback(
-    (scannedVal: string) => {
-      if (!scannedActive) return;
-      setScannedActive(false);
-
-      const raw = scannedVal.trim();
-      if (!raw) {
-        setScannedActive(true);
-        return;
-      }
-
-      const cleanScanned = raw.toUpperCase().replace(/^RWD-/, "");
-
-      const match = redemptions.find((r) => {
-        const rawIdClean = r.id.replace(/-/g, "").slice(0, 6).toUpperCase();
-        return (
-          cleanScanned === rawIdClean ||
-          r.id.toLowerCase() === raw.toLowerCase()
-        );
-      });
-
-      if (match) {
-        const studentObj = Array.isArray(match.student)
-          ? match.student[0]
-          : match.student;
-        const prizeObj = Array.isArray(match.prize)
-          ? match.prize[0]
-          : match.prize;
-        const studentName = studentObj?.display_name ?? "Member";
-        const prizeTitle = prizeObj?.title ?? "Reward Voucher";
-        const displayCode = generateValidationCode(match.id);
-
-        if (match.status === "fulfilled") {
-          Alert.alert(
-            "Already Fulfilled ⚠️",
-            `This claim (${displayCode}) for "${prizeTitle}" redeemed by ${studentName} is already marked as fulfilled.`,
-            [{ text: "OK", onPress: () => setScannedActive(true) }]
-          );
-        } else {
-          Alert.alert(
-            "Valid Redemption Code! 🎉",
-            `Member: ${studentName}\nReward: ${prizeTitle}\nCode: ${displayCode}\n\nWould you like to fulfill this claim now?`,
-            [
-              {
-                text: "Cancel",
-                style: "cancel",
-                onPress: () => setScannedActive(true),
-              },
-              {
-                text: "Mark Fulfilled ✅",
-                style: "default",
-                onPress: async () => {
-                  try {
-                    const { error } = await (supabase
-                      .from("redemptions") as any)
-                      .update({ status: "fulfilled" })
-                      .eq("id", match.id);
-
-                    if (!error) {
-                      await fetchRedemptions();
-                      setScannerVisible(false);
-                      setManualCode("");
-                      Alert.alert(
-                        "Success ✨",
-                        `Claim for ${studentName} has been fulfilled!`
-                      );
-                    } else {
-                      Alert.alert("Error", error.message);
-                    }
-                  } catch (e: any) {
-                    Alert.alert("Error", e.message ?? "Failed to fulfill claim");
-                  } finally {
-                    setScannedActive(true);
-                  }
-                },
-              },
-            ]
-          );
-        }
-      } else {
-        Alert.alert(
-          "Code Not Found ❌",
-          `No claim code matching "${raw}" was found.`,
-          [{ text: "Try Again", onPress: () => setScannedActive(true) }]
-        );
-      }
-    },
-    [redemptions, scannedActive]
-  );
 
   const fetchRedemptions = useCallback(async () => {
     try {
@@ -165,6 +79,180 @@ export default function StaffRedemptionsScreen() {
       setLoading(false);
     }
   }, []);
+
+  const processBarcodeScanned = useCallback(
+    (scannedVal: string) => {
+      if (!scannedActive) return;
+      setScannedActive(false);
+
+      const raw = scannedVal.trim();
+      if (!raw) {
+        setScannedActive(true);
+        return;
+      }
+
+      let cleanScanned = raw;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && parsed.id) {
+          cleanScanned = parsed.id;
+        }
+      } catch {
+        cleanScanned = raw.toUpperCase().replace(/^RWD-/, "");
+      }
+
+      // 1. Check if this is a Personal Quest Barcode (QST- prefix)
+      if (raw.toUpperCase().startsWith("QST-")) {
+        const questIdPrefix = raw.toUpperCase().replace(/^QST-/, "");
+        // Fetch active quest matching ID prefix
+        (async () => {
+          try {
+            const { data: questMatches, error: questErr } = await (
+              supabase.from("quests") as any
+            )
+              .select("*")
+              .eq("is_active", true);
+
+            if (questErr || !questMatches)
+              throw new Error("Quest search failed.");
+
+            const matchedQuest = questMatches.find((q: any) =>
+              q.id.toUpperCase().startsWith(questIdPrefix),
+            );
+
+            if (!matchedQuest) {
+              Alert.alert(
+                "Quest Not Found ❌",
+                `No active quest matching code "${raw}" was found.`,
+              );
+              setScannedActive(true);
+              return;
+            }
+
+            Alert.alert(
+              "Personal Quest Barcode Scanned! 🎯",
+              `Quest: "${matchedQuest.title}"\nReward: +${matchedQuest.points_reward} PTS\nType: Staff Verification\n\nPlease select the Member to award points:`,
+              [
+                {
+                  text: "Cancel",
+                  style: "cancel",
+                  onPress: () => setScannedActive(true),
+                },
+                {
+                  text: "Select Member to Award ✨",
+                  onPress: () => {
+                    setScannerVisible(false);
+                    setScannedActive(true);
+                    router.push({
+                      pathname: "/staff/submissions",
+                      params: {
+                        tab: "grant",
+                        points: String(matchedQuest.points_reward),
+                        reason: `Completed quest: "${matchedQuest.title}" (Staff Verification Barcode)`,
+                      },
+                    });
+                  },
+                },
+              ],
+            );
+          } catch (e: any) {
+            Alert.alert(
+              "Scan Error",
+              e.message || "Failed to process quest barcode.",
+            );
+            setScannedActive(true);
+          }
+        })();
+        return;
+      }
+
+      // 2. Otherwise check for Prize Redemptions
+      const match = redemptions.find((r) => {
+        const rawIdClean = r.id.replace(/-/g, "").slice(0, 6).toUpperCase();
+        return (
+          cleanScanned === r.id ||
+          cleanScanned === rawIdClean ||
+          r.id.toLowerCase() === raw.toLowerCase()
+        );
+      });
+
+      if (match) {
+        const studentObj = Array.isArray(match.student)
+          ? match.student[0]
+          : match.student;
+        const prizeObj = Array.isArray(match.prize)
+          ? match.prize[0]
+          : match.prize;
+        const studentName = studentObj?.display_name ?? "Member";
+        const prizeTitle = prizeObj?.title ?? "Reward Voucher";
+        const displayCode = generateValidationCode(match.id);
+
+        if (match.status === "fulfilled") {
+          Alert.alert(
+            "Already Fulfilled ⚠️",
+            `This claim (${displayCode}) for "${prizeTitle}" redeemed by ${studentName} is already marked as fulfilled.`,
+            [{ text: "OK", onPress: () => setScannedActive(true) }],
+          );
+        } else {
+          Alert.alert(
+            "Valid Redemption Code! 🎉",
+            `Member: ${studentName}\nReward: ${prizeTitle}\nCode: ${displayCode}\n\nWould you like to fulfill this claim now?`,
+            [
+              {
+                text: "Cancel",
+                style: "cancel",
+                onPress: () => setScannedActive(true),
+              },
+              {
+                text: "Mark Fulfilled ✅",
+                style: "default",
+                onPress: async () => {
+                  try {
+                    const { data, error } = await (supabase.rpc as any)(
+                      "rpc_fulfill_redemption",
+                      {
+                        p_redemption_id: match.id,
+                      },
+                    );
+
+                    if (!error && (data as any)?.success) {
+                      await fetchRedemptions();
+                      setScannerVisible(false);
+                      Alert.alert(
+                        "Success ✨",
+                        `Claim for ${studentName} has been fulfilled!`,
+                      );
+                    } else {
+                      Alert.alert(
+                        "Error",
+                        (error as any)?.message ||
+                          (data as any)?.error ||
+                          "Failed to fulfill claim",
+                      );
+                    }
+                  } catch (e: any) {
+                    Alert.alert(
+                      "Error",
+                      e.message ?? "Failed to fulfill claim",
+                    );
+                  } finally {
+                    setScannedActive(true);
+                  }
+                },
+              },
+            ],
+          );
+        }
+      } else {
+        Alert.alert(
+          "Code Not Found ❌",
+          `No claim code matching "${raw}" was found.`,
+          [{ text: "Try Again", onPress: () => setScannedActive(true) }],
+        );
+      }
+    },
+    [redemptions, scannedActive, fetchRedemptions, router],
+  );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -324,8 +412,8 @@ export default function StaffRedemptionsScreen() {
                 {searchQuery
                   ? `No redemptions matching "${searchQuery}"`
                   : showHistory
-                  ? "No fulfilled reward claims recorded yet."
-                  : "All claimed rewards have been fulfilled."}
+                    ? "No fulfilled reward claims recorded yet."
+                    : "All claimed rewards have been fulfilled."}
               </Text>
             </View>
           )
@@ -426,8 +514,21 @@ export default function StaffRedemptionsScreen() {
                         {item.points_spent} PTS
                       </Text>
                     </View>
-                    <View style={{ backgroundColor: badge.bg, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>
-                      <Text style={{ color: badge.color, fontSize: 10, fontWeight: '800' }}>
+                    <View
+                      style={{
+                        backgroundColor: badge.bg,
+                        paddingHorizontal: 8,
+                        paddingVertical: 2,
+                        borderRadius: 8,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: badge.color,
+                          fontSize: 10,
+                          fontWeight: "800",
+                        }}
+                      >
                         {badge.label}
                       </Text>
                     </View>
@@ -504,7 +605,9 @@ export default function StaffRedemptionsScreen() {
               },
             ]}
           >
-            <View style={[styles.sheetHandle, { backgroundColor: colors.border }]} />
+            <View
+              style={[styles.sheetHandle, { backgroundColor: colors.border }]}
+            />
 
             {selectedRedemption && (
               <ScrollView
@@ -518,21 +621,52 @@ export default function StaffRedemptionsScreen() {
                     { borderBottomColor: colors.border },
                   ]}
                 >
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 10,
+                    }}
+                  >
                     <Text style={[styles.drawerTitle, { color: colors.text }]}>
                       Claim Details
                     </Text>
                     {(() => {
-                      const st = selectedRedemption.status || 'claimed';
+                      const st = selectedRedemption.status || "claimed";
                       const badge =
-                        st === 'fulfilled'
-                          ? { label: 'FULFILLED', color: '#10B981', bg: 'rgba(16, 185, 129, 0.12)' }
-                          : st === 'unclaimed'
-                          ? { label: 'UNCLAIMED', color: '#EF4444', bg: 'rgba(239, 68, 68, 0.12)' }
-                          : { label: 'CLAIMED', color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.12)' };
+                        st === "fulfilled"
+                          ? {
+                              label: "FULFILLED",
+                              color: "#10B981",
+                              bg: "rgba(16, 185, 129, 0.12)",
+                            }
+                          : st === "unclaimed"
+                            ? {
+                                label: "UNCLAIMED",
+                                color: "#EF4444",
+                                bg: "rgba(239, 68, 68, 0.12)",
+                              }
+                            : {
+                                label: "CLAIMED",
+                                color: "#3B82F6",
+                                bg: "rgba(59, 130, 246, 0.12)",
+                              };
                       return (
-                        <View style={{ backgroundColor: badge.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 }}>
-                          <Text style={{ color: badge.color, fontSize: 10, fontWeight: '800' }}>
+                        <View
+                          style={{
+                            backgroundColor: badge.bg,
+                            paddingHorizontal: 8,
+                            paddingVertical: 3,
+                            borderRadius: 10,
+                          }}
+                        >
+                          <Text
+                            style={{
+                              color: badge.color,
+                              fontSize: 10,
+                              fontWeight: "800",
+                            }}
+                          >
                             {badge.label}
                           </Text>
                         </View>
@@ -547,13 +681,13 @@ export default function StaffRedemptionsScreen() {
 
                 {/* Member Info */}
                 <View style={styles.section}>
-                  <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
+                  <Text
+                    style={[styles.sectionTitle, { color: colors.textMuted }]}
+                  >
                     MEMBER
                   </Text>
                   {(() => {
-                    const studentObj = Array.isArray(
-                      selectedRedemption.student,
-                    )
+                    const studentObj = Array.isArray(selectedRedemption.student)
                       ? selectedRedemption.student[0]
                       : selectedRedemption.student;
                     return (
@@ -572,16 +706,24 @@ export default function StaffRedemptionsScreen() {
                               ]}
                             >
                               <Text style={styles.iconBoxInitial}>
-                                {studentObj?.display_name?.[0]?.toUpperCase() ?? "M"}
+                                {studentObj?.display_name?.[0]?.toUpperCase() ??
+                                  "M"}
                               </Text>
                             </View>
                           )}
                         </View>
                         <View style={styles.detailTextCol}>
-                          <Text style={[styles.detailTitle, { color: colors.text }]}>
+                          <Text
+                            style={[styles.detailTitle, { color: colors.text }]}
+                          >
                             {studentObj?.display_name ?? "Unknown Member"}
                           </Text>
-                          <Text style={[styles.detailSub, { color: colors.textMuted }]}>
+                          <Text
+                            style={[
+                              styles.detailSub,
+                              { color: colors.textMuted },
+                            ]}
+                          >
                             Registered Member
                           </Text>
                         </View>
@@ -592,7 +734,9 @@ export default function StaffRedemptionsScreen() {
 
                 {/* Reward Info */}
                 <View style={styles.section}>
-                  <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
+                  <Text
+                    style={[styles.sectionTitle, { color: colors.textMuted }]}
+                  >
                     REWARD
                   </Text>
                   {(() => {
@@ -623,10 +767,17 @@ export default function StaffRedemptionsScreen() {
                           )}
                         </View>
                         <View style={styles.detailTextCol}>
-                          <Text style={[styles.detailTitle, { color: colors.text }]}>
+                          <Text
+                            style={[styles.detailTitle, { color: colors.text }]}
+                          >
                             {prizeObj?.title ?? "Reward Voucher"}
                           </Text>
-                          <Text style={[styles.detailSub, { color: colors.textMuted }]}>
+                          <Text
+                            style={[
+                              styles.detailSub,
+                              { color: colors.textMuted },
+                            ]}
+                          >
                             {selectedRedemption.points_spent} points spent
                           </Text>
                         </View>
@@ -637,7 +788,9 @@ export default function StaffRedemptionsScreen() {
 
                 {/* Date Claimed */}
                 <View style={styles.section}>
-                  <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
+                  <Text
+                    style={[styles.sectionTitle, { color: colors.textMuted }]}
+                  >
                     DATE CLAIMED
                   </Text>
                   <View style={styles.detailRow}>
@@ -647,18 +800,30 @@ export default function StaffRedemptionsScreen() {
                         { backgroundColor: "rgba(59, 130, 246, 0.12)" },
                       ]}
                     >
-                      <Ionicons name="calendar-outline" size={20} color={STAFF_PRIMARY} />
+                      <Ionicons
+                        name="calendar-outline"
+                        size={20}
+                        color={STAFF_PRIMARY}
+                      />
                     </View>
                     <View style={styles.detailTextCol}>
-                      <Text style={[styles.detailTitle, { color: colors.text }]}>
-                        {new Date(selectedRedemption.redeemed_at).toLocaleDateString(undefined, {
+                      <Text
+                        style={[styles.detailTitle, { color: colors.text }]}
+                      >
+                        {new Date(
+                          selectedRedemption.redeemed_at,
+                        ).toLocaleDateString(undefined, {
                           weekday: "long",
                           month: "short",
                           day: "numeric",
                         })}
                       </Text>
-                      <Text style={[styles.detailSub, { color: colors.textMuted }]}>
-                        {new Date(selectedRedemption.redeemed_at).toLocaleTimeString(undefined, {
+                      <Text
+                        style={[styles.detailSub, { color: colors.textMuted }]}
+                      >
+                        {new Date(
+                          selectedRedemption.redeemed_at,
+                        ).toLocaleTimeString(undefined, {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
@@ -669,7 +834,9 @@ export default function StaffRedemptionsScreen() {
 
                 {/* Code Section */}
                 <View style={styles.section}>
-                  <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
+                  <Text
+                    style={[styles.sectionTitle, { color: colors.textMuted }]}
+                  >
                     VERIFICATION CODE
                   </Text>
                   <View style={styles.detailRow}>
@@ -679,13 +846,19 @@ export default function StaffRedemptionsScreen() {
                         { backgroundColor: "rgba(59, 130, 246, 0.12)" },
                       ]}
                     >
-                      <Ionicons name="ticket-outline" size={20} color={STAFF_PRIMARY} />
+                      <Ionicons
+                        name="ticket-outline"
+                        size={20}
+                        color={STAFF_PRIMARY}
+                      />
                     </View>
                     <View style={styles.detailTextCol}>
                       <Text style={[styles.codeTitle, { color: colors.text }]}>
                         {generateValidationCode(selectedRedemption.id)}
                       </Text>
-                      <Text style={[styles.detailSub, { color: colors.textMuted }]}>
+                      <Text
+                        style={[styles.detailSub, { color: colors.textMuted }]}
+                      >
                         Unique Claim Code
                       </Text>
                     </View>
@@ -704,7 +877,11 @@ export default function StaffRedemptionsScreen() {
                       setScannerVisible(true);
                     }}
                   >
-                    <Ionicons name="barcode-outline" size={18} color="#FFFFFF" />
+                    <Ionicons
+                      name="barcode-outline"
+                      size={18}
+                      color="#FFFFFF"
+                    />
                     <Text style={styles.actionBtnText}>Scan Barcode</Text>
                   </TouchableOpacity>
 
@@ -712,23 +889,45 @@ export default function StaffRedemptionsScreen() {
                     style={[
                       styles.actionBtn,
                       {
-                        backgroundColor: selectedRedemption.status === 'fulfilled' ? colors.border : '#10B981',
+                        backgroundColor:
+                          selectedRedemption.status === "fulfilled"
+                            ? colors.border
+                            : "#10B981",
                       },
                     ]}
-                    disabled={selectedRedemption.status === 'fulfilled'}
+                    disabled={selectedRedemption.status === "fulfilled"}
                     onPress={async () => {
                       try {
-                        const { error } = await (supabase
-                          .from('redemptions') as any)
-                          .update({ status: 'fulfilled' })
-                          .eq('id', selectedRedemption.id);
-                        
-                        if (!error) {
-                          setSelectedRedemption({ ...selectedRedemption, status: 'fulfilled' });
-                          fetchRedemptions();
+                        const { data, error } = await (supabase.rpc as any)(
+                          "rpc_fulfill_redemption",
+                          {
+                            p_redemption_id: selectedRedemption.id,
+                          },
+                        );
+
+                        if (!error && (data as any)?.success) {
+                          setSelectedRedemption({
+                            ...selectedRedemption,
+                            status: "fulfilled",
+                          });
+                          await fetchRedemptions();
+                          Alert.alert(
+                            "Success ✨",
+                            "Redemption marked as fulfilled!",
+                          );
+                        } else {
+                          Alert.alert(
+                            "Error",
+                            (error as any)?.message ||
+                              (data as any)?.error ||
+                              "Failed to fulfill redemption",
+                          );
                         }
-                      } catch (e) {
-                        console.error('Error fulfilling redemption:', e);
+                      } catch (e: any) {
+                        Alert.alert(
+                          "Error",
+                          e.message || "Failed to fulfill redemption",
+                        );
                       }
                     }}
                   >
@@ -738,7 +937,9 @@ export default function StaffRedemptionsScreen() {
                       color="#FFFFFF"
                     />
                     <Text style={styles.actionBtnText}>
-                      {selectedRedemption.status === 'fulfilled' ? 'Fulfilled' : 'Mark Fulfilled'}
+                      {selectedRedemption.status === "fulfilled"
+                        ? "Fulfilled"
+                        : "Mark Fulfilled"}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -755,12 +956,18 @@ export default function StaffRedemptionsScreen() {
         presentationStyle="pageSheet"
         onRequestClose={() => setScannerVisible(false)}
       >
-        <SafeAreaView style={[styles.scannerModalScreen, { backgroundColor: "#0F172A" }]}>
+        <SafeAreaView
+          style={[styles.scannerModalScreen, { backgroundColor: "#0F172A" }]}
+        >
           {/* Header */}
           <View style={styles.scannerHeaderRow}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+            >
               <Ionicons name="barcode-outline" size={24} color="#3B82F6" />
-              <Text style={styles.scannerHeaderTitle}>Scan Redemption Barcode</Text>
+              <Text style={styles.scannerHeaderTitle}>
+                Scan Redemption Barcode
+              </Text>
             </View>
             <TouchableOpacity
               onPress={() => setScannerVisible(false)}
@@ -777,7 +984,14 @@ export default function StaffRedemptionsScreen() {
                 <CameraView
                   style={StyleSheet.absoluteFill}
                   barcodeScannerSettings={{
-                    barcodeTypes: ["qr", "code128", "code39", "ean13", "ean8", "pdf417"],
+                    barcodeTypes: [
+                      "qr",
+                      "code128",
+                      "code39",
+                      "ean13",
+                      "ean8",
+                      "pdf417",
+                    ],
                   }}
                   onBarcodeScanned={(result) => {
                     if (result?.data) {
@@ -794,7 +1008,9 @@ export default function StaffRedemptionsScreen() {
                     <View style={[styles.viewfinderCorner, styles.cornerBR]} />
                     <View style={styles.laserScanLine} />
                   </View>
-                  <Text style={styles.viewfinderHint}>Align barcode within frame to scan</Text>
+                  <Text style={styles.viewfinderHint}>
+                    Align barcode within frame to scan
+                  </Text>
                 </View>
               </>
             ) : (
@@ -805,7 +1021,14 @@ export default function StaffRedemptionsScreen() {
                   Grant camera access to scan redemption barcodes automatically.
                 </Text>
                 <TouchableOpacity
-                  style={[styles.actionBtn, { backgroundColor: STAFF_PRIMARY, marginTop: 16, paddingHorizontal: 24 }]}
+                  style={[
+                    styles.actionBtn,
+                    {
+                      backgroundColor: STAFF_PRIMARY,
+                      marginTop: 16,
+                      paddingHorizontal: 24,
+                    },
+                  ]}
                   onPress={requestPermission}
                 >
                   <Ionicons name="camera-outline" size={18} color="#FFFFFF" />
@@ -813,31 +1036,6 @@ export default function StaffRedemptionsScreen() {
                 </TouchableOpacity>
               </View>
             )}
-          </View>
-
-          {/* Manual Input Fallback */}
-          <View style={styles.manualEntryContainer}>
-            <Text style={styles.manualEntryLabel}>Or enter code manually:</Text>
-            <View style={styles.manualInputRow}>
-              <TextInput
-                style={styles.manualInput}
-                placeholder="e.g. 5D2310"
-                placeholderTextColor="#64748B"
-                value={manualCode}
-                onChangeText={setManualCode}
-                autoCapitalize="characters"
-              />
-              <TouchableOpacity
-                style={[styles.manualSubmitBtn, { backgroundColor: STAFF_PRIMARY }]}
-                onPress={() => {
-                  if (manualCode.trim()) {
-                    processBarcodeScanned(manualCode);
-                  }
-                }}
-              >
-                <Text style={styles.actionBtnText}>Submit</Text>
-              </TouchableOpacity>
-            </View>
           </View>
         </SafeAreaView>
       </Modal>
@@ -859,7 +1057,6 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
-    letterSpacing: -0.5,
   },
   navRow: {
     flexDirection: "row",
@@ -1212,10 +1409,34 @@ const styles = StyleSheet.create({
     height: 24,
     borderColor: "#3B82F6",
   },
-  cornerTL: { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 8 },
-  cornerTR: { top: 0, right: 0, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 8 },
-  cornerBL: { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 8 },
-  cornerBR: { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 8 },
+  cornerTL: {
+    top: 0,
+    left: 0,
+    borderTopWidth: 4,
+    borderLeftWidth: 4,
+    borderTopLeftRadius: 8,
+  },
+  cornerTR: {
+    top: 0,
+    right: 0,
+    borderTopWidth: 4,
+    borderRightWidth: 4,
+    borderTopRightRadius: 8,
+  },
+  cornerBL: {
+    bottom: 0,
+    left: 0,
+    borderBottomWidth: 4,
+    borderLeftWidth: 4,
+    borderBottomLeftRadius: 8,
+  },
+  cornerBR: {
+    bottom: 0,
+    right: 0,
+    borderBottomWidth: 4,
+    borderRightWidth: 4,
+    borderBottomRightRadius: 8,
+  },
   laserScanLine: {
     width: "90%",
     height: 2,
