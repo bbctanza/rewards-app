@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   roleBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: 4,
     alignSelf: "flex-start",
     marginBottom: 4,
   },
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     minWidth: "45%",
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 16,
     borderWidth: 1,
     shadowColor: "#000",
@@ -439,7 +439,7 @@ const styles = StyleSheet.create({
   statIconBadge: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 7,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 12,
@@ -461,14 +461,14 @@ const styles = StyleSheet.create({
   },
   actionCard: {
     flex: 1,
-    borderRadius: 20,
+    borderRadius: 15,
     padding: 16,
     borderWidth: 1,
   },
   actionIconBox: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 7,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 10,
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   emptyLogCard: {
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 24,
     borderWidth: 1,
     alignItems: "center",
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   logsCardContainer: {
-    borderRadius: 22,
+    borderRadius: 17,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 6,
@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
   logIconBox: {
     width: 36,
     height: 36,
-    borderRadius: 12,
+    borderRadius: 7,
     justifyContent: "center",
     alignItems: "center",
   },

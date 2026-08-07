@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import type { Database } from "@/types/database";
 import { Alert } from "@/utils/alert";
 import { Ionicons } from "@expo/vector-icons";
+import { QRScannerModal } from "@/components/ui/qr-scanner-modal";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import {
@@ -52,6 +53,165 @@ export default function SubmissionsScreen() {
   const [appLoading, setAppLoading] = useState(true);
   const [appProcessing, setAppProcessing] = useState(false);
   const [appNote, setAppNote] = useState("");
+
+  // QR Scanner State
+  const [scannerVisible, setScannerVisible] = useState(false);
+  const [scannedActive, setScannedActive] = useState(true);
+
+  // Barcode / QR Scan Handler
+  const processBarcodeScanned = useCallback(
+    (scannedVal: string) => {
+      if (!scannedActive) return;
+      setScannedActive(false);
+      const raw = scannedVal.trim();
+      if (!raw) {
+        setScannedActive(true);
+        return;
+      }
+      // 1. Check if this is a Member Profile QR Code JSON
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && parsed.id && (parsed.type === "rewards_user_id" || parsed.role === "user")) {
+          (async () => {
+            try {
+              const { data: memberProfile } = await supabase
+                .from("profiles")
+                .select("*")
+                .eq("id", parsed.id)
+                .single();
+
+              if (memberProfile) {
+                setSelectedMember(memberProfile);
+                setActiveTab("grant");
+                setScannerVisible(false);
+                Alert.alert(
+                  "Member Selected! ✨",
+                  `Selected ${memberProfile.display_name} (${memberProfile.points_balance} pts). Enter points and reason below.`
+                );
+              }
+            } finally {
+              setScannedActive(true);
+            }
+          })();
+          return;
+        }
+      } catch {
+        // Not a JSON object, proceed to prefix checks
+      }
+
+      if (raw.toUpperCase().startsWith("QST-")) {
+        const questIdPrefix = raw.toUpperCase().replace(/^QST-/, "");
+        (async () => {
+          try {
+            const { data: questMatches } = await (supabase.from("quests") as any)
+              .select("*")
+              .eq("is_active", true);
+
+            const matchedQuest = (questMatches || []).find((q: any) =>
+              q.id.toUpperCase().startsWith(questIdPrefix)
+            );
+
+            if (!matchedQuest) {
+              setScannerVisible(false);
+              Alert.alert(
+                "Quest Not Found ❌",
+                `No active quest matching code "${raw}" was found.`,
+                [{ text: "OK", onPress: () => setScannedActive(true) }]
+              );
+              return;
+            }
+
+            setScannerVisible(false);
+            Alert.alert(
+              "Quest Barcode Scanned! 🎯",
+              `Quest: "${matchedQuest.title}"\nPoints: +${matchedQuest.points_reward} PTS\n\nConfigure grant amount in Give Points form?`,
+              [
+                { text: "Cancel", style: "cancel", onPress: () => setScannedActive(true) },
+                {
+                  text: "Fill Form ✨",
+                  onPress: () => {
+                    setActiveTab("grant");
+                    setPoints(String(matchedQuest.points_reward));
+                    setReason(`Completed quest: "${matchedQuest.title}" (Verification Barcode)`);
+                    setScannedActive(true);
+                  },
+                },
+              ]
+            );
+          } catch {
+            setScannedActive(true);
+          }
+        })();
+        return;
+      }
+
+      // Check for Prize Redemptions
+      (async () => {
+        try {
+          let cleanScanned = raw;
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object" && parsed.id) cleanScanned = parsed.id;
+          } catch {
+            cleanScanned = raw.toUpperCase().replace(/^RWD-/, "");
+          }
+
+          const { data: redMatches } = await (supabase.from("redemptions") as any)
+            .select("id, status, points_spent, student:profiles!student_id(display_name), prize:prizes!prize_id(title)")
+            .limit(50);
+
+          const match = (redMatches || []).find((r: any) => {
+            const rawIdClean = r.id.replace(/-/g, "").slice(0, 6).toUpperCase();
+            return cleanScanned === r.id || cleanScanned === rawIdClean || raw.toUpperCase() === rawIdClean;
+          });
+
+          if (match) {
+            const studentObj = Array.isArray(match.student) ? match.student[0] : match.student;
+            const prizeObj = Array.isArray(match.prize) ? match.prize[0] : match.prize;
+            const studentName = studentObj?.display_name ?? "Member";
+            const prizeTitle = prizeObj?.title ?? "Reward Voucher";
+
+            setScannerVisible(false);
+            if (match.status === "fulfilled") {
+              Alert.alert("Already Fulfilled ⚠️", `Voucher for ${prizeTitle} was already fulfilled.`, [
+                { text: "OK", onPress: () => setScannedActive(true) },
+              ]);
+            } else {
+              Alert.alert(
+                "Valid Reward Voucher! 🎉",
+                `Member: ${studentName}\nReward: ${prizeTitle}\n\nFulfill this claim now?`,
+                [
+                  { text: "Cancel", style: "cancel", onPress: () => setScannedActive(true) },
+                  {
+                    text: "Mark Fulfilled ✅",
+                    onPress: async () => {
+                      const { error } = await (supabase.from("redemptions") as any)
+                        .update({ status: "fulfilled" })
+                        .eq("id", match.id);
+                      if (!error) {
+                        Alert.alert("Success ✨", `Claim for ${studentName} marked as fulfilled!`);
+                      }
+                      setScannedActive(true);
+                    },
+                  },
+                ]
+              );
+            }
+          } else {
+            setScannerVisible(false);
+            Alert.alert(
+              "Code Not Found ❌",
+              `No quest or reward voucher matching code "${raw}" was found.`,
+              [{ text: "Try Again", onPress: () => setScannedActive(true) }]
+            );
+          }
+        } catch {
+          setScannedActive(true);
+        }
+      })();
+    },
+    [scannedActive]
+  );
 
   // Animated card swipe setup using useMemo & ref-backed callbacks (React Compiler safe)
   const pan = useMemo(() => new Animated.ValueXY(), []);
@@ -314,33 +474,6 @@ export default function SubmissionsScreen() {
           <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>
             Submissions & Grants
           </Text>
-          <TouchableOpacity
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 6,
-              paddingHorizontal: 14,
-              paddingVertical: 8,
-              borderRadius: 20,
-              backgroundColor: colors.inputBackground,
-              borderColor: colors.border,
-              borderWidth: 1,
-            }}
-            onPress={() => router.push("/staff/redemptions")}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="barcode-outline" size={18} color={colors.text} />
-            <Text
-              style={{
-                color: colors.text,
-                fontSize: 13,
-                fontWeight: "700",
-                fontFamily: "Inter_700Bold",
-              }}
-            >
-              Scan
-            </Text>
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -712,6 +845,24 @@ export default function SubmissionsScreen() {
           </TouchableOpacity>
         </ScrollView>
       )}
+
+      {/* Floating Barcode Scanner Button */}
+      <TouchableOpacity
+        style={[styles.floatingCameraBtn, { backgroundColor: STAFF_PRIMARY }]}
+        onPress={() => { setScannedActive(true); setScannerVisible(true); }}
+        activeOpacity={0.85}
+      >
+        <Ionicons name="qr-code-outline" size={24} color="#FFFFFF" />
+      </TouchableOpacity>
+
+      {/* QR Scanner Modal */}
+      <QRScannerModal
+        visible={scannerVisible}
+        onClose={() => setScannerVisible(false)}
+        onScan={processBarcodeScanned}
+        title="Scan Verification QR"
+        subtitle="Align member QR code or enter code manually"
+      />
     </SafeAreaView>
   );
 }
@@ -737,7 +888,7 @@ const styles = StyleSheet.create({
   tab: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 15,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -763,7 +914,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     width: "100%",
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 32,
     alignItems: "center",
     borderWidth: 1,
@@ -782,7 +933,7 @@ const styles = StyleSheet.create({
   refreshBtn: {
     flexDirection: "row",
     backgroundColor: "#10B981",
-    borderRadius: 20,
+    borderRadius: 15,
     paddingHorizontal: 20,
     paddingVertical: 12,
     marginTop: 24,
@@ -803,7 +954,7 @@ const styles = StyleSheet.create({
   },
   card: {
     width: "100%",
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 20,
     borderWidth: 1,
     shadowColor: "#000",
@@ -824,7 +975,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(99, 102, 241, 0.15)",
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: 11,
     gap: 6,
   },
   studentBadgeText: {
@@ -838,7 +989,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(245, 158, 11, 0.15)",
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: 11,
     gap: 6,
   },
   pointsBadgeText: {
@@ -859,7 +1010,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   proofBox: {
-    borderRadius: 18,
+    borderRadius: 13,
     borderWidth: 1,
     padding: 16,
     marginBottom: 16,
@@ -870,7 +1021,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   noteInput: {
-    borderRadius: 16,
+    borderRadius: 11,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -915,7 +1066,7 @@ const styles = StyleSheet.create({
   searchWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 18,
+    borderRadius: 13,
     borderWidth: 1.5,
     height: 46,
     paddingHorizontal: 14,
@@ -938,7 +1089,7 @@ const styles = StyleSheet.create({
   studentRow: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 16,
+    borderRadius: 11,
     padding: 14,
     marginBottom: 8,
     borderWidth: 1,
@@ -972,7 +1123,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     backgroundColor: "rgba(16, 185, 129, 0.12)",
-    borderRadius: 20,
+    borderRadius: 15,
     padding: 16,
     borderWidth: 1.2,
     borderColor: "#10B981",
@@ -1006,7 +1157,7 @@ const styles = StyleSheet.create({
   presetChip: {
     flex: 1,
     height: 44,
-    borderRadius: 14,
+    borderRadius: 9,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -1020,7 +1171,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   customInput: {
-    borderRadius: 14,
+    borderRadius: 9,
     borderWidth: 1,
     height: 46,
     paddingHorizontal: 14,
@@ -1028,7 +1179,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   reasonInput: {
-    borderRadius: 14,
+    borderRadius: 9,
     borderWidth: 1,
     padding: 14,
     fontSize: 14,
@@ -1038,7 +1189,7 @@ const styles = StyleSheet.create({
   },
   grantBtn: {
     flexDirection: "row",
-    borderRadius: 20,
+    borderRadius: 15,
     height: 50,
     justifyContent: "center",
     alignItems: "center",
@@ -1053,5 +1204,20 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "800",
+  },
+  floatingCameraBtn: {
+    position: "absolute",
+    bottom: 30,
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: STAFF_PRIMARY,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 6,
   },
 });

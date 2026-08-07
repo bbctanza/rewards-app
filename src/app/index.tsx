@@ -117,7 +117,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     brandIconBadge: {
       width: 36,
       height: 36,
-      borderRadius: 12,
+      borderRadius: 7,
       backgroundColor: 'rgba(16, 185, 129, 0.12)',
       borderWidth: 1,
       borderColor: 'rgba(16, 185, 129, 0.25)',
@@ -157,7 +157,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     pillButton: {
       backgroundColor: colors.primary,
       height: 56,
-      borderRadius: 28,
+      borderRadius: 23,
       justifyContent: 'center',
       alignItems: 'center',
       shadowColor: colors.primary,
@@ -174,7 +174,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     secondaryPillButton: {
       backgroundColor: colors.cardBackground,
       height: 56,
-      borderRadius: 28,
+      borderRadius: 23,
       borderWidth: 1.5,
       borderColor: colors.border,
       justifyContent: 'center',

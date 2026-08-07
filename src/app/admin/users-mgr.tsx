@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   searchWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 18,
+    borderRadius: 13,
     borderWidth: 1,
     paddingHorizontal: 16,
     height: 48,
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   userCard: {
-    borderRadius: 20,
+    borderRadius: 15,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   roleChip: {
     flex: 1,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 7,
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',

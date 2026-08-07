@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
 
   // Hero Card
   pointsHeroCard: {
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 22,
     borderWidth: 1,
     marginBottom: 20,
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: 11,
   },
   tierStatusBadgeText: { color: '#10B981', fontSize: 12, fontWeight: '700' },
   pointsLabelText: { fontSize: 11, fontWeight: '700', letterSpacing: 1 },
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     height: 48,
-    borderRadius: 22,
+    borderRadius: 17,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 6,
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
   shortcutsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
   shortcutCard: {
     flex: 1,
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 16,
     alignItems: 'center',
     borderWidth: 1,
@@ -577,7 +577,7 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: 17,
     borderWidth: 1,
     paddingHorizontal: 14,
     height: 46,
@@ -592,14 +592,14 @@ const styles = StyleSheet.create({
   categoryPill: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 15,
     borderWidth: 1,
   },
   categoryPillText: { fontSize: 13, fontWeight: '700' },
 
   // Activity Cards
   emptyCard: {
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 32,
     alignItems: 'center',
     borderWidth: 1,
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
   activityCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 16,
     marginBottom: 10,
     borderWidth: 1,
@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
   activityInfo: { flex: 1, marginRight: 8 },
   activityReason: { fontSize: 14, fontWeight: '600' },
   activityDate: { fontSize: 11, marginTop: 2 },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14 },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 9 },
   statusBadgeText: { fontSize: 13, fontWeight: '800' },
 
   // Bottom Sheet Drawer
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
   },
   drawerTitle: { fontSize: 20, fontWeight: '800' },
   drawerDetailCard: {
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 16,
     borderWidth: 1,
     marginBottom: 20,
@@ -670,7 +670,7 @@ const styles = StyleSheet.create({
   detailValueMono: { fontSize: 12, fontFamily: 'monospace' },
   drawerCloseBtn: {
     height: 50,
-    borderRadius: 22,
+    borderRadius: 17,
     justifyContent: 'center',
     alignItems: 'center',
   },

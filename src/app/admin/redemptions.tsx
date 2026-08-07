@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 18,
+    borderRadius: 13,
     borderWidth: 1.5,
     gap: 10,
   },
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     padding: 32,
-    borderRadius: 24,
+    borderRadius: 19,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   redemptionCard: {
-    borderRadius: 24,
+    borderRadius: 19,
     padding: 16,
     borderWidth: 1,
     marginBottom: 12,
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   pointsBadge: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: 7,
   },
   pointsBadgeText: {
     fontSize: 13,
@@ -409,12 +409,12 @@ const styles = StyleSheet.create({
   prizeRowImage: {
     width: 36,
     height: 36,
-    borderRadius: 12,
+    borderRadius: 7,
   },
   prizeRowBadge: {
     width: 36,
     height: 36,
-    borderRadius: 12,
+    borderRadius: 7,
     justifyContent: "center",
     alignItems: "center",
   },

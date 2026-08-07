@@ -321,7 +321,7 @@ export default function RedeemedHistoryScreen() {
                   <View style={[styles.drawerHeader, { borderBottomColor: colors.border }]}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                       <Text style={[styles.drawerTitle, { color: colors.text }]}>Claim Details</Text>
-                      <View style={{ backgroundColor: statusBadge.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 }}>
+                      <View style={{ backgroundColor: statusBadge.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 5 }}>
                         <Text style={{ color: statusBadge.color, fontSize: 10, fontWeight: "800" }}>
                           {statusBadge.label}
                         </Text>
@@ -385,12 +385,12 @@ export default function RedeemedHistoryScreen() {
                         paddingVertical: 24,
                         paddingHorizontal: 16,
                         backgroundColor: colors.inputBackground,
-                        borderRadius: 20,
+                        borderRadius: 15,
                         borderWidth: 1,
                         borderColor: colors.border,
                       }}
                     >
-                      <Barcode value={code} barWidth={2} height={50} />
+                      <Barcode value={code} barWidth={2.5} height={110} />
                       <TouchableOpacity
                         onPress={handleCopy}
                         activeOpacity={0.7}
@@ -415,7 +415,7 @@ export default function RedeemedHistoryScreen() {
                     style={{
                       backgroundColor: colors.inputBackground,
                       paddingVertical: 14,
-                      borderRadius: 16,
+                      borderRadius: 11,
                       alignItems: "center",
                       marginTop: 8,
                     }}
@@ -488,18 +488,18 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 9,
     overflow: "hidden",
   },
   iconBoxImage: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 9,
   },
   iconBoxFallback: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 9,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -526,7 +526,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     height: 48,
-    borderRadius: 16,
+    borderRadius: 11,
     borderWidth: 1,
     marginBottom: 12,
     gap: 10,
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   emptyCard: {
     marginHorizontal: 20,
     padding: 32,
-    borderRadius: 24,
+    borderRadius: 19,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
   prizeGroupCard: {
     flexDirection: "row",
     marginHorizontal: 20,
-    borderRadius: 24,
+    borderRadius: 19,
     borderWidth: 1,
     marginBottom: 14,
     overflow: "hidden",
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
   timerBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: 4,
   },
   timerBadgeText: {
     fontSize: 11,
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(245, 158, 11, 0.12)",
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 7,
   },
   ptsPillText: {
     fontSize: 12,

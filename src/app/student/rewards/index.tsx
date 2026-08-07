@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 15,
   },
   historyBtnText: {
     fontSize: 13,
@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 18,
+    borderRadius: 13,
     borderWidth: 1.5,
     marginBottom: 16,
     gap: 10,
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   categoryTab: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 16,
+    borderRadius: 11,
     borderWidth: 1,
     marginRight: 10,
   },
@@ -560,7 +560,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     padding: 32,
-    borderRadius: 24,
+    borderRadius: 19,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
   },
   prizeGroupCard: {
     flexDirection: 'row',
-    borderRadius: 24,
+    borderRadius: 19,
     borderWidth: 1,
     marginBottom: 14,
     overflow: 'hidden',
@@ -639,7 +639,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(245, 158, 11, 0.15)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: 4,
   },
   timerBadgeText: {
     fontSize: 10,
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(239, 68, 68, 0.15)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: 4,
   },
   stockBadgeText: {
     fontSize: 10,
@@ -661,13 +661,13 @@ const styles = StyleSheet.create({
   },
   trackBackground: {
     height: 6,
-    borderRadius: 3,
+    borderRadius: 2,
     overflow: 'hidden',
     marginVertical: 6,
   },
   trackFill: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: 2,
   },
   bottomPointsRow: {
     flexDirection: 'row',
@@ -687,8 +687,8 @@ const styles = StyleSheet.create({
   },
   bottomSheetDrawerCard: {
     width: '100%',
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
+    borderTopLeftRadius: 27,
+    borderTopRightRadius: 27,
     borderWidth: 1,
     borderBottomWidth: 0,
     overflow: 'hidden',
@@ -703,7 +703,7 @@ const styles = StyleSheet.create({
   dragHandlePill: {
     width: 42,
     height: 5,
-    borderRadius: 2.5,
+    borderRadius: 2,
     alignSelf: 'center',
     marginBottom: 4,
   },
@@ -746,13 +746,13 @@ const styles = StyleSheet.create({
   },
   modalProgressTrack: {
     height: 6,
-    borderRadius: 3,
+    borderRadius: 2,
     overflow: 'hidden',
     marginBottom: 10,
   },
   modalProgressFill: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: 2,
   },
   modalPointsLockRow: {
     flexDirection: 'row',
@@ -773,7 +773,7 @@ const styles = StyleSheet.create({
   },
   modalRedeemBtn: {
     height: 52,
-    borderRadius: 18,
+    borderRadius: 13,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 14,

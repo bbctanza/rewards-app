@@ -392,7 +392,7 @@ export default function QuestsScreen() {
 
         {/* Expire Pill Badge */}
         <View style={{ flexDirection: 'row', marginBottom: 18 }}>
-          <View style={{ backgroundColor: colors.inputBackground, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 14 }}>
+          <View style={{ backgroundColor: colors.inputBackground, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 9 }}>
             <Text style={{ fontSize: 12, fontWeight: '600', color: colors.textMuted }}>
               {selectedQuest?.expires_at
                 ? `Expire on ${new Date(selectedQuest.expires_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
@@ -402,7 +402,7 @@ export default function QuestsScreen() {
         </View>
 
         {selectedQuest?.claim_type === 'auto' ? (
-          <View style={{ backgroundColor: colors.inputBackground, padding: 16, borderRadius: 16, marginBottom: 20 }}>
+          <View style={{ backgroundColor: colors.inputBackground, padding: 16, borderRadius: 11, marginBottom: 20 }}>
             <Text style={{ fontSize: 13, color: colors.textMuted, lineHeight: 18 }}>
               This is an instant verification quest. Points will be added to your account balance immediately upon claiming!
             </Text>
@@ -512,11 +512,11 @@ export default function QuestsScreen() {
         </View>
 
         {/* Barcode Display Card */}
-        <View style={{ alignItems: 'center', paddingVertical: 18, paddingHorizontal: 12, backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: colors.border, marginBottom: 12, width: '100%', overflow: 'hidden' }}>
+        <View style={{ alignItems: 'center', paddingVertical: 24, paddingHorizontal: 8, backgroundColor: '#FFFFFF', borderRadius: 13, borderWidth: 1, borderColor: colors.border, marginBottom: 12, width: '100%', overflow: 'hidden' }}>
           <Barcode
             value={`QST-${(selectedStaffQuest?.id || '12345').slice(0, 8)}`}
-            height={75}
-            barWidth={2}
+            height={120}
+            barWidth={2.5}
             color="#000000"
           />
         </View>
@@ -552,7 +552,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 15,
   },
   historyBtnText: {
     fontSize: 13,
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
   },
   historyBadge: {
     backgroundColor: '#10B981',
-    borderRadius: 10,
+    borderRadius: 5,
     minWidth: 20,
     height: 20,
     paddingHorizontal: 6,
@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 14,
     height: 48,
-    borderRadius: 16,
+    borderRadius: 11,
     borderWidth: 1,
     marginBottom: 16,
     gap: 10,
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
   categoryTab: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 16,
+    borderRadius: 11,
     borderWidth: 1,
     marginRight: 10,
   },
@@ -617,7 +617,7 @@ const styles = StyleSheet.create({
   emptyCard: {
     marginHorizontal: 20,
     padding: 32,
-    borderRadius: 24,
+    borderRadius: 19,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -637,7 +637,7 @@ const styles = StyleSheet.create({
   prizeGroupCard: {
     flexDirection: 'row',
     marginHorizontal: 20,
-    borderRadius: 24,
+    borderRadius: 19,
     borderWidth: 1,
     marginBottom: 14,
     overflow: 'hidden',
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
   timerBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: 4,
   },
   timerBadgeText: {
     fontSize: 11,
@@ -700,7 +700,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(239, 68, 68, 0.1)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: 4,
     marginBottom: 8,
   },
   rejectionText: {
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(245, 158, 11, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 7,
   },
   ptsPillText: {
     fontSize: 12,
@@ -739,8 +739,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   drawerContent: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 23,
+    borderTopRightRadius: 23,
     padding: 24,
     paddingBottom: 36,
   },
@@ -796,7 +796,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   textArea: {
-    borderRadius: 16,
+    borderRadius: 11,
     borderWidth: 1,
     padding: 14,
     fontSize: 14,
@@ -805,7 +805,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   modalSubmitBtn: {
-    borderRadius: 24,
+    borderRadius: 19,
     height: 52,
     justifyContent: 'center',
     alignItems: 'center',

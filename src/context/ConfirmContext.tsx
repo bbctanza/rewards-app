@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   modalCard: {
     width: "100%",
     maxWidth: 420,
-    borderRadius: 24,
+    borderRadius: 19,
     borderWidth: 1,
     padding: 24,
     alignItems: "center",
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   btn: {
     flex: 1,
     height: 46,
-    borderRadius: 14,
+    borderRadius: 9,
     justifyContent: "center",
     alignItems: "center",
   },

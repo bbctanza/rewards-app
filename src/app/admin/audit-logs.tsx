@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   logCard: {
-    borderRadius: 20,
+    borderRadius: 15,
     padding: 16,
     marginBottom: 10,
     borderWidth: 1,
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(236, 72, 153, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 7,
   },
   actionText: {
     color: '#EF4444',
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   reasonBox: {
-    borderRadius: 12,
+    borderRadius: 7,
     padding: 10,
     marginTop: 8,
     marginBottom: 4,
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   emptyCard: {
-    borderRadius: 20,
+    borderRadius: 15,
     padding: 40,
     alignItems: 'center',
     borderWidth: 1,

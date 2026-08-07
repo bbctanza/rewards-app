@@ -162,8 +162,8 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     },
     headerContainer: {
       backgroundColor: colors.headerBackground,
-      borderBottomLeftRadius: 36,
-      borderBottomRightRadius: 36,
+      borderBottomLeftRadius: 31,
+      borderBottomRightRadius: 31,
       paddingTop: Platform.OS === 'ios' ? 60 : 44,
       paddingBottom: 36,
       paddingHorizontal: 24,
@@ -197,7 +197,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     },
     primaryButton: {
       backgroundColor: colors.primary,
-      borderRadius: 28,
+      borderRadius: 23,
       height: 56,
       justifyContent: 'center',
       alignItems: 'center',

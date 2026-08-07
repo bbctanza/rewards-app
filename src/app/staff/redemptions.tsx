@@ -2,7 +2,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/lib/supabase";
 import { Alert } from "@/utils/alert";
 import { Ionicons } from "@expo/vector-icons";
-import { CameraView, useCameraPermissions } from "expo-camera";
+import { QRScannerModal } from "@/components/ui/qr-scanner-modal";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -39,7 +39,6 @@ export default function StaffRedemptionsScreen() {
   const colors = useTheme();
   const insets = useSafeAreaInsets();
 
-  const [permission, requestPermission] = useCameraPermissions();
   const [scannerVisible, setScannerVisible] = useState(false);
   const [scannedActive, setScannedActive] = useState(true);
 
@@ -121,6 +120,7 @@ export default function StaffRedemptionsScreen() {
             );
 
             if (!matchedQuest) {
+              setScannerVisible(false);
               Alert.alert(
                 "Quest Not Found ❌",
                 `No active quest matching code "${raw}" was found.`,
@@ -129,6 +129,7 @@ export default function StaffRedemptionsScreen() {
               return;
             }
 
+            setScannerVisible(false);
             Alert.alert(
               "Personal Quest Barcode Scanned! 🎯",
               `Quest: "${matchedQuest.title}"\nReward: +${matchedQuest.points_reward} PTS\nType: Staff Verification\n\nPlease select the Member to award points:`,
@@ -141,7 +142,6 @@ export default function StaffRedemptionsScreen() {
                 {
                   text: "Select Member to Award ✨",
                   onPress: () => {
-                    setScannerVisible(false);
                     setScannedActive(true);
                     router.push({
                       pathname: "/staff/submissions",
@@ -156,6 +156,7 @@ export default function StaffRedemptionsScreen() {
               ],
             );
           } catch (e: any) {
+            setScannerVisible(false);
             Alert.alert(
               "Scan Error",
               e.message || "Failed to process quest barcode.",
@@ -187,6 +188,7 @@ export default function StaffRedemptionsScreen() {
         const prizeTitle = prizeObj?.title ?? "Reward Voucher";
         const displayCode = generateValidationCode(match.id);
 
+        setScannerVisible(false);
         if (match.status === "fulfilled") {
           Alert.alert(
             "Already Fulfilled ⚠️",
@@ -217,7 +219,6 @@ export default function StaffRedemptionsScreen() {
 
                     if (!error && (data as any)?.success) {
                       await fetchRedemptions();
-                      setScannerVisible(false);
                       Alert.alert(
                         "Success ✨",
                         `Claim for ${studentName} has been fulfilled!`,
@@ -244,10 +245,11 @@ export default function StaffRedemptionsScreen() {
           );
         }
       } else {
+        setScannerVisible(false);
         Alert.alert(
-          "Code Not Found ❌",
-          `No claim code matching "${raw}" was found.`,
-          [{ text: "Try Again", onPress: () => setScannedActive(true) }],
+          "Invalid Code ❌",
+          `No active redemption voucher matching code "${raw}" was found.`,
+          [{ text: "OK", onPress: () => setScannedActive(true) }],
         );
       }
     },
@@ -519,7 +521,7 @@ export default function StaffRedemptionsScreen() {
                         backgroundColor: badge.bg,
                         paddingHorizontal: 8,
                         paddingVertical: 2,
-                        borderRadius: 8,
+                        borderRadius: 4,
                       }}
                     >
                       <Text
@@ -578,9 +580,9 @@ export default function StaffRedemptionsScreen() {
       {/* Floating Barcode Scanner Button */}
       <TouchableOpacity
         style={[styles.floatingCameraBtn, { backgroundColor: STAFF_PRIMARY }]}
-        onPress={() => setScannerVisible(true)}
+        onPress={() => { setScannedActive(true); setScannerVisible(true); }}
       >
-        <Ionicons name="barcode-outline" size={24} color="#FFFFFF" />
+        <Ionicons name="qr-code-outline" size={24} color="#FFFFFF" />
       </TouchableOpacity>
 
       {/* Details Drawer Modal */}
@@ -878,7 +880,7 @@ export default function StaffRedemptionsScreen() {
                     }}
                   >
                     <Ionicons
-                      name="barcode-outline"
+                      name="qr-code-outline"
                       size={18}
                       color="#FFFFFF"
                     />
@@ -949,96 +951,14 @@ export default function StaffRedemptionsScreen() {
         </TouchableOpacity>
       </Modal>
 
-      {/* Barcode Scanner Modal */}
-      <Modal
+      {/* QR Scanner Modal */}
+      <QRScannerModal
         visible={scannerVisible}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={() => setScannerVisible(false)}
-      >
-        <SafeAreaView
-          style={[styles.scannerModalScreen, { backgroundColor: "#0F172A" }]}
-        >
-          {/* Header */}
-          <View style={styles.scannerHeaderRow}>
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-            >
-              <Ionicons name="barcode-outline" size={24} color="#3B82F6" />
-              <Text style={styles.scannerHeaderTitle}>
-                Scan Redemption Barcode
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => setScannerVisible(false)}
-              style={styles.scannerCloseBtn}
-            >
-              <Ionicons name="close" size={22} color="#94A3B8" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Camera View / Permission Fallback */}
-          <View style={styles.cameraBoxContainer}>
-            {permission?.granted ? (
-              <>
-                <CameraView
-                  style={StyleSheet.absoluteFill}
-                  barcodeScannerSettings={{
-                    barcodeTypes: [
-                      "qr",
-                      "code128",
-                      "code39",
-                      "ean13",
-                      "ean8",
-                      "pdf417",
-                    ],
-                  }}
-                  onBarcodeScanned={(result) => {
-                    if (result?.data) {
-                      processBarcodeScanned(result.data);
-                    }
-                  }}
-                />
-                {/* Viewfinder Target Frame */}
-                <View style={styles.viewfinderOverlay}>
-                  <View style={styles.viewfinderFrame}>
-                    <View style={[styles.viewfinderCorner, styles.cornerTL]} />
-                    <View style={[styles.viewfinderCorner, styles.cornerTR]} />
-                    <View style={[styles.viewfinderCorner, styles.cornerBL]} />
-                    <View style={[styles.viewfinderCorner, styles.cornerBR]} />
-                    <View style={styles.laserScanLine} />
-                  </View>
-                  <Text style={styles.viewfinderHint}>
-                    Align barcode within frame to scan
-                  </Text>
-                </View>
-              </>
-            ) : (
-              <View style={styles.permContainer}>
-                <Ionicons name="camera-outline" size={48} color="#3B82F6" />
-                <Text style={styles.permTitle}>Camera Access Required</Text>
-                <Text style={styles.permSub}>
-                  Grant camera access to scan redemption barcodes automatically.
-                </Text>
-                <TouchableOpacity
-                  style={[
-                    styles.actionBtn,
-                    {
-                      backgroundColor: STAFF_PRIMARY,
-                      marginTop: 16,
-                      paddingHorizontal: 24,
-                    },
-                  ]}
-                  onPress={requestPermission}
-                >
-                  <Ionicons name="camera-outline" size={18} color="#FFFFFF" />
-                  <Text style={styles.actionBtnText}>Grant Camera Access</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
-        </SafeAreaView>
-      </Modal>
+        onClose={() => setScannerVisible(false)}
+        onScan={processBarcodeScanned}
+        title="Scan QR Code"
+        subtitle="Align QR code or enter code manually"
+      />
     </SafeAreaView>
   );
 }
@@ -1131,7 +1051,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   redemptionCard: {
-    borderRadius: 24,
+    borderRadius: 19,
     padding: 16,
     borderWidth: 1,
     marginBottom: 12,
@@ -1180,7 +1100,7 @@ const styles = StyleSheet.create({
   pointsBadge: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: 7,
   },
   pointsBadgeText: {
     fontSize: 13,
@@ -1200,12 +1120,12 @@ const styles = StyleSheet.create({
   prizeRowImage: {
     width: 36,
     height: 36,
-    borderRadius: 12,
+    borderRadius: 7,
   },
   prizeRowBadge: {
     width: 36,
     height: 36,
-    borderRadius: 12,
+    borderRadius: 7,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1240,8 +1160,8 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   drawerContent: {
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
+    borderTopLeftRadius: 21,
+    borderTopRightRadius: 21,
     paddingTop: 12,
     maxHeight: "85%",
   },
@@ -1289,18 +1209,18 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 9,
     overflow: "hidden",
   },
   iconBoxImage: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 9,
   },
   iconBoxFallback: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: 9,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1338,7 +1258,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     height: 46,
-    borderRadius: 14,
+    borderRadius: 9,
     justifyContent: "center",
     alignItems: "center",
     gap: 6,
@@ -1380,7 +1300,7 @@ const styles = StyleSheet.create({
   },
   cameraBoxContainer: {
     flex: 1,
-    borderRadius: 24,
+    borderRadius: 19,
     overflow: "hidden",
     backgroundColor: "#1E293B",
     justifyContent: "center",
@@ -1414,28 +1334,28 @@ const styles = StyleSheet.create({
     left: 0,
     borderTopWidth: 4,
     borderLeftWidth: 4,
-    borderTopLeftRadius: 8,
+    borderTopLeftRadius: 4,
   },
   cornerTR: {
     top: 0,
     right: 0,
     borderTopWidth: 4,
     borderRightWidth: 4,
-    borderTopRightRadius: 8,
+    borderTopRightRadius: 4,
   },
   cornerBL: {
     bottom: 0,
     left: 0,
     borderBottomWidth: 4,
     borderLeftWidth: 4,
-    borderBottomLeftRadius: 8,
+    borderBottomLeftRadius: 4,
   },
   cornerBR: {
     bottom: 0,
     right: 0,
     borderBottomWidth: 4,
     borderRightWidth: 4,
-    borderBottomRightRadius: 8,
+    borderBottomRightRadius: 4,
   },
   laserScanLine: {
     width: "90%",
@@ -1488,7 +1408,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 48,
     backgroundColor: "#1E293B",
-    borderRadius: 14,
+    borderRadius: 9,
     paddingHorizontal: 16,
     color: "#FFFFFF",
     fontSize: 15,
@@ -1498,7 +1418,7 @@ const styles = StyleSheet.create({
   manualSubmitBtn: {
     height: 48,
     paddingHorizontal: 20,
-    borderRadius: 14,
+    borderRadius: 9,
     justifyContent: "center",
     alignItems: "center",
   },

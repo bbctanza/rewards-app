@@ -2,6 +2,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
+import { QRScannerModal } from "@/components/ui/qr-scanner-modal";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert } from "@/utils/alert";
@@ -79,13 +80,13 @@ function SwipeableCatalogCard({
   ).current;
 
   return (
-    <View style={{ marginBottom: 12, borderRadius: 22, overflow: "hidden" }}>
+    <View style={{ marginBottom: 12, borderRadius: 17, overflow: "hidden" }}>
       <View
         style={[
           StyleSheet.absoluteFill,
           {
             backgroundColor: swipingDir === "left" ? "#EF4444" : swipingDir === "right" ? "#F59E0B" : "transparent",
-            borderRadius: 22,
+            borderRadius: 17,
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "center",
@@ -145,6 +146,10 @@ export default function AdminQuestsScreen() {
   const [detailModalVisible, setDetailModalVisible] = useState(false);
   const [actionProcessing, setActionProcessing] = useState(false);
 
+  // Scanner Modal State
+  const [scannerVisible, setScannerVisible] = useState(false);
+  const [scannedActive, setScannedActive] = useState(true);
+
   // Undo Timer & Banner State
   const [hiddenItemIds, setHiddenItemIds] = useState<Set<string>>(new Set());
   const [undoBanner, setUndoBanner] = useState<{
@@ -154,6 +159,131 @@ export default function AdminQuestsScreen() {
   } | null>(null);
   const undoTimerRef = useRef<any>(null);
   const countdownIntervalRef = useRef<any>(null);
+
+  // Barcode / QR Processing
+  const processBarcodeScanned = useCallback(
+    (scannedVal: string) => {
+      if (!scannedActive) return;
+      setScannedActive(false);
+      const raw = scannedVal.trim();
+      if (!raw) {
+        setScannedActive(true);
+        return;
+      }
+
+      // 1. Check if this is a Quest Barcode (QST- prefix)
+      if (raw.toUpperCase().startsWith("QST-")) {
+        const questIdPrefix = raw.toUpperCase().replace(/^QST-/, "");
+        const matchedQuest = quests.find(
+          (q) => q.is_active && q.id.toUpperCase().startsWith(questIdPrefix)
+        );
+
+        if (!matchedQuest) {
+          setScannerVisible(false);
+          Alert.alert(
+            "Quest Not Found ❌",
+            `No active quest matching code "${raw}" was found.`,
+            [{ text: "OK", onPress: () => setScannedActive(true) }]
+          );
+          return;
+        }
+
+        setScannerVisible(false);
+        Alert.alert(
+          "Quest Barcode Scanned! 🎯",
+          `Quest: "${matchedQuest.title}"\nReward: +${matchedQuest.points_reward} PTS\nType: Verification Barcode\n\nPoints must be awarded to a member. Redirecting to Give Points flow...`,
+          [
+            {
+              text: "Cancel",
+              style: "cancel",
+              onPress: () => setScannedActive(true),
+            },
+            {
+              text: "Proceed to Award ✨",
+              onPress: () => {
+                setScannedActive(true);
+                router.push({
+                  pathname: "/staff/submissions",
+                  params: {
+                    tab: "grant",
+                    points: String(matchedQuest.points_reward),
+                    reason: `Completed quest: "${matchedQuest.title}" (Verification Barcode)`,
+                  },
+                });
+              },
+            },
+          ]
+        );
+        return;
+      }
+
+      // 2. Otherwise check for Prize Redemptions or redirect to Rewards Scanner
+      (async () => {
+        try {
+          let cleanScanned = raw;
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object" && parsed.id) cleanScanned = parsed.id;
+          } catch {
+            cleanScanned = raw.toUpperCase().replace(/^RWD-/, "");
+          }
+
+          const { data: redMatches } = await (supabase.from("redemptions") as any)
+            .select("id, status, points_spent, student:profiles!student_id(display_name), prize:prizes!prize_id(title)")
+            .limit(50);
+
+          const match = (redMatches || []).find((r: any) => {
+            const rawIdClean = r.id.replace(/-/g, "").slice(0, 6).toUpperCase();
+            return cleanScanned === r.id || cleanScanned === rawIdClean || raw.toUpperCase() === rawIdClean;
+          });
+
+          if (match) {
+            const studentObj = Array.isArray(match.student) ? match.student[0] : match.student;
+            const prizeObj = Array.isArray(match.prize) ? match.prize[0] : match.prize;
+            const studentName = studentObj?.display_name ?? "Member";
+            const prizeTitle = prizeObj?.title ?? "Reward Voucher";
+
+            setScannerVisible(false);
+            if (match.status === "fulfilled") {
+              Alert.alert("Already Fulfilled ⚠️", `Voucher for ${prizeTitle} was already fulfilled.`, [
+                { text: "OK", onPress: () => setScannedActive(true) },
+              ]);
+            } else {
+              Alert.alert(
+                "Valid Reward Voucher! 🎉",
+                `Member: ${studentName}\nReward: ${prizeTitle}\n\nFulfill this claim now?`,
+                [
+                  { text: "Cancel", style: "cancel", onPress: () => setScannedActive(true) },
+                  {
+                    text: "Mark Fulfilled ✅",
+                    onPress: async () => {
+                      const { error } = await (supabase.from("redemptions") as any)
+                        .update({ status: "fulfilled" })
+                        .eq("id", match.id);
+                      if (!error) {
+                        Alert.alert("Success ✨", `Claim for ${studentName} marked as fulfilled!`);
+                      }
+                      setScannedActive(true);
+                    },
+                  },
+                ]
+              );
+            }
+          } else {
+            setScannerVisible(false);
+            Alert.alert(
+              "Code Not Found ❌",
+              `No quest or reward voucher matching code "${raw}" was found.`,
+              [{ text: "Try Again", onPress: () => setScannedActive(true) }]
+            );
+          }
+        } catch {
+          setScannedActive(true);
+        }
+      })();
+    },
+    [quests, scannedActive, router]
+  );
 
   const fetchQuests = useCallback(async () => {
     try {
@@ -539,24 +669,14 @@ export default function AdminQuestsScreen() {
         <View style={styles.headerTopRow}>
           <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>Quests</Text>
           {activeTab === "quests" && (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <TouchableOpacity
-                style={[styles.createHeaderBtn, { backgroundColor: colors.inputBackground, borderColor: colors.border, borderWidth: 1 }]}
-                onPress={() => router.push("/staff/redemptions")}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="barcode-outline" size={18} color={colors.text} />
-                <Text style={[styles.createHeaderBtnText, { color: colors.text }]}>Scan</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.createHeaderBtn, { backgroundColor: ADMIN_PRIMARY }]}
-                onPress={openCreateModal}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="add" size={18} color="#FFFFFF" />
-                <Text style={styles.createHeaderBtnText}>New Quest</Text>
-              </TouchableOpacity>
-            </View>
+            <TouchableOpacity
+              style={[styles.createHeaderBtn, { backgroundColor: ADMIN_PRIMARY }]}
+              onPress={openCreateModal}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="add" size={18} color="#FFFFFF" />
+              <Text style={styles.createHeaderBtnText}>New Quest</Text>
+            </TouchableOpacity>
           )}
         </View>
 
@@ -894,6 +1014,24 @@ export default function AdminQuestsScreen() {
         </View>
       )}
 
+      {/* Floating Barcode Scanner FAB */}
+      <TouchableOpacity
+        style={[styles.floatingCameraBtn, { backgroundColor: ADMIN_PRIMARY }]}
+        onPress={() => { setScannedActive(true); setScannerVisible(true); }}
+        activeOpacity={0.85}
+      >
+        <Ionicons name="qr-code-outline" size={24} color="#FFFFFF" />
+      </TouchableOpacity>
+
+      {/* QR Scanner Modal */}
+      <QRScannerModal
+        visible={scannerVisible}
+        onClose={() => setScannerVisible(false)}
+        onScan={processBarcodeScanned}
+        title="Scan Verification QR"
+        subtitle="Align member QR code or enter code manually"
+      />
+
       {/* Quest Creation / Edit Drawer Modal */}
       <Modal visible={modalVisible} transparent animationType="slide" onRequestClose={() => setModalVisible(false)}>
         <TouchableOpacity style={styles.drawerOverlay} activeOpacity={1} onPress={() => setModalVisible(false)}>
@@ -1148,12 +1286,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 15,
     gap: 6,
   },
   createHeaderBtnText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
   tabContainer: { flexDirection: "row", gap: 10 },
-  tabPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
+  tabPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 15 },
   tabPillText: { fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
   listContent: { paddingHorizontal: 20, paddingBottom: 100 },
   searchBarContainer: { marginBottom: 16 },
@@ -1162,14 +1300,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 18,
+    borderRadius: 13,
     borderWidth: 1.5,
     gap: 10,
   },
   searchInput: { flex: 1, fontSize: 15, fontWeight: "500", fontFamily: "Inter_500Medium", padding: 0 },
-  card: { borderRadius: 22, padding: 16, borderWidth: 1 },
+  card: { borderRadius: 17, padding: 16, borderWidth: 1 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8 },
-  iconBox: { width: 44, height: 44, borderRadius: 14, justifyContent: "center", alignItems: "center" },
+  iconBox: { width: 44, height: 44, borderRadius: 9, justifyContent: "center", alignItems: "center" },
   infoCol: { flex: 1 },
   titleText: { fontSize: 16, fontWeight: "800", fontFamily: "Inter_700Bold" },
   ptsText: { fontSize: 13, fontWeight: "800", fontFamily: "Inter_700Bold", marginTop: 2 },
@@ -1185,18 +1323,18 @@ const styles = StyleSheet.create({
   },
   metaTagText: { fontSize: 11, fontWeight: "800", fontFamily: "Inter_700Bold" },
   dotSeparator: { fontSize: 14, fontWeight: "700" },
-  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 },
   avatarCircle: { width: 42, height: 42, borderRadius: 21, justifyContent: "center", alignItems: "center" },
-  emptyCard: { padding: 40, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center", gap: 10, marginTop: 20 },
+  emptyCard: { padding: 40, borderRadius: 17, borderWidth: 1, alignItems: "center", justifyContent: "center", gap: 10, marginTop: 20 },
   emptyTitle: { fontSize: 16, fontWeight: "700", fontFamily: "Inter_700Bold" },
-  actionBtnIcon: { width: 34, height: 34, borderRadius: 10, justifyContent: "center", alignItems: "center" },
+  actionBtnIcon: { width: 34, height: 34, borderRadius: 5, justifyContent: "center", alignItems: "center" },
   undoFloatingBanner: {
     position: "absolute",
     bottom: 20,
     left: 20,
     right: 20,
     backgroundColor: "#1E293B",
-    borderRadius: 18,
+    borderRadius: 13,
     padding: 14,
     flexDirection: "row",
     alignItems: "center",
@@ -1217,11 +1355,11 @@ const styles = StyleSheet.create({
     backgroundColor: ADMIN_PRIMARY,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 7,
   },
   undoBtnText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
   drawerOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" },
-  drawerContent: { borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 12, maxHeight: "85%" },
+  drawerContent: { borderTopLeftRadius: 21, borderTopRightRadius: 21, paddingTop: 12, maxHeight: "85%" },
   sheetHandle: { width: 36, height: 4, borderRadius: 2, alignSelf: "center", marginBottom: 12 },
   drawerScrollContent: { paddingHorizontal: 20, paddingBottom: 24 },
   drawerHeader: {
@@ -1237,14 +1375,14 @@ const styles = StyleSheet.create({
   titleSwitchRow: { flexDirection: "row", gap: 12, alignItems: "center", marginBottom: 2 },
   switchCol: { alignItems: "center", justifyContent: "center" },
   inputLabel: { fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold", marginTop: 10, marginBottom: 4 },
-  input: { borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, height: 46, fontSize: 14, fontFamily: "Inter_500Medium" },
+  input: { borderRadius: 9, borderWidth: 1, paddingHorizontal: 14, height: 46, fontSize: 14, fontFamily: "Inter_500Medium" },
   expiryPillRow: { flexDirection: "row", gap: 8, marginTop: 4, marginBottom: 8 },
-  expiryPill: { flex: 1, height: 38, borderRadius: 12, justifyContent: "center", alignItems: "center" },
+  expiryPill: { flex: 1, height: 38, borderRadius: 7, justifyContent: "center", alignItems: "center" },
   expiryPillText: { fontSize: 12, fontWeight: "700", fontFamily: "Inter_700Bold" },
   photoContainer: { height: 52, marginTop: 4, marginBottom: 4, justifyContent: "center" },
   photoPreviewBox: {
     height: 52,
-    borderRadius: 14,
+    borderRadius: 9,
     borderWidth: 1,
     paddingHorizontal: 14,
     flexDirection: "row",
@@ -1252,16 +1390,66 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   photoPreviewText: { flex: 1, fontSize: 13, fontFamily: "Inter_500Medium" },
-  saveBtn: { height: 52, borderRadius: 18, justifyContent: "center", alignItems: "center", marginTop: 22, marginBottom: 8 },
+  saveBtn: { height: 52, borderRadius: 13, justifyContent: "center", alignItems: "center", marginTop: 22, marginBottom: 8 },
   saveBtnText: { color: "#FFFFFF", fontSize: 16, fontWeight: "800", fontFamily: "Inter_700Bold" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", paddingHorizontal: 20 },
-  modalCard: { borderRadius: 24, padding: 20, borderWidth: 1 },
+  modalCard: { borderRadius: 19, padding: 20, borderWidth: 1 },
   modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
   modalTitle: { fontSize: 18, fontWeight: "800", fontFamily: "Inter_800ExtraBold" },
   detailLabel: { fontSize: 11, fontWeight: "700", fontFamily: "Inter_700Bold", marginTop: 10 },
   detailValue: { fontSize: 14, fontFamily: "Inter_500Medium", marginTop: 2 },
-  proofImgPreview: { width: "100%", height: 180, borderRadius: 16, marginTop: 6, marginBottom: 10 },
+  proofImgPreview: { width: "100%", height: 180, borderRadius: 11, marginTop: 6, marginBottom: 10 },
   reviewBtnRow: { flexDirection: "row", gap: 10, marginTop: 20 },
-  reviewBtn: { flex: 1, height: 46, borderRadius: 14, justifyContent: "center", alignItems: "center" },
+  reviewBtn: { flex: 1, height: 46, borderRadius: 9, justifyContent: "center", alignItems: "center" },
   reviewBtnText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", fontFamily: "Inter_700Bold" },
+  floatingCameraBtn: {
+    position: "absolute",
+    bottom: 30,
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: ADMIN_PRIMARY,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 6,
+    zIndex: 99,
+  },
+  scannerModalScreen: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+  scannerHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 16,
+  },
+  scannerHeaderTitle: {
+    color: "#FFFFFF",
+    fontSize: 18,
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
+  },
+  cameraBoxContainer: {
+    flex: 1,
+    borderRadius: 19,
+    overflow: "hidden",
+    marginBottom: 20,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#1E293B",
+  },
+  viewfinderOverlay: {
+    position: "absolute",
+    bottom: 24,
+    alignSelf: "center",
+    backgroundColor: "rgba(0,0,0,0.6)",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 15,
+  },
 });

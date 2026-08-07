@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(59, 130, 246, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 7,
     marginBottom: 4,
   },
   roleBadgeText: {
@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
 
   // Hero Card
   heroCard: {
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 22,
     borderWidth: 1,
     marginBottom: 20,
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(59, 130, 246, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 7,
   },
   heroStatusBadgeText: { color: '#3B82F6', fontSize: 11, fontWeight: '700' },
   heroValueRow: {
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     height: 48,
-    borderRadius: 22,
+    borderRadius: 17,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 6,
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
   statsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
   statCard: {
     flex: 1,
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 16,
     borderWidth: 1,
     flexDirection: 'row',
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   shortcutsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
   shortcutCard: {
     flex: 1,
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 16,
     alignItems: 'center',
     borderWidth: 1,
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
   },
   refreshText: { fontSize: 13, fontWeight: '600' },
   emptyCard: {
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 32,
     alignItems: 'center',
     borderWidth: 1,
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
   logCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: 17,
     padding: 16,
     marginBottom: 10,
     borderWidth: 1,
@@ -504,6 +504,6 @@ const styles = StyleSheet.create({
   logInfo: { flex: 1, marginRight: 8 },
   logRecipient: { fontSize: 14, fontWeight: '700' },
   logReason: { fontSize: 12, marginTop: 2 },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14 },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 9 },
   statusBadgeText: { fontSize: 13, fontWeight: '800' },
 });

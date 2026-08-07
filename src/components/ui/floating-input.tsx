@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   inputWrapper: {
     position: 'relative',
     borderWidth: 1.2,
-    borderRadius: 24,
+    borderRadius: 19,
     paddingHorizontal: 20,
     paddingVertical: Platform.OS === 'ios' ? 14 : 10,
     flexDirection: 'row',

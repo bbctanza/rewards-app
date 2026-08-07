@@ -8,9 +8,11 @@
     "scheme": "rewardsappyah",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.karlix.rewardsappyah"
     },
     "android": {
+      "package": "com.karlix.rewardsappyah",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -37,6 +39,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "c14b6652-7688-469d-b22e-da7b1cf9547c"
+      }
+    },
+    "owner": "karlix"
   }
 }

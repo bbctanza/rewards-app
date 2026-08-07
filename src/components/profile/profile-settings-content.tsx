@@ -668,7 +668,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   profileCard: {
-    borderRadius: 24,
+    borderRadius: 19,
     padding: 20,
     borderWidth: 1,
     marginBottom: 20,
@@ -719,7 +719,7 @@ const styles = StyleSheet.create({
   roleBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   roleText: {
     fontSize: 10,
@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   groupCard: {
-    borderRadius: 24,
+    borderRadius: 19,
     paddingHorizontal: 18,
     paddingVertical: 6,
     borderWidth: 1,
@@ -806,7 +806,7 @@ const styles = StyleSheet.create({
   signOutBtn: {
     flexDirection: "row",
     height: 52,
-    borderRadius: 20,
+    borderRadius: 15,
     backgroundColor: "rgba(239, 68, 68, 0.12)",
     borderWidth: 1.2,
     borderColor: "rgba(239, 68, 68, 0.3)",
@@ -829,7 +829,7 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: "100%",
-    borderRadius: 24,
+    borderRadius: 19,
     padding: 20,
     borderWidth: 1,
     marginVertical: 40,
@@ -868,7 +868,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 14,
+    borderRadius: 9,
     backgroundColor: "rgba(245, 158, 11, 0.12)",
   },
   modalPickText: {
@@ -882,7 +882,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   modalInput: {
-    borderRadius: 14,
+    borderRadius: 9,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -897,7 +897,7 @@ const styles = StyleSheet.create({
   modalBtn: {
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: 9,
   },
   modalBtnText: {
     fontSize: 14,
@@ -920,7 +920,7 @@ const styles = StyleSheet.create({
   qrWrapper: {
     padding: 16,
     backgroundColor: "#FFFFFF",
-    borderRadius: 20,
+    borderRadius: 15,
     marginBottom: 14,
   },
   qrCodeIdText: {
