@@ -40,6 +40,7 @@ export default function MemberDashboard() {
   const [selectedCategory, setSelectedCategory] = useState<FilterCategory>('all');
   const [selectedActivity, setSelectedActivity] = useState<AuditLogRow | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [showOnboardingBanner, setShowOnboardingBanner] = useState(true);
 
   const fetchActivities = useCallback(async () => {
     if (!profile?.id) return;
@@ -149,6 +150,26 @@ export default function MemberDashboard() {
           </TouchableOpacity>
         </View>
 
+        {/* First-Run Onboarding Welcome Banner */}
+        {showOnboardingBanner && (
+          <View style={[styles.onboardingBanner, { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }]}>
+            <View style={styles.onboardingHeaderRow}>
+              <View style={styles.onboardingTitleGroup}>
+                <Ionicons name="sparkles" size={17} color="#10B981" />
+                <Text style={styles.onboardingTitleText}>Welcome to Rewards App!</Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowOnboardingBanner(false)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                <Ionicons name="close" size={18} color="#059669" />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.onboardingBodyText}>
+              Earn points by completing quests, redeem custom rewards, and present your QR Pass to staff at events!
+            </Text>
+          </View>
+        )}
+
         {/* Hero Points Card (borderRadius: 22) */}
         <View style={[styles.pointsHeroCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
           <View style={styles.heroTopRow}>
@@ -181,25 +202,6 @@ export default function MemberDashboard() {
                 {Math.round(tierProgress * 100)}%
               </Text>
             </View>
-          </View>
-
-          {/* Action Buttons */}
-          <View style={styles.cardActions}>
-            <TouchableOpacity
-              style={[styles.actionBtn, { backgroundColor: colors.primary }]}
-              onPress={() => router.push('/student/quests')}
-              activeOpacity={0.85}>
-              <Ionicons name="add-circle-outline" size={19} color="#FFFFFF" />
-              <Text style={styles.actionBtnText}>Earn Points</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.actionBtn, styles.actionBtnOutline, { borderColor: colors.border, backgroundColor: colors.inputBackground }]}
-              onPress={() => router.push('/student/rewards')}
-              activeOpacity={0.85}>
-              <Ionicons name="gift-outline" size={18} color={colors.text} />
-              <Text style={[styles.actionBtnText, { color: colors.text }]}>Shop Rewards</Text>
-            </TouchableOpacity>
           </View>
         </View>
 
@@ -485,7 +487,7 @@ const styles = StyleSheet.create({
 
   // Hero Card
   pointsHeroCard: {
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 22,
     borderWidth: 1,
     marginBottom: 20,
@@ -505,7 +507,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(16, 185, 129, 0.12)',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 11,
+    borderRadius: 7,
   },
   tierStatusBadgeText: { color: '#10B981', fontSize: 12, fontWeight: '700' },
   pointsLabelText: { fontSize: 11, fontWeight: '700', letterSpacing: 1 },
@@ -518,31 +520,17 @@ const styles = StyleSheet.create({
   ptsUnit: { fontSize: 18, fontWeight: '800' },
 
   // Progress Bar
-  progressContainer: { marginBottom: 18 },
+  progressContainer: { marginBottom: 4 },
   progressBarTrack: { height: 8, borderRadius: 4, overflow: 'hidden', marginBottom: 6 },
   progressBarFill: { height: '100%', borderRadius: 4 },
   progressTextRow: { flexDirection: 'row', justifyContent: 'space-between' },
   progressSubText: { fontSize: 11, fontWeight: '500' },
 
-  // Card Buttons
-  cardActions: { flexDirection: 'row', gap: 12 },
-  actionBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    height: 48,
-    borderRadius: 17,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 6,
-  },
-  actionBtnOutline: { borderWidth: 1 },
-  actionBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
-
   // Shortcuts
   shortcutsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
   shortcutCard: {
     flex: 1,
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 16,
     alignItems: 'center',
     borderWidth: 1,
@@ -577,10 +565,10 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 17,
-    borderWidth: 1,
+    borderRadius: 8,
+    borderWidth: 1.5,
     paddingHorizontal: 14,
-    height: 46,
+    paddingVertical: 12,
     marginBottom: 14,
   },
   searchIcon: { marginRight: 8 },
@@ -592,14 +580,14 @@ const styles = StyleSheet.create({
   categoryPill: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 15,
+    borderRadius: 7,
     borderWidth: 1,
   },
   categoryPillText: { fontSize: 13, fontWeight: '700' },
 
   // Activity Cards
   emptyCard: {
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 32,
     alignItems: 'center',
     borderWidth: 1,
@@ -610,7 +598,7 @@ const styles = StyleSheet.create({
   activityCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 16,
     marginBottom: 10,
     borderWidth: 1,
@@ -647,7 +635,7 @@ const styles = StyleSheet.create({
   },
   drawerTitle: { fontSize: 20, fontWeight: '800' },
   drawerDetailCard: {
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 16,
     borderWidth: 1,
     marginBottom: 20,
@@ -670,9 +658,40 @@ const styles = StyleSheet.create({
   detailValueMono: { fontSize: 12, fontFamily: 'monospace' },
   drawerCloseBtn: {
     height: 50,
-    borderRadius: 17,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
   drawerCloseBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
+
+  // Onboarding Banner
+  onboardingBanner: {
+    borderRadius: 10,
+    borderWidth: 1,
+    padding: 14,
+    marginBottom: 16,
+  },
+  onboardingHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  onboardingTitleGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  onboardingTitleText: {
+    color: '#059669',
+    fontSize: 14,
+    fontWeight: '700',
+    fontFamily: 'Inter_700Bold',
+  },
+  onboardingBodyText: {
+    color: '#047857',
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: 'Inter_500Medium',
+  },
 });

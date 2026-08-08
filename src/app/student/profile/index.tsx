@@ -1,22 +1,22 @@
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/use-theme";
+import { Alert } from "@/utils/alert";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert } from "@/utils/alert";
 import {
-    ActivityIndicator,
-    BackHandler,
-    Image,
-    Modal,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
+  ActivityIndicator,
+  BackHandler,
+  Image,
+  Modal,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -103,6 +103,12 @@ export default function MemberProfileScreen() {
       cleanTerm,
       ...recentSearches.filter((item) => item !== cleanTerm),
     ].slice(0, 5);
+    setRecentSearches(updated);
+    await AsyncStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
+  };
+
+  const removeRecentSearch = async (termToRemove: string) => {
+    const updated = recentSearches.filter((item) => item !== termToRemove);
     setRecentSearches(updated);
     await AsyncStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
   };
@@ -246,6 +252,28 @@ export default function MemberProfileScreen() {
       },
     },
     {
+      id: "performance",
+      title: "My Performance",
+      icon: "stats-chart",
+      group: "activity",
+      keywords: [
+        "performance",
+        "stats",
+        "analytics",
+        "earned",
+        "spent",
+        "quests",
+        "rate",
+        "overview",
+      ],
+      action: () => {
+        saveRecentSearch("My Performance");
+        setIsSearchFocused(false);
+        setSearchQuery("");
+        router.push("/student/profile/performance" as any);
+      },
+    },
+    {
       id: "report",
       title: "Report an Issue",
       icon: "bug",
@@ -289,10 +317,10 @@ export default function MemberProfileScreen() {
     },
   ];
 
-  // Randomized 5 Suggested Settings on search focus
+  // 5 Suggested Settings for quick access
   const popularSuggestions = useMemo(() => {
-    return [...allMenuItems].sort(() => 0.5 - Math.random()).slice(0, 5);
-  }, [isSearchFocused]);
+    return allMenuItems.slice(0, 5);
+  }, []);
 
   // Filter menu items by search query
   const searchResults = useMemo(() => {
@@ -340,49 +368,175 @@ export default function MemberProfileScreen() {
             </Text>
           </View>
 
-          {/* Functional Search Bar Input */}
-          <View
-            style={[
-              styles.searchBar,
-              {
-                backgroundColor: colors.inputBackground,
-                borderColor: isSearchFocused ? colors.text : colors.border,
-              },
-            ]}
-          >
-            <Ionicons
-              name="search-outline"
-              size={20}
-              color={isSearchFocused ? colors.text : colors.textMuted}
-            />
-            <TextInput
-              style={[styles.searchInput, { color: colors.text }]}
-              placeholder="Search settings..."
-              placeholderTextColor={colors.textMuted}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              onFocus={() => setIsSearchFocused(true)}
-            />
-            {searchQuery ? (
-              <TouchableOpacity onPress={() => setSearchQuery("")}>
-                <Ionicons
-                  name="close-circle"
-                  size={18}
-                  color={colors.textMuted}
-                />
-              </TouchableOpacity>
-            ) : isSearchFocused ? (
-              <TouchableOpacity
-                onPress={() => {
-                  setIsSearchFocused(false);
-                  setSearchQuery("");
-                }}
+          {/* Functional Search Bar Input & Suggestions Container */}
+          <View style={styles.searchContainer}>
+            <View
+              style={[
+                styles.searchBar,
+                {
+                  backgroundColor: colors.inputBackground,
+                  borderColor: isSearchFocused ? colors.text : colors.border,
+                },
+              ]}
+            >
+              <Ionicons
+                name="search-outline"
+                size={20}
+                color={isSearchFocused ? colors.text : colors.textMuted}
+              />
+              <TextInput
+                style={[styles.searchInput, { color: colors.text }]}
+                placeholder="Search settings..."
+                placeholderTextColor={colors.textMuted}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                onFocus={() => setIsSearchFocused(true)}
+              />
+              {searchQuery ? (
+                <TouchableOpacity onPress={() => setSearchQuery("")}>
+                  <Ionicons
+                    name="close-circle"
+                    size={18}
+                    color={colors.textMuted}
+                  />
+                </TouchableOpacity>
+              ) : isSearchFocused ? (
+                <TouchableOpacity
+                  onPress={() => {
+                    setIsSearchFocused(false);
+                    setSearchQuery("");
+                  }}
+                >
+                  <Text
+                    style={[styles.cancelSearchText, { color: colors.text }]}
+                  >
+                    Cancel
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+
+            {/* FLOATING HOVER SUGGESTIONS PANEL */}
+            {isSearchFocused && !searchQuery.trim() && (
+              <View
+                style={[
+                  styles.floatingSuggestionsPanel,
+                  {
+                    backgroundColor: colors.cardBackground,
+                    borderColor: colors.border,
+                  },
+                ]}
               >
-                <Text style={[styles.cancelSearchText, { color: colors.text }]}>
-                  Cancel
-                </Text>
-              </TouchableOpacity>
-            ) : null}
+                {/* 1. RECENT SEARCHES (UP TO 5 ITEMS) */}
+                {recentSearches.length > 0 && (
+                  <View style={styles.suggestionSection}>
+                    <View style={styles.suggestionSectionHeader}>
+                      <Text
+                        style={[
+                          styles.suggestionSectionTitle,
+                          { color: colors.textMuted },
+                        ]}
+                      >
+                        Recent Searches
+                      </Text>
+                      <TouchableOpacity onPress={clearRecentSearches}>
+                        <Text style={styles.clearHistoryText}>Clear</Text>
+                      </TouchableOpacity>
+                    </View>
+
+                    {recentSearches.map((term, idx) => {
+                      const targetItem =
+                        allMenuItems.find(
+                          (m) => m.title.toLowerCase() === term.toLowerCase(),
+                        ) || allMenuItems[0];
+                      return (
+                        <View
+                          key={`recent-${idx}`}
+                          style={styles.suggestionRow}
+                        >
+                          <TouchableOpacity
+                            style={styles.suggestionRowClickable}
+                            onPress={() => {
+                              setSearchQuery(term);
+                              targetItem.action();
+                            }}
+                          >
+                            <Ionicons
+                              name="time"
+                              size={18}
+                              color={colors.text}
+                            />
+                            <Text
+                              style={[
+                                styles.suggestionText,
+                                { color: colors.text },
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {term}
+                            </Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => removeRecentSearch(term)}
+                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          >
+                            <Ionicons
+                              name="close-circle-outline"
+                              size={16}
+                              color={colors.textMuted}
+                            />
+                          </TouchableOpacity>
+                        </View>
+                      );
+                    })}
+                    <View
+                      style={[
+                        styles.groupDivider,
+                        { backgroundColor: colors.border, marginVertical: 10 },
+                      ]}
+                    />
+                  </View>
+                )}
+
+                {/* 2. SUGGESTED SETTINGS */}
+                <View style={styles.suggestionSection}>
+                  <Text
+                    style={[
+                      styles.suggestionSectionTitle,
+                      { color: colors.textMuted },
+                    ]}
+                  >
+                    Suggested Settings
+                  </Text>
+                  {popularSuggestions.map((item) => (
+                    <TouchableOpacity
+                      key={`suggested-${item.id}`}
+                      style={styles.suggestionRow}
+                      onPress={item.action}
+                    >
+                      <Ionicons
+                        name={item.icon}
+                        size={18}
+                        color={colors.text}
+                      />
+                      <Text
+                        style={[
+                          styles.suggestionText,
+                          { color: colors.text, flex: 1 },
+                        ]}
+                      >
+                        {item.title}
+                      </Text>
+                      <Ionicons
+                        name="chevron-forward"
+                        size={16}
+                        color={colors.textMuted}
+                      />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
           </View>
 
           {/* Custom Profile Card */}
@@ -476,7 +630,11 @@ export default function MemberProfileScreen() {
                 onPress={() => setShowQrModal(true)}
                 activeOpacity={0.7}
               >
-                <Ionicons name="qr-code-outline" size={22} color={colors.text} />
+                <Ionicons
+                  name="qr-code-outline"
+                  size={22}
+                  color={colors.text}
+                />
               </TouchableOpacity>
             </View>
           </View>
@@ -605,7 +763,7 @@ export default function MemberProfileScreen() {
                 <Text
                   style={[styles.noResultsSub, { color: colors.textMuted }]}
                 >
-                  No matching settings for "{searchQuery}"
+                  No matching settings for &quot;{searchQuery}&quot;
                 </Text>
               </View>
             )}
@@ -620,107 +778,6 @@ export default function MemberProfileScreen() {
             <Text style={styles.signOutText}>Sign Out</Text>
           </TouchableOpacity>
         </ScrollView>
-
-        {/* ABSOLUTELY POSITIONED FLOATING HOVER SUGGESTIONS PANEL */}
-        {isSearchFocused && !searchQuery.trim() && (
-          <View
-            style={[
-              styles.floatingSuggestionsPanel,
-              {
-                backgroundColor: colors.cardBackground,
-                borderColor: colors.border,
-              },
-            ]}
-          >
-            {/* 1. RECENT SEARCHES (UP TO 5 ITEMS) */}
-            {recentSearches.length > 0 && (
-              <View style={styles.suggestionSection}>
-                <View style={styles.suggestionSectionHeader}>
-                  <Text
-                    style={[
-                      styles.suggestionSectionTitle,
-                      { color: colors.textMuted },
-                    ]}
-                  >
-                    Recent Searches
-                  </Text>
-                  <TouchableOpacity onPress={clearRecentSearches}>
-                    <Text style={styles.clearHistoryText}>Clear</Text>
-                  </TouchableOpacity>
-                </View>
-
-                {recentSearches.map((term, idx) => {
-                  const targetItem =
-                    allMenuItems.find(
-                      (m) => m.title.toLowerCase() === term.toLowerCase(),
-                    ) || allMenuItems[0];
-                  return (
-                    <TouchableOpacity
-                      key={`recent-${idx}`}
-                      style={styles.suggestionRow}
-                      onPress={() => {
-                        setSearchQuery(term);
-                        targetItem.action();
-                      }}
-                    >
-                      <Ionicons name="time" size={18} color={colors.text} />
-                      <Text
-                        style={[styles.suggestionText, { color: colors.text }]}
-                      >
-                        {term}
-                      </Text>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={14}
-                        color={colors.textMuted}
-                      />
-                    </TouchableOpacity>
-                  );
-                })}
-                <View
-                  style={[
-                    styles.groupDivider,
-                    { backgroundColor: colors.border, marginVertical: 10 },
-                  ]}
-                />
-              </View>
-            )}
-
-            {/* 2. SUGGESTED SETTINGS (5 POPULAR MONOCHROME ITEMS) */}
-            <View style={styles.suggestionSection}>
-              <Text
-                style={[
-                  styles.suggestionSectionTitle,
-                  { color: colors.textMuted },
-                ]}
-              >
-                Suggested Settings
-              </Text>
-              {popularSuggestions.map((item) => (
-                <TouchableOpacity
-                  key={`suggested-${item.id}`}
-                  style={styles.suggestionRow}
-                  onPress={item.action}
-                >
-                  <Ionicons name={item.icon} size={18} color={colors.text} />
-                  <Text
-                    style={[
-                      styles.suggestionText,
-                      { color: colors.text, flex: 1 },
-                    ]}
-                  >
-                    {item.title}
-                  </Text>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={16}
-                    color={colors.textMuted}
-                  />
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-        )}
       </View>
 
       {/* Report an Issue Modal */}
@@ -806,6 +863,8 @@ export default function MemberProfileScreen() {
             <TouchableOpacity
               style={styles.modalCloseBtn}
               onPress={() => setShowQrModal(false)}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              activeOpacity={0.7}
             >
               <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
@@ -856,7 +915,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   mainHeaderTitle: {
-    fontSize: 34,
+    fontSize: 28,
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
     letterSpacing: -0.5,
@@ -867,14 +926,18 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     marginTop: 2,
   },
+  searchContainer: {
+    position: "relative",
+    zIndex: 100,
+    marginBottom: 16,
+  },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 18,
+    borderRadius: 8,
     borderWidth: 1.5,
-    marginBottom: 16,
     gap: 10,
   },
   searchInput: {
@@ -891,12 +954,12 @@ const styles = StyleSheet.create({
   },
   floatingSuggestionsPanel: {
     position: "absolute",
-    top: 118,
-    left: 20,
-    right: 20,
+    top: 56,
+    left: 0,
+    right: 0,
     zIndex: 1000,
     elevation: 10,
-    borderRadius: 24,
+    borderRadius: 10,
     padding: 18,
     borderWidth: 1,
     shadowColor: "#000",
@@ -930,8 +993,15 @@ const styles = StyleSheet.create({
   suggestionRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     paddingVertical: 12,
     gap: 12,
+  },
+  suggestionRowClickable: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    flex: 1,
   },
   suggestionText: {
     fontSize: 15,
@@ -939,7 +1009,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
   },
   profileCard: {
-    borderRadius: 24,
+    borderRadius: 10,
     padding: 20,
     borderWidth: 1,
     marginBottom: 14,
@@ -1029,7 +1099,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(245, 158, 11, 0.15)",
     paddingVertical: 10,
     paddingHorizontal: 16,
-    borderRadius: 16,
+    borderRadius: 12,
     gap: 8,
     marginBottom: 20,
   },
@@ -1049,7 +1119,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   menuGroupCard: {
-    borderRadius: 24,
+    borderRadius: 10,
     paddingHorizontal: 18,
     paddingVertical: 4,
     borderWidth: 1,
@@ -1100,7 +1170,7 @@ const styles = StyleSheet.create({
   signOutBtn: {
     flexDirection: "row",
     height: 52,
-    borderRadius: 20,
+    borderRadius: 12,
     backgroundColor: "rgba(239, 68, 68, 0.12)",
     borderWidth: 1.2,
     borderColor: "rgba(239, 68, 68, 0.3)",
@@ -1124,7 +1194,7 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: "100%",
-    borderRadius: 24,
+    borderRadius: 10,
     padding: 20,
     borderWidth: 1,
   },
@@ -1140,7 +1210,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalInput: {
-    borderRadius: 16,
+    borderRadius: 8,
     borderWidth: 1,
     padding: 14,
     fontSize: 15,
@@ -1157,7 +1227,7 @@ const styles = StyleSheet.create({
   modalBtn: {
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: 12,
   },
   modalBtnText: {
     fontSize: 14,
@@ -1171,8 +1241,13 @@ const styles = StyleSheet.create({
   },
   modalCloseBtn: {
     position: "absolute",
-    top: 16,
-    right: 16,
+    top: 12,
+    right: 12,
+    width: 44,
+    height: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 10,
   },
   qrModalSubtitle: {
     fontSize: 13,
@@ -1182,7 +1257,7 @@ const styles = StyleSheet.create({
   qrWrapper: {
     padding: 16,
     backgroundColor: "#FFFFFF",
-    borderRadius: 20,
+    borderRadius: 10,
     marginBottom: 14,
   },
   qrCodeIdText: {

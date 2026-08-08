@@ -382,7 +382,7 @@ Positioned above bottom nav / FAB:
       Reward moved to trash
     </Text>
     <Text style={{ color: "#94A3B8", fontSize: 11, marginTop: 1 }}>
-      "Starbucks GC"
+      "Gift Certificate"
     </Text>
   </View>
   <TouchableOpacity style={{

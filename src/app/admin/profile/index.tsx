@@ -1,9 +1,9 @@
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/use-theme";
+import { Alert } from "@/utils/alert";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useCallback, useState } from "react";
-import { Alert } from "@/utils/alert";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -81,13 +81,15 @@ export default function AdminProfileScreen() {
       setIssueText("");
       Alert.alert(
         "Report Submitted",
-        "Thank you! Our support team received your report."
+        "Thank you! Our support team received your report.",
       );
     }, 800);
   };
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      style={[styles.screen, { backgroundColor: colors.background }]}
+    >
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
@@ -101,7 +103,9 @@ export default function AdminProfileScreen() {
       >
         {/* Page Title */}
         <View style={styles.headerTitleContainer}>
-          <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>Settings</Text>
+          <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>
+            Settings
+          </Text>
         </View>
 
         {/* Search Bar */}
@@ -141,39 +145,62 @@ export default function AdminProfileScreen() {
             activeOpacity={0.7}
           >
             {profile?.avatar_url ? (
-              <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} />
+              <Image
+                source={{ uri: profile.avatar_url }}
+                style={styles.avatarImage}
+              />
             ) : (
               <View
                 style={[
                   styles.avatarCircle,
                   {
-                    backgroundColor: getAvatarBgColor(profile?.display_name || profile?.id),
+                    backgroundColor: getAvatarBgColor(
+                      profile?.display_name || profile?.id,
+                    ),
                   },
                 ]}
               >
                 <Text style={styles.avatarInitial}>
-                  {profile?.display_name ? profile.display_name[0].toUpperCase() : "A"}
+                  {profile?.display_name
+                    ? profile.display_name[0].toUpperCase()
+                    : "A"}
                 </Text>
               </View>
             )}
             <View style={styles.profileTextContainer}>
-              <Text style={[styles.displayName, { color: colors.text }]} numberOfLines={1}>
+              <Text
+                style={[styles.displayName, { color: colors.text }]}
+                numberOfLines={1}
+              >
                 {profile?.display_name ?? "Karl Eriel Admin"}
               </Text>
               <View style={styles.emailRow}>
-                <Ionicons name="mail-outline" size={14} color={colors.textMuted} />
-                <Text style={[styles.emailText, { color: colors.textMuted }]} numberOfLines={1}>
+                <Ionicons
+                  name="mail-outline"
+                  size={14}
+                  color={colors.textMuted}
+                />
+                <Text
+                  style={[styles.emailText, { color: colors.textMuted }]}
+                  numberOfLines={1}
+                >
                   {user?.email ?? "karleriel2004@gmail.com"}
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+            <Ionicons
+              name="chevron-forward"
+              size={20}
+              color={colors.textMuted}
+            />
           </TouchableOpacity>
         </View>
 
         {/* Section 1: Settings & Preferences */}
         <View style={styles.groupSection}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Settings & Preferences</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Settings & Preferences
+          </Text>
           <View
             style={[
               styles.menuGroupCard,
@@ -185,49 +212,73 @@ export default function AdminProfileScreen() {
           >
             <TouchableOpacity
               style={styles.menuRow}
-              onPress={() => Alert.alert("Security", "Password and account security settings.")}
+              onPress={() => router.push("/admin/profile/security")}
               activeOpacity={0.7}
             >
               <View style={styles.menuRowLeft}>
                 <Ionicons name="lock-closed" size={20} color={colors.text} />
-                <Text style={[styles.menuRowTitle, { color: colors.text }]}>Security</Text>
+                <Text style={[styles.menuRowTitle, { color: colors.text }]}>
+                  Security
+                </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.textMuted}
+              />
             </TouchableOpacity>
 
-            <View style={[styles.groupDivider, { backgroundColor: colors.border }]} />
+            <View
+              style={[styles.groupDivider, { backgroundColor: colors.border }]}
+            />
 
             <TouchableOpacity
               style={styles.menuRow}
-              onPress={() => Alert.alert("Notifications", "Notification preferences.")}
+              onPress={() => router.push("/admin/profile/notifications")}
               activeOpacity={0.7}
             >
               <View style={styles.menuRowLeft}>
                 <Ionicons name="notifications" size={20} color={colors.text} />
-                <Text style={[styles.menuRowTitle, { color: colors.text }]}>Notification Preferences</Text>
+                <Text style={[styles.menuRowTitle, { color: colors.text }]}>
+                  Notification Preferences
+                </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.textMuted}
+              />
             </TouchableOpacity>
 
-            <View style={[styles.groupDivider, { backgroundColor: colors.border }]} />
+            <View
+              style={[styles.groupDivider, { backgroundColor: colors.border }]}
+            />
 
             <TouchableOpacity
               style={styles.menuRow}
-              onPress={() => Alert.alert("Appearance", "Appearance and theme settings.")}
+              onPress={() => router.push("/admin/profile/appearance")}
               activeOpacity={0.7}
             >
               <View style={styles.menuRowLeft}>
                 <Ionicons name="color-palette" size={20} color={colors.text} />
-                <Text style={[styles.menuRowTitle, { color: colors.text }]}>Appearance & Theme</Text>
+                <Text style={[styles.menuRowTitle, { color: colors.text }]}>
+                  Appearance & Theme
+                </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.textMuted}
+              />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Section 2: Management & Roles */}
         <View style={styles.groupSection}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Management & Roles</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Management & Roles
+          </Text>
           <View
             style={[
               styles.menuGroupCard,
@@ -239,35 +290,51 @@ export default function AdminProfileScreen() {
           >
             <TouchableOpacity
               style={styles.menuRow}
-              onPress={() => router.push("/admin/users-mgr")}
+              onPress={() => router.push("/admin/profile/users-mgr")}
               activeOpacity={0.7}
             >
               <View style={styles.menuRowLeft}>
                 <Ionicons name="people-circle" size={20} color={colors.text} />
-                <Text style={[styles.menuRowTitle, { color: colors.text }]}>User Roles & Permissions</Text>
+                <Text style={[styles.menuRowTitle, { color: colors.text }]}>
+                  User Roles & Permissions
+                </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.textMuted}
+              />
             </TouchableOpacity>
 
-            <View style={[styles.groupDivider, { backgroundColor: colors.border }]} />
+            <View
+              style={[styles.groupDivider, { backgroundColor: colors.border }]}
+            />
 
             <TouchableOpacity
               style={styles.menuRow}
-              onPress={() => router.push("/admin/audit-logs")}
+              onPress={() => router.push("/admin/profile/audit-logs")}
               activeOpacity={0.7}
             >
               <View style={styles.menuRowLeft}>
                 <Ionicons name="time" size={20} color={colors.text} />
-                <Text style={[styles.menuRowTitle, { color: colors.text }]}>Audit & System Logs</Text>
+                <Text style={[styles.menuRowTitle, { color: colors.text }]}>
+                  Audit & System Logs
+                </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.textMuted}
+              />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Section 3: Activity & Support */}
         <View style={styles.groupSection}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Activity & Support</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Activity & Support
+          </Text>
           <View
             style={[
               styles.menuGroupCard,
@@ -284,12 +351,20 @@ export default function AdminProfileScreen() {
             >
               <View style={styles.menuRowLeft}>
                 <Ionicons name="bug" size={20} color={colors.text} />
-                <Text style={[styles.menuRowTitle, { color: colors.text }]}>Report an Issue</Text>
+                <Text style={[styles.menuRowTitle, { color: colors.text }]}>
+                  Report an Issue
+                </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.textMuted}
+              />
             </TouchableOpacity>
 
-            <View style={[styles.groupDivider, { backgroundColor: colors.border }]} />
+            <View
+              style={[styles.groupDivider, { backgroundColor: colors.border }]}
+            />
 
             <TouchableOpacity
               style={styles.menuRow}
@@ -298,15 +373,25 @@ export default function AdminProfileScreen() {
             >
               <View style={styles.menuRowLeft}>
                 <Ionicons name="help-circle" size={20} color={colors.text} />
-                <Text style={[styles.menuRowTitle, { color: colors.text }]}>FAQ & Support</Text>
+                <Text style={[styles.menuRowTitle, { color: colors.text }]}>
+                  FAQ & Support
+                </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.textMuted}
+              />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Sign Out Button */}
-        <TouchableOpacity style={styles.signOutBtn} onPress={handleSignOut} activeOpacity={0.8}>
+        <TouchableOpacity
+          style={styles.signOutBtn}
+          onPress={handleSignOut}
+          activeOpacity={0.8}
+        >
           <Ionicons name="log-out-outline" size={20} color="#EF4444" />
           <Text style={styles.signOutText}>Sign Out</Text>
         </TouchableOpacity>
@@ -324,7 +409,9 @@ export default function AdminProfileScreen() {
               },
             ]}
           >
-            <Text style={[styles.modalTitle, { color: colors.text }]}>Report an Issue 🐛</Text>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>
+              Report an Issue 🐛
+            </Text>
             <Text style={[styles.modalSubtitle, { color: colors.textMuted }]}>
               Found a bug or problem? Describe it below to inform support.
             </Text>
@@ -346,10 +433,15 @@ export default function AdminProfileScreen() {
             />
             <View style={styles.modalActions}>
               <TouchableOpacity
-                style={[styles.modalBtn, { backgroundColor: colors.inputBackground }]}
+                style={[
+                  styles.modalBtn,
+                  { backgroundColor: colors.inputBackground },
+                ]}
                 onPress={() => setReportModalVisible(false)}
               >
-                <Text style={[styles.modalBtnText, { color: colors.text }]}>Cancel</Text>
+                <Text style={[styles.modalBtnText, { color: colors.text }]}>
+                  Cancel
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.modalBtn, { backgroundColor: ADMIN_PRIMARY }]}
@@ -359,7 +451,9 @@ export default function AdminProfileScreen() {
                 {submittingIssue ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <Text style={[styles.modalBtnText, { color: "#FFFFFF" }]}>Submit Report</Text>
+                  <Text style={[styles.modalBtnText, { color: "#FFFFFF" }]}>
+                    Submit Report
+                  </Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -373,9 +467,12 @@ export default function AdminProfileScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   container: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
-  headerTitleContainer: { marginBottom: 16 },
+  headerTitleContainer: {
+    paddingTop: 16,
+    marginBottom: 16,
+  },
   mainHeaderTitle: {
-    fontSize: 34,
+    fontSize: 28,
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
     letterSpacing: -0.5,
@@ -385,7 +482,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 18,
+    borderRadius: 8,
     borderWidth: 1.5,
     marginBottom: 16,
     gap: 10,
@@ -398,7 +495,7 @@ const styles = StyleSheet.create({
     padding: 0,
   },
   profileCard: {
-    borderRadius: 24,
+    borderRadius: 10,
     padding: 20,
     borderWidth: 1,
     marginBottom: 20,
@@ -459,7 +556,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   menuGroupCard: {
-    borderRadius: 22,
+    borderRadius: 10,
     borderWidth: 1,
     overflow: "hidden",
   },
@@ -487,8 +584,10 @@ const styles = StyleSheet.create({
   signOutBtn: {
     flexDirection: "row",
     height: 52,
-    borderRadius: 18,
+    borderRadius: 12,
     backgroundColor: "rgba(239, 68, 68, 0.12)",
+    borderWidth: 1.2,
+    borderColor: "rgba(239, 68, 68, 0.3)",
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
@@ -508,7 +607,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   modalCard: {
-    borderRadius: 24,
+    borderRadius: 10,
     padding: 24,
     borderWidth: 1,
   },
@@ -524,7 +623,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalInput: {
-    borderRadius: 14,
+    borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -539,7 +638,7 @@ const styles = StyleSheet.create({
   modalBtn: {
     flex: 1,
     height: 46,
-    borderRadius: 14,
+    borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
   },

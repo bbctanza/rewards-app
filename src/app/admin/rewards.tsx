@@ -146,7 +146,7 @@ export default function AdminRewardsScreen() {
     secondsLeft: number;
   } | null>(null);
 
-  const pendingTimersRef = React.useRef<{ [id: string]: { timer: NodeJS.Timeout; interval: NodeJS.Timeout } }>({});
+  const pendingTimersRef = React.useRef<{ [id: string]: { timer: ReturnType<typeof setTimeout>; interval: ReturnType<typeof setInterval> } }>({});
   const [modalVisible, setModalVisible] = useState(false);
   const [editingPrize, setEditingPrize] = useState<PrizeRow | null>(null);
   const [title, setTitle] = useState("");
@@ -1348,7 +1348,7 @@ export default function AdminRewardsScreen() {
                         color: colors.text,
                       },
                     ]}
-                    placeholder="e.g. Starbucks Gift Certificate"
+                    placeholder="e.g. VIP Pass Certificate"
                     placeholderTextColor={colors.textMuted}
                     value={title}
                     onChangeText={setTitle}
@@ -1964,6 +1964,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
+    letterSpacing: -0.5,
   },
   createHeaderBtn: {
     flexDirection: "row",
@@ -1971,7 +1972,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 15,
+    borderRadius: 12,
   },
   createHeaderBtnText: {
     color: "#FFFFFF",
@@ -1980,7 +1981,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
   },
   tabContainer: { flexDirection: "row", gap: 10 },
-  tabPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 15 },
+  tabPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 7 },
   tabPillText: { fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
   listContent: { paddingHorizontal: 20, paddingBottom: 100 },
   searchBarContainer: { marginBottom: 16 },
@@ -1988,8 +1989,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 13,
+    paddingVertical: 12,
+    borderRadius: 8,
     borderWidth: 1.5,
     gap: 10,
   },
@@ -2001,14 +2002,14 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     padding: 32,
-    borderRadius: 19,
+    borderRadius: 10,
     borderWidth: 1,
     alignItems: "center",
   },
   emptyTitle: { fontSize: 17, fontWeight: "800", marginTop: 12 },
   emptySub: { fontSize: 13, marginTop: 4 },
   catalogCard: {
-    borderRadius: 13,
+    borderRadius: 10,
     padding: 16,
     borderWidth: 1,
     marginBottom: 12,
@@ -2059,7 +2060,12 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     justifyContent: "center",
     alignItems: "center",
-    elevation: 6,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+    elevation: 8,
+    zIndex: 99,
   },
   modalOverlay: {
     flex: 1,
@@ -2067,7 +2073,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: 20,
   },
-  modalCard: { borderRadius: 19, padding: 20, borderWidth: 1 },
+  modalCard: { borderRadius: 10, padding: 20, borderWidth: 1 },
   modalTitle: { fontSize: 20, fontWeight: "800", marginBottom: 16 },
   formRow: { flexDirection: "row", gap: 12, marginTop: 4 },
   formCol: { flex: 1 },
@@ -2079,7 +2085,7 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 46,
-    borderRadius: 9,
+    borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 14,
     fontSize: 14,
@@ -2095,7 +2101,7 @@ const styles = StyleSheet.create({
   modalBtn: {
     flex: 1,
     height: 46,
-    borderRadius: 9,
+    borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
   },

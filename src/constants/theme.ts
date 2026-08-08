@@ -27,6 +27,10 @@ export const Colors = {
     roleMember: RoleColors.member,
     roleStaff: RoleColors.staff,
     roleAdmin: RoleColors.admin,
+    warning: '#F59E0B',
+    slateSubtext: '#94A3B8',
+    indigoAccent: '#818CF8',
+    overlayBackdrop: 'rgba(0,0,0,0.5)',
   },
   dark: {
     background: '#09090B',
@@ -47,6 +51,10 @@ export const Colors = {
     roleMember: RoleColors.member,
     roleStaff: RoleColors.staff,
     roleAdmin: RoleColors.admin,
+    warning: '#F59E0B',
+    slateSubtext: '#94A3B8',
+    indigoAccent: '#818CF8',
+    overlayBackdrop: 'rgba(0,0,0,0.5)',
   },
 };
 

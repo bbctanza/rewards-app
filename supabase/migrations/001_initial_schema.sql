@@ -67,7 +67,7 @@ CREATE TABLE proof_submissions (
 );
 
 -- -----------------------------------------
--- prizes: Starbucks/McDo-style reward catalog
+-- prizes: reward catalog
 -- -----------------------------------------
 CREATE TABLE prizes (
   id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),

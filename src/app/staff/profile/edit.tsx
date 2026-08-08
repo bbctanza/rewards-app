@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
     gap: 16,
   },
-  card: { borderRadius: 20, padding: 20, borderWidth: 1 },
+  card: { borderRadius: 10, padding: 20, borderWidth: 1 },
   cardTitle: {
     fontSize: 16,
     fontWeight: "800",
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 16,
+    borderRadius: 12,
   },
   pickDeviceText: {
     fontSize: 13,
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   input: {
-    borderRadius: 14,
+    borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   },
   saveBtn: {
     height: 48,
-    borderRadius: 14,
+    borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
   },

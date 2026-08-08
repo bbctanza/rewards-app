@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: "800", fontFamily: "Inter_700Bold" },
   container: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40 },
   loaderContainer: { paddingVertical: 60, alignItems: "center" },
-  heroCard: { borderRadius: 22, padding: 24, marginBottom: 24 },
+  heroCard: { borderRadius: 10, padding: 24, marginBottom: 24 },
   heroLabel: {
     fontSize: 11,
     fontWeight: "700",
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
   },
   statCard: {
     width: "47%",
-    borderRadius: 18,
+    borderRadius: 10,
     padding: 16,
     borderWidth: 1,
     alignItems: "flex-start",
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
   },
   progressCard: {
-    borderRadius: 22,
+    borderRadius: 10,
     padding: 20,
     borderWidth: 1,
     marginBottom: 16,
@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
   recentRow: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 16,
+    borderRadius: 10,
     padding: 14,
     marginBottom: 8,
     borderWidth: 1,

@@ -1,21 +1,21 @@
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/lib/supabase";
+import { Alert } from "@/utils/alert";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert } from "@/utils/alert";
 import {
-    ActivityIndicator,
-    Image,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Image,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -81,8 +81,7 @@ export default function ProfileEditScreen() {
     }
     try {
       setSaving(true);
-      const { error } = await (supabase
-        .from("profiles") as any)
+      const { error } = await (supabase.from("profiles") as any)
         .update({
           display_name: displayName.trim(),
           avatar_url: avatarUrl.trim() || null,
@@ -175,7 +174,10 @@ export default function ProfileEditScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={styles.pickDeviceBtn}
+              style={[
+                styles.pickDeviceBtn,
+                { backgroundColor: `${colors.primary}1F` },
+              ]}
               onPress={handlePickDeviceImage}
             >
               <Ionicons name="image-outline" size={18} color={colors.primary} />
@@ -285,7 +287,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   card: {
-    borderRadius: 20,
+    borderRadius: 10,
     padding: 20,
     borderWidth: 1,
   },
@@ -339,11 +341,9 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 16,
-    backgroundColor: "rgba(245, 158, 11, 0.12)",
+    borderRadius: 12,
   },
   pickDeviceText: {
-    color: "#F59E0B",
     fontSize: 13,
     fontWeight: "700",
   },
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   input: {
-    borderRadius: 14,
+    borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   },
   saveBtn: {
     height: 48,
-    borderRadius: 14,
+    borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   qrWrapper: {
     padding: 16,
     backgroundColor: "#FFFFFF",
-    borderRadius: 20,
+    borderRadius: 10,
     marginBottom: 12,
   },
   qrCodeId: {

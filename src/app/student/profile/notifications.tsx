@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   groupCard: {
-    borderRadius: 24,
+    borderRadius: 10,
     paddingHorizontal: 18,
     paddingVertical: 4,
     borderWidth: 1,

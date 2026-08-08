@@ -172,7 +172,7 @@ const ToastItem: React.FC<{
   const handleTouchEnd = () => {
     if (touchStartX.current === null) return;
 
-    const currentX = translateX._value || 0;
+    const currentX = (translateX as any)._value || 0;
     const threshold = 100;
 
     if (Math.abs(currentX) > threshold) {

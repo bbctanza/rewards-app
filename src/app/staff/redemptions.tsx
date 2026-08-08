@@ -977,6 +977,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
+    letterSpacing: -0.5,
   },
   navRow: {
     flexDirection: "row",
@@ -996,7 +997,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 10,
   },
   historyBtnText: {
     fontSize: 13,
@@ -1016,7 +1017,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 18,
+    borderRadius: 8,
     borderWidth: 1.5,
     gap: 10,
   },
@@ -1033,7 +1034,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     padding: 32,
-    borderRadius: 24,
+    borderRadius: 10,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -1051,7 +1052,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   redemptionCard: {
-    borderRadius: 19,
+    borderRadius: 10,
     padding: 16,
     borderWidth: 1,
     marginBottom: 12,
@@ -1160,8 +1161,8 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   drawerContent: {
-    borderTopLeftRadius: 21,
-    borderTopRightRadius: 21,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     paddingTop: 12,
     maxHeight: "85%",
   },
@@ -1300,7 +1301,7 @@ const styles = StyleSheet.create({
   },
   cameraBoxContainer: {
     flex: 1,
-    borderRadius: 19,
+    borderRadius: 10,
     overflow: "hidden",
     backgroundColor: "#1E293B",
     justifyContent: "center",
@@ -1408,7 +1409,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 48,
     backgroundColor: "#1E293B",
-    borderRadius: 9,
+    borderRadius: 8,
     paddingHorizontal: 16,
     color: "#FFFFFF",
     fontSize: 15,
@@ -1418,7 +1419,7 @@ const styles = StyleSheet.create({
   manualSubmitBtn: {
     height: 48,
     paddingHorizontal: 20,
-    borderRadius: 9,
+    borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
   },

@@ -11,6 +11,7 @@ export default function ProfileStackLayout() {
       <Stack.Screen name="notifications" />
       <Stack.Screen name="appearance" />
       <Stack.Screen name="settings" />
+      <Stack.Screen name="performance" />
       <Stack.Screen name="about" />
     </Stack>
   );

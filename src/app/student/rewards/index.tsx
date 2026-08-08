@@ -87,7 +87,7 @@ export default function RewardsScreen() {
       const matchesCategory =
         selectedCategory === 'All' ||
         (selectedCategory === 'Vouchers' && prize.title.toLowerCase().includes('voucher')) ||
-        (selectedCategory === 'Food & Drink' && (prize.title.toLowerCase().includes('coffee') || prize.title.toLowerCase().includes('starbucks') || prize.title.toLowerCase().includes('drink'))) ||
+        (selectedCategory === 'Food & Drink' && (prize.title.toLowerCase().includes('coffee') || prize.title.toLowerCase().includes('drink'))) ||
         (selectedCategory === 'Digital' && (prize.title.toLowerCase().includes('spotify') || prize.title.toLowerCase().includes('amazon') || prize.title.toLowerCase().includes('card'))) ||
         (selectedCategory === 'Merch' && (prize.title.toLowerCase().includes('bestbuy') || prize.title.toLowerCase().includes('shirt') || prize.title.toLowerCase().includes('merch')));
 
@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 13,
+    borderRadius: 8,
     borderWidth: 1.5,
     marginBottom: 16,
     gap: 10,
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   categoryTab: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 11,
+    borderRadius: 7,
     borderWidth: 1,
     marginRight: 10,
   },
@@ -560,7 +560,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     padding: 32,
-    borderRadius: 19,
+    borderRadius: 10,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
   },
   prizeGroupCard: {
     flexDirection: 'row',
-    borderRadius: 19,
+    borderRadius: 10,
     borderWidth: 1,
     marginBottom: 14,
     overflow: 'hidden',

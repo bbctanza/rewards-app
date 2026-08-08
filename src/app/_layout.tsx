@@ -1,52 +1,150 @@
 import "@/global.css";
 import {
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-    Inter_800ExtraBold,
-    useFonts,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+  useFonts,
 } from "@expo-google-fonts/inter";
-import { DarkTheme, DefaultTheme, Redirect, Slot, ThemeProvider } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import {
+  DarkTheme,
+  DefaultTheme,
+  Slot,
+  ThemeProvider,
+  useRouter,
+  useSegments,
+} from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { ActivityIndicator, StatusBar, View } from "react-native";
+import {
+  ActivityIndicator,
+  Dimensions,
+  StatusBar,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { ConfirmProvider } from "@/context/ConfirmContext";
 import { ThemeContextProvider, useAppTheme } from "@/context/ThemeContext";
+import { ToastProvider } from "@/context/ToastContext";
 
 SplashScreen.preventAutoHideAsync();
 
-function RootNavigator() {
-  const { session, role, loading } = useAuth();
+function BrandedSplashScreen({ colors }: { colors: any }) {
+  const { width } = Dimensions.get("window");
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: colors.background,
+        position: "relative",
+      }}
+    >
+      {/* Ambient glow */}
+      <View
+        style={{
+          position: "absolute",
+          top: -120,
+          right: -60,
+          width: width * 1.1,
+          height: width * 1.1,
+          borderRadius: (width * 1.1) / 2,
+          backgroundColor: "rgba(16, 185, 129, 0.08)",
+        }}
+      />
+      <View
+        style={{
+          position: "absolute",
+          top: "35%",
+          left: -100,
+          width: width * 0.9,
+          height: width * 0.9,
+          borderRadius: (width * 0.9) / 2,
+          backgroundColor: "rgba(5, 150, 105, 0.05)",
+        }}
+      />
+
+      {/* Logo and brand */}
+      <View style={{ alignItems: "center", gap: 16, zIndex: 1 }}>
+        <View
+          style={{
+            width: 64,
+            height: 64,
+            borderRadius: 16,
+            backgroundColor: "rgba(16, 185, 129, 0.12)",
+            borderWidth: 1,
+            borderColor: "rgba(16, 185, 129, 0.25)",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Ionicons name="gift" size={32} color={colors.primary} />
+        </View>
+        <Text
+          style={{
+            fontSize: 24,
+            fontWeight: "800",
+            color: colors.text,
+            letterSpacing: 0.5,
+          }}
+        >
+          RewardsHub
+        </Text>
+        <View style={{ marginTop: 24, alignItems: "center", gap: 8 }}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text
+            style={{
+              fontSize: 13,
+              color: colors.textMuted,
+              fontWeight: "500",
+            }}
+          >
+            Loading your dashboard...
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function NavigationController() {
+  const { loading, session, role } = useAuth();
+  const router = useRouter();
+  const segments = useSegments();
 
   useEffect(() => {
-    if (!loading) {
-      SplashScreen.hideAsync();
-    }
-  }, [loading]);
+    if (loading) return;
 
-  // Signed in — route by role
-  if (session) {
-    if (role === "admin") {
-      return <Redirect href="/admin" />;
-    }
-    if (role === "staff") {
-      return <Redirect href="/staff" />;
-    }
-    return <Redirect href="/student" />;
-  }
+    const isAuthRoute = segments[0] === "auth" || segments[0] === undefined;
 
-  // Not signed in — redirect to auth
-  if (!loading) {
-    return <Redirect href="/auth/sign-in" />;
-  }
+    if (session && role) {
+      // User is logged in
+      if (role === "admin") {
+        router.replace("/admin");
+      } else if (role === "staff") {
+        router.replace("/staff");
+      } else {
+        router.replace("/student");
+      }
+    } else {
+      // User is not logged in - stay on public routes
+      if (!isAuthRoute) {
+        router.replace("/");
+      }
+    }
+  }, [loading, session, role]);
 
   return null;
 }
 
-function MainAppContent() {
+function RootLayoutContent() {
   const { isDark, colors } = useAppTheme();
   const { loading: authLoading } = useAuth();
 
@@ -59,26 +157,20 @@ function MainAppContent() {
   });
 
   useEffect(() => {
-    if (!authLoading && fontsLoaded) {
-      SplashScreen.hideAsync();
-    }
+    const hideSplash = async () => {
+      if (!authLoading && fontsLoaded) {
+        await SplashScreen.hideAsync();
+      }
+    };
+    hideSplash();
   }, [authLoading, fontsLoaded]);
 
+  // Show branded splash screen while loading or fonts loading
   if (authLoading || !fontsLoaded) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          backgroundColor: colors.background,
-        }}
-      >
-        <ActivityIndicator size="large" color="#F59E0B" />
-      </View>
-    );
+    return <BrandedSplashScreen colors={colors} />;
   }
 
+  // Auth and fonts are ready
   return (
     <SafeAreaProvider>
       <StatusBar
@@ -102,7 +194,7 @@ function MainAppContent() {
               backgroundColor: colors.background,
             }}
           >
-            <RootNavigator />
+            <NavigationController />
             <Slot />
           </View>
         </View>
@@ -111,9 +203,6 @@ function MainAppContent() {
   );
 }
 
-import { ToastProvider } from "@/context/ToastContext";
-import { ConfirmProvider } from "@/context/ConfirmContext";
-
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
@@ -121,7 +210,7 @@ export default function RootLayout() {
         <AuthProvider>
           <ToastProvider>
             <ConfirmProvider>
-              <MainAppContent />
+              <RootLayoutContent />
             </ConfirmProvider>
           </ToastProvider>
         </AuthProvider>

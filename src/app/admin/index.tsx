@@ -47,6 +47,7 @@ export default function AdminHomeDashboard() {
   const [recentLogs, setRecentLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showOnboardingBanner, setShowOnboardingBanner] = useState(true);
 
   const fetchAdminStats = useCallback(async () => {
     try {
@@ -64,7 +65,9 @@ export default function AdminHomeDashboard() {
         supabase.from("audit_logs").select("*", { count: "exact", head: true }),
         supabase
           .from("audit_logs")
-          .select("id, action, points_delta, reason, created_at, recipient:profiles!recipient_id(display_name)")
+          .select(
+            "id, action, points_delta, reason, created_at, recipient:profiles!recipient_id(display_name)",
+          )
           .order("created_at", { ascending: false })
           .limit(8),
       ]);
@@ -90,11 +93,14 @@ export default function AdminHomeDashboard() {
   }, [refreshProfile, fetchAdminStats]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchAdminStats();
   }, [fetchAdminStats]);
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      style={[styles.screen, { backgroundColor: colors.background }]}
+    >
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
@@ -109,8 +115,15 @@ export default function AdminHomeDashboard() {
         {/* Top Header Row */}
         <View style={styles.headerRow}>
           <View>
-            <View style={[styles.roleBadge, { backgroundColor: "rgba(239, 68, 68, 0.12)" }]}>
-              <Text style={[styles.roleBadgeText, { color: ADMIN_PRIMARY }]}>ADMINISTRATOR</Text>
+            <View
+              style={[
+                styles.roleBadge,
+                { backgroundColor: "rgba(239, 68, 68, 0.12)" },
+              ]}
+            >
+              <Text style={[styles.roleBadgeText, { color: ADMIN_PRIMARY }]}>
+                ADMINISTRATOR
+              </Text>
             </View>
             <Text style={[styles.nameText, { color: colors.text }]}>
               {profile?.display_name ?? "Admin"}
@@ -123,143 +136,312 @@ export default function AdminHomeDashboard() {
             activeOpacity={0.8}
           >
             {profile?.avatar_url ? (
-              <Image source={{ uri: profile.avatar_url }} style={styles.topAvatarImage} />
+              <Image
+                source={{ uri: profile.avatar_url }}
+                style={styles.topAvatarImage}
+              />
             ) : (
               <View
                 style={[
                   styles.topAvatarFallback,
-                  { backgroundColor: getAvatarBgColor(profile?.display_name || profile?.id) },
+                  {
+                    backgroundColor: getAvatarBgColor(
+                      profile?.display_name || profile?.id,
+                    ),
+                  },
                 ]}
               >
                 <Text style={styles.topAvatarInitial}>
-                  {profile?.display_name ? profile.display_name[0].toUpperCase() : "A"}
+                  {profile?.display_name
+                    ? profile.display_name[0].toUpperCase()
+                    : "A"}
                 </Text>
               </View>
             )}
           </TouchableOpacity>
         </View>
 
+        {/* First-Time Admin Overview Banner */}
+        {showOnboardingBanner && (
+          <View
+            style={[
+              styles.onboardingBanner,
+              { backgroundColor: "rgba(239, 68, 68, 0.08)", borderColor: "rgba(239, 68, 68, 0.2)" },
+            ]}
+          >
+            <View style={styles.onboardingHeaderRow}>
+              <View style={styles.onboardingTitleGroup}>
+                <Ionicons name="shield-checkmark" size={17} color="#EF4444" />
+                <Text style={styles.onboardingTitleText}>
+                  System Administration Guide
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowOnboardingBanner(false)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Ionicons name="close" size={18} color="#B91C1C" />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.onboardingBodyText}>
+              Manage user roles, customize rewards & quests catalogs, and
+              inspect immutable audit logs for complete system transparency.
+            </Text>
+          </View>
+        )}
+
         {/* System Stats Overview Grid */}
-        <Text style={[styles.sectionHeading, { color: colors.text }]}>System Overview</Text>
+        <Text style={[styles.sectionHeading, { color: colors.text }]}>
+          System Overview
+        </Text>
         <View style={styles.statsGrid}>
           {/* Members Stat */}
           <View
             style={[
               styles.statCard,
-              { backgroundColor: colors.cardBackground, borderColor: colors.border },
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
             ]}
           >
-            <View style={[styles.statIconBadge, { backgroundColor: "rgba(59, 130, 246, 0.12)" }]}>
+            <View
+              style={[
+                styles.statIconBadge,
+                { backgroundColor: "rgba(59, 130, 246, 0.12)" },
+              ]}
+            >
               <Ionicons name="people-outline" size={22} color="#3B82F6" />
             </View>
-            <Text style={[styles.statNumber, { color: colors.text }]}>{stats.memberCount}</Text>
-            <Text style={[styles.statLabel, { color: colors.textMuted }]}>Total Members</Text>
+            <Text style={[styles.statNumber, { color: colors.text }]}>
+              {stats.memberCount}
+            </Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>
+              Total Members
+            </Text>
           </View>
 
           {/* Quests Stat */}
           <View
             style={[
               styles.statCard,
-              { backgroundColor: colors.cardBackground, borderColor: colors.border },
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
             ]}
           >
-            <View style={[styles.statIconBadge, { backgroundColor: "rgba(16, 185, 129, 0.12)" }]}>
+            <View
+              style={[
+                styles.statIconBadge,
+                { backgroundColor: "rgba(16, 185, 129, 0.12)" },
+              ]}
+            >
               <Ionicons name="compass-outline" size={22} color="#10B981" />
             </View>
-            <Text style={[styles.statNumber, { color: colors.text }]}>{stats.questCount}</Text>
-            <Text style={[styles.statLabel, { color: colors.textMuted }]}>Active Quests</Text>
+            <Text style={[styles.statNumber, { color: colors.text }]}>
+              {stats.questCount}
+            </Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>
+              Active Quests
+            </Text>
           </View>
 
           {/* Rewards Stat */}
           <View
             style={[
               styles.statCard,
-              { backgroundColor: colors.cardBackground, borderColor: colors.border },
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
             ]}
           >
-            <View style={[styles.statIconBadge, { backgroundColor: "rgba(245, 158, 11, 0.12)" }]}>
+            <View
+              style={[
+                styles.statIconBadge,
+                { backgroundColor: "rgba(245, 158, 11, 0.12)" },
+              ]}
+            >
               <Ionicons name="trophy-outline" size={22} color="#F59E0B" />
             </View>
-            <Text style={[styles.statNumber, { color: colors.text }]}>{stats.prizeCount}</Text>
-            <Text style={[styles.statLabel, { color: colors.textMuted }]}>Rewards Catalog</Text>
+            <Text style={[styles.statNumber, { color: colors.text }]}>
+              {stats.prizeCount}
+            </Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>
+              Rewards Catalog
+            </Text>
           </View>
 
           {/* Audit Logs Stat */}
           <View
             style={[
               styles.statCard,
-              { backgroundColor: colors.cardBackground, borderColor: colors.border },
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
             ]}
           >
-            <View style={[styles.statIconBadge, { backgroundColor: "rgba(239, 68, 68, 0.12)" }]}>
-              <Ionicons name="shield-checkmark-outline" size={22} color={ADMIN_PRIMARY} />
+            <View
+              style={[
+                styles.statIconBadge,
+                { backgroundColor: "rgba(239, 68, 68, 0.12)" },
+              ]}
+            >
+              <Ionicons
+                name="shield-checkmark-outline"
+                size={22}
+                color={ADMIN_PRIMARY}
+              />
             </View>
-            <Text style={[styles.statNumber, { color: colors.text }]}>{stats.auditCount}</Text>
-            <Text style={[styles.statLabel, { color: colors.textMuted }]}>Audit Logs</Text>
+            <Text style={[styles.statNumber, { color: colors.text }]}>
+              {stats.auditCount}
+            </Text>
+            <Text style={[styles.statLabel, { color: colors.textMuted }]}>
+              Audit Logs
+            </Text>
           </View>
         </View>
 
         {/* Quick Management Actions */}
-        <Text style={[styles.sectionHeading, { color: colors.text }]}>Quick Actions</Text>
+        <Text style={[styles.sectionHeading, { color: colors.text }]}>
+          Quick Actions
+        </Text>
         <View style={styles.quickActionsRow}>
           <TouchableOpacity
-            style={[styles.actionCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
+            style={[
+              styles.actionCard,
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
+            ]}
             onPress={() => router.push("/admin/rewards")}
             activeOpacity={0.8}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: "rgba(239, 68, 68, 0.12)" }]}>
+            <View
+              style={[
+                styles.actionIconBox,
+                { backgroundColor: "rgba(239, 68, 68, 0.12)" },
+              ]}
+            >
               <Ionicons name="gift-outline" size={22} color={ADMIN_PRIMARY} />
             </View>
-            <Text style={[styles.actionTitle, { color: colors.text }]}>Manage Rewards</Text>
-            <Text style={[styles.actionSub, { color: colors.textMuted }]}>Catalog & Claims</Text>
+            <Text style={[styles.actionTitle, { color: colors.text }]}>
+              Manage Rewards
+            </Text>
+            <Text style={[styles.actionSub, { color: colors.textMuted }]}>
+              Catalog & Claims
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
+            style={[
+              styles.actionCard,
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
+            ]}
             onPress={() => router.push("/admin/quests")}
             activeOpacity={0.8}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: "rgba(16, 185, 129, 0.12)" }]}>
+            <View
+              style={[
+                styles.actionIconBox,
+                { backgroundColor: "rgba(16, 185, 129, 0.12)" },
+              ]}
+            >
               <Ionicons name="compass-outline" size={22} color="#10B981" />
             </View>
-            <Text style={[styles.actionTitle, { color: colors.text }]}>Manage Quests</Text>
-            <Text style={[styles.actionSub, { color: colors.textMuted }]}>Tasks & Submissions</Text>
+            <Text style={[styles.actionTitle, { color: colors.text }]}>
+              Manage Quests
+            </Text>
+            <Text style={[styles.actionSub, { color: colors.textMuted }]}>
+              Tasks & Submissions
+            </Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.quickActionsRow}>
           <TouchableOpacity
-            style={[styles.actionCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push("/admin/users-mgr")}
+            style={[
+              styles.actionCard,
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
+            ]}
+            onPress={() => router.push("/admin/profile/users-mgr")}
             activeOpacity={0.8}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: "rgba(59, 130, 246, 0.12)" }]}>
-              <Ionicons name="people-circle-outline" size={22} color="#3B82F6" />
+            <View
+              style={[
+                styles.actionIconBox,
+                { backgroundColor: "rgba(59, 130, 246, 0.12)" },
+              ]}
+            >
+              <Ionicons
+                name="people-circle-outline"
+                size={22}
+                color="#3B82F6"
+              />
             </View>
-            <Text style={[styles.actionTitle, { color: colors.text }]}>User Roles</Text>
-            <Text style={[styles.actionSub, { color: colors.textMuted }]}>Permissions & Roles</Text>
+            <Text style={[styles.actionTitle, { color: colors.text }]}>
+              User Roles
+            </Text>
+            <Text style={[styles.actionSub, { color: colors.textMuted }]}>
+              Permissions & Roles
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.actionCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
+            style={[
+              styles.actionCard,
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
+            ]}
             onPress={() => router.push("/admin/audit-logs")}
             activeOpacity={0.8}
           >
-            <View style={[styles.actionIconBox, { backgroundColor: "rgba(139, 92, 246, 0.12)" }]}>
-              <Ionicons name="shield-checkmark-outline" size={22} color="#8B5CF6" />
+            <View
+              style={[
+                styles.actionIconBox,
+                { backgroundColor: "rgba(239, 68, 68, 0.12)" },
+              ]}
+            >
+              <Ionicons
+                name="shield-checkmark-outline"
+                size={22}
+                color={ADMIN_PRIMARY}
+              />
             </View>
-            <Text style={[styles.actionTitle, { color: colors.text }]}>Audit Logs</Text>
-            <Text style={[styles.actionSub, { color: colors.textMuted }]}>Full Activity Trail</Text>
+            <Text style={[styles.actionTitle, { color: colors.text }]}>
+              Audit Logs
+            </Text>
+            <Text style={[styles.actionSub, { color: colors.textMuted }]}>
+              Full Activity Trail
+            </Text>
           </TouchableOpacity>
         </View>
 
         {/* Recent Audit Activity */}
         <View style={styles.sectionHeaderRow}>
-          <Text style={[styles.sectionHeading, { color: colors.text, marginBottom: 0 }]}>
+          <Text
+            style={[
+              styles.sectionHeading,
+              { color: colors.text, marginBottom: 0 },
+            ]}
+          >
             Recent System Activity
           </Text>
           <TouchableOpacity onPress={() => router.push("/admin/audit-logs")}>
-            <Text style={[styles.seeAllText, { color: ADMIN_PRIMARY }]}>View All</Text>
+            <Text style={[styles.seeAllText, { color: ADMIN_PRIMARY }]}>
+              View All
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -271,11 +453,16 @@ export default function AdminHomeDashboard() {
           <View
             style={[
               styles.emptyLogCard,
-              { backgroundColor: colors.cardBackground, borderColor: colors.border },
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
             ]}
           >
             <Ionicons name="time-outline" size={32} color={colors.textMuted} />
-            <Text style={[styles.emptyLogTitle, { color: colors.text }]}>No Recent Activity</Text>
+            <Text style={[styles.emptyLogTitle, { color: colors.text }]}>
+              No Recent Activity
+            </Text>
             <Text style={[styles.emptyLogSub, { color: colors.textMuted }]}>
               System events and audit records will appear here.
             </Text>
@@ -284,7 +471,10 @@ export default function AdminHomeDashboard() {
           <View
             style={[
               styles.logsCardContainer,
-              { backgroundColor: colors.cardBackground, borderColor: colors.border },
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: colors.border,
+              },
             ]}
           >
             {recentLogs.map((item, index) => {
@@ -292,12 +482,15 @@ export default function AdminHomeDashboard() {
                 ? item.recipient[0]
                 : item.recipient;
               const isPositive = (item.points_delta ?? 0) > 0;
-              const dateStr = new Date(item.created_at).toLocaleDateString(undefined, {
-                month: "short",
-                day: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              });
+              const dateStr = new Date(item.created_at).toLocaleDateString(
+                undefined,
+                {
+                  month: "short",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                },
+              );
 
               return (
                 <React.Fragment key={item.id}>
@@ -313,17 +506,27 @@ export default function AdminHomeDashboard() {
                       ]}
                     >
                       <Ionicons
-                        name={isPositive ? "arrow-up-circle-outline" : "arrow-down-circle-outline"}
+                        name={
+                          isPositive
+                            ? "arrow-up-circle-outline"
+                            : "arrow-down-circle-outline"
+                        }
                         size={20}
                         color={isPositive ? "#10B981" : "#EF4444"}
                       />
                     </View>
                     <View style={styles.logInfoCol}>
-                      <Text style={[styles.logActionTitle, { color: colors.text }]}>
+                      <Text
+                        style={[styles.logActionTitle, { color: colors.text }]}
+                      >
                         {item.action || "System Event"}
                       </Text>
-                      <Text style={[styles.logSubText, { color: colors.textMuted }]}>
-                        {recipientObj?.display_name ? `User: ${recipientObj.display_name}` : dateStr}
+                      <Text
+                        style={[styles.logSubText, { color: colors.textMuted }]}
+                      >
+                        {recipientObj?.display_name
+                          ? `User: ${recipientObj.display_name}`
+                          : dateStr}
                       </Text>
                     </View>
                     <Text
@@ -332,11 +535,17 @@ export default function AdminHomeDashboard() {
                         { color: isPositive ? "#10B981" : "#EF4444" },
                       ]}
                     >
-                      {isPositive ? `+${item.points_delta}` : item.points_delta} PTS
+                      {isPositive ? `+${item.points_delta}` : item.points_delta}{" "}
+                      PTS
                     </Text>
                   </View>
                   {index < recentLogs.length - 1 && (
-                    <View style={[styles.logDivider, { backgroundColor: colors.border }]} />
+                    <View
+                      style={[
+                        styles.logDivider,
+                        { backgroundColor: colors.border },
+                      ]}
+                    />
                   )}
                 </React.Fragment>
               );
@@ -427,7 +636,7 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     minWidth: "45%",
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 16,
     borderWidth: 1,
     shadowColor: "#000",
@@ -461,7 +670,7 @@ const styles = StyleSheet.create({
   },
   actionCard: {
     flex: 1,
-    borderRadius: 15,
+    borderRadius: 10,
     padding: 16,
     borderWidth: 1,
   },
@@ -488,7 +697,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   emptyLogCard: {
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 24,
     borderWidth: 1,
     alignItems: "center",
@@ -506,7 +715,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   logsCardContainer: {
-    borderRadius: 17,
+    borderRadius: 10,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 6,
@@ -545,5 +754,36 @@ const styles = StyleSheet.create({
   },
   logDivider: {
     height: 1,
+  },
+
+  // Onboarding Banner
+  onboardingBanner: {
+    borderRadius: 10,
+    borderWidth: 1,
+    padding: 14,
+    marginBottom: 16,
+  },
+  onboardingHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 6,
+  },
+  onboardingTitleGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  onboardingTitleText: {
+    color: "#B91C1C",
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: "Inter_700Bold",
+  },
+  onboardingBodyText: {
+    color: "#B91C1C",
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: "Inter_500Medium",
   },
 });

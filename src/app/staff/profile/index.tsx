@@ -1,21 +1,21 @@
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/use-theme";
+import { Alert } from "@/utils/alert";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert } from "@/utils/alert";
+import React, { useEffect, useMemo, useState } from "react";
 import {
-    ActivityIndicator,
-    BackHandler,
-    Image,
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  BackHandler,
+  Image,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -50,10 +50,9 @@ interface MenuItem {
 
 export default function StaffProfileScreen() {
   const router = useRouter();
-  const { profile, user, signOut, refreshProfile } = useAuth();
+  const { profile, user, signOut } = useAuth();
   const colors = useTheme();
 
-  const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
@@ -80,6 +79,7 @@ export default function StaffProfileScreen() {
       if (data) {
         try {
           setRecentSearches(JSON.parse(data));
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (e) {}
       }
     });
@@ -99,12 +99,6 @@ export default function StaffProfileScreen() {
     setRecentSearches([]);
     await AsyncStorage.removeItem(RECENT_SEARCHES_KEY);
   };
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await refreshProfile();
-    setRefreshing(false);
-  }, [refreshProfile]);
 
   const handleSignOut = () => {
     Alert.alert("Sign Out", "Are you sure you want to sign out?", [
@@ -140,10 +134,7 @@ export default function StaffProfileScreen() {
     }, 800);
   };
 
-  const truncatedId = profile?.id
-    ? `${profile.id.slice(0, 8)}...${profile.id.slice(-4)}`
-    : "ID: Unknown";
-
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const allMenuItems: MenuItem[] = [
     {
       id: "security",
@@ -296,8 +287,9 @@ export default function StaffProfileScreen() {
   ];
 
   const popularSuggestions = useMemo(
+    // eslint-disable-next-line react-hooks/purity
     () => [...allMenuItems].sort(() => 0.5 - Math.random()).slice(0, 5),
-    [isSearchFocused],
+    [allMenuItems],
   );
 
   const searchResults = useMemo(() => {
@@ -308,19 +300,19 @@ export default function StaffProfileScreen() {
         item.title.toLowerCase().includes(q) ||
         item.keywords.some((k) => k.toLowerCase().includes(q)),
     );
-  }, [searchQuery]);
+  }, [allMenuItems, searchQuery]);
 
   const filteredSettingsItems = useMemo(() => {
     if (searchQuery.trim())
       return searchResults.filter((i) => i.group === "settings");
     return allMenuItems.filter((i) => i.group === "settings");
-  }, [searchQuery, searchResults]);
+  }, [allMenuItems, searchQuery, searchResults]);
 
   const filteredActivityItems = useMemo(() => {
     if (searchQuery.trim())
       return searchResults.filter((i) => i.group === "activity");
     return allMenuItems.filter((i) => i.group === "activity");
-  }, [searchQuery, searchResults]);
+  }, [allMenuItems, searchQuery, searchResults]);
 
   return (
     <SafeAreaView
@@ -573,7 +565,7 @@ export default function StaffProfileScreen() {
                 <Text
                   style={[styles.noResultsSub, { color: colors.textMuted }]}
                 >
-                  No matching settings for "{searchQuery}"
+                  No matching settings for &quot;{searchQuery}&quot;
                 </Text>
               </View>
             )}
@@ -759,7 +751,7 @@ const styles = StyleSheet.create({
   container: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
   headerTitleContainer: { marginBottom: 16 },
   mainHeaderTitle: {
-    fontSize: 34,
+    fontSize: 28,
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
     letterSpacing: -0.5,
@@ -769,7 +761,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 18,
+    borderRadius: 8,
     borderWidth: 1.5,
     marginBottom: 16,
     gap: 10,
@@ -783,7 +775,7 @@ const styles = StyleSheet.create({
   },
   cancelText: { fontSize: 14, fontWeight: "700", fontFamily: "Inter_700Bold" },
   profileCard: {
-    borderRadius: 24,
+    borderRadius: 10,
     padding: 20,
     borderWidth: 1,
     marginBottom: 14,
@@ -848,7 +840,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   menuGroupCard: {
-    borderRadius: 24,
+    borderRadius: 10,
     paddingHorizontal: 18,
     paddingVertical: 4,
     borderWidth: 1,
@@ -888,7 +880,7 @@ const styles = StyleSheet.create({
   signOutBtn: {
     flexDirection: "row",
     height: 52,
-    borderRadius: 20,
+    borderRadius: 12,
     backgroundColor: "rgba(239, 68, 68, 0.12)",
     borderWidth: 1.2,
     borderColor: "rgba(239, 68, 68, 0.3)",
@@ -910,13 +902,13 @@ const styles = StyleSheet.create({
     right: 20,
     zIndex: 1000,
     elevation: 10,
-    borderRadius: 24,
+    borderRadius: 10,
     padding: 18,
     borderWidth: 1,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
   },
   suggestionSection: { marginBottom: 4 },
   suggestionSectionHeader: {
@@ -957,7 +949,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  modalCard: { width: "100%", borderRadius: 24, padding: 20, borderWidth: 1 },
+  modalCard: { width: "100%", borderRadius: 10, padding: 20, borderWidth: 1 },
   modalTitle: {
     fontSize: 18,
     fontWeight: "800",
@@ -970,7 +962,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalInput: {
-    borderRadius: 16,
+    borderRadius: 8,
     borderWidth: 1,
     padding: 14,
     fontSize: 15,
@@ -980,7 +972,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   modalActions: { flexDirection: "row", justifyContent: "flex-end", gap: 12 },
-  modalBtn: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 14 },
+  modalBtn: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12 },
   modalBtnText: {
     fontSize: 14,
     fontWeight: "700",
@@ -1003,7 +995,7 @@ const styles = StyleSheet.create({
   qrModalBox: {
     width: "100%",
     maxWidth: 340,
-    borderRadius: 24,
+    borderRadius: 10,
     borderWidth: 1,
     padding: 24,
     elevation: 8,

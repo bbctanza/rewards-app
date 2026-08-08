@@ -16,7 +16,7 @@ Staff award points to members for completing tasks/quests, and members save up p
 
 ---
 
-## 3. Rewards & Prize System (Starbucks / McDonald's Style)
+## 3. Rewards & Prize System
 
 Prizes are highly customizable and dynamic:
 
@@ -109,7 +109,7 @@ Prizes are highly customizable and dynamic:
 - [x] Student Tab Navigation with active tab icons & dark glass bar (`src/app/student/_layout.tsx`)
 - [x] Student Dashboard (`src/app/student/index.tsx`): Hero Points Card, Tier Badges, Quick Actions, Real-time Activity Feed
 - [x] Youth Quests (`src/app/student/quests.tsx`): Category filters, claim counts, interactive Proof Submission Modal
-- [x] Rewards Shop / Prize Wall (`src/app/student/prizes.tsx`): Starbucks/McDo style dynamic progress bars, lock status, Lottie Confetti celebration (`src/components/ui/confetti-overlay.tsx`)
+- [x] Rewards Shop / Prize Wall (`src/app/student/prizes.tsx`): dynamic progress bars, lock status, Lottie Confetti celebration (`src/components/ui/confetti-overlay.tsx`)
 - [x] Student Profile / Wallet (`src/app/student/profile.tsx`): Personal QR code generator (`react-native-qrcode-svg`), full transaction history, sign-out button
 
 ### ✅ Phase 4 — Staff UI
@@ -122,7 +122,7 @@ Prizes are highly customizable and dynamic:
 ### ✅ Phase 5 — Admin UI & Polish
 
 - [x] Admin Tab Navigation (`src/app/admin/_layout.tsx`) with active tab icons for Prizes, Quests, Audit Logs, and User Roles
-- [x] Prizes Manager (`src/app/admin/index.tsx`): Full Starbucks/McDo style dynamic rewards catalog editor (stock limits, per-user limits, draft/publish state)
+- [x] Prizes Manager (`src/app/admin/index.tsx`): Full dynamic rewards catalog editor (stock limits, per-user limits, draft/publish state)
 - [x] Quests Manager (`src/app/admin/quests-mgr.tsx`): Dynamic quest editor (points reward, claim types, max claims, draft/publish state)
 - [x] Master Audit Log Viewer (`src/app/admin/audit-logs.tsx`): Complete system audit ledger inspecting all point distribution activity across staff & students
 - [x] User Role Manager (`src/app/admin/users-mgr.tsx`): Search profiles and adjust user roles (`user`, `staff`, `admin`) to promote or demote team members
@@ -195,7 +195,7 @@ All multi-button `Alert.alert(title, message, [{ text: 'Cancel' }, { text: 'Arch
 import { Alert } from '@/utils/alert';
 Alert.alert(
   'Archive Reward',
-  'Are you sure you want to archive "Starbucks GC"?',
+  'Are you sure you want to archive "Gift Certificate"?',
   [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Archive', style: 'destructive', onPress: () => archiveItem() },

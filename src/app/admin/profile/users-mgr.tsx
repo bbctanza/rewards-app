@@ -10,6 +10,7 @@ import {
   TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/hooks/use-theme';
@@ -18,6 +19,7 @@ import type { Database, UserRole } from '@/types/database';
 type ProfileRow = Database['public']['Tables']['profiles']['Row'];
 
 export default function AdminUsersManager() {
+  const router = useRouter();
   const colors = useTheme();
 
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
@@ -82,15 +84,19 @@ export default function AdminUsersManager() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
-      <View style={styles.headerContainer}>
-        <Text style={[styles.roleTag, { color: '#EF4444' }]}>ADMINISTRATION</Text>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>User Roles</Text>
-        <Text style={[styles.headerSubtitle, { color: colors.textMuted }]}>
-          Manage team permissions and promote staff members
+      <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
+        </TouchableOpacity>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>
+          User Roles
         </Text>
+        <View style={{ width: 24 }} />
+      </View>
 
+      <View style={styles.container}>
         <View style={[styles.searchWrapper, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
-          <Ionicons name="search" size={20} color={colors.textMuted} />
+          <Ionicons name="search-outline" size={20} color={colors.textMuted} />
           <TextInput
             style={[styles.searchInput, { color: colors.text }]}
             placeholder="Search users by name..."
@@ -162,37 +168,31 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  headerContainer: {
+  headerBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
   },
-  roleTag: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-  },
-  headerTitle: {
-    fontSize: 26,
-    fontWeight: '800',
-  },
-  headerSubtitle: {
-    fontSize: 13,
-    marginTop: 2,
-    marginBottom: 14,
-  },
+  backBtn: { padding: 4 },
+  headerTitle: { fontSize: 18, fontWeight: '800', fontFamily: 'Inter_700Bold' },
+  container: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4 },
   searchWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 13,
-    borderWidth: 1,
-    paddingHorizontal: 16,
-    height: 48,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     gap: 10,
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15,
+    fontFamily: 'Inter_500Medium',
+    padding: 0,
   },
   loaderContainer: {
     flex: 1,
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   userCard: {
-    borderRadius: 15,
+    borderRadius: 10,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,

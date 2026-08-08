@@ -74,11 +74,11 @@ export default function SubmissionsScreen() {
         if (parsed && typeof parsed === "object" && parsed.id && (parsed.type === "rewards_user_id" || parsed.role === "user")) {
           (async () => {
             try {
-              const { data: memberProfile } = await supabase
+              const { data: memberProfile } = await (supabase
                 .from("profiles")
                 .select("*")
                 .eq("id", parsed.id)
-                .single();
+                .single() as any);
 
               if (memberProfile) {
                 setSelectedMember(memberProfile);
@@ -878,6 +878,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
+    letterSpacing: -0.5,
   },
   tabContainer: {
     flexDirection: "row",
@@ -888,7 +889,7 @@ const styles = StyleSheet.create({
   tab: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 15,
+    borderRadius: 7,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -914,7 +915,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     width: "100%",
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 32,
     alignItems: "center",
     borderWidth: 1,
@@ -933,7 +934,7 @@ const styles = StyleSheet.create({
   refreshBtn: {
     flexDirection: "row",
     backgroundColor: "#10B981",
-    borderRadius: 15,
+    borderRadius: 12,
     paddingHorizontal: 20,
     paddingVertical: 12,
     marginTop: 24,
@@ -954,7 +955,7 @@ const styles = StyleSheet.create({
   },
   card: {
     width: "100%",
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 20,
     borderWidth: 1,
     shadowColor: "#000",
@@ -1066,7 +1067,7 @@ const styles = StyleSheet.create({
   searchWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 13,
+    borderRadius: 8,
     borderWidth: 1.5,
     height: 46,
     paddingHorizontal: 14,
@@ -1089,7 +1090,7 @@ const styles = StyleSheet.create({
   studentRow: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 11,
+    borderRadius: 10,
     padding: 14,
     marginBottom: 8,
     borderWidth: 1,
@@ -1123,7 +1124,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     backgroundColor: "rgba(16, 185, 129, 0.12)",
-    borderRadius: 15,
+    borderRadius: 10,
     padding: 16,
     borderWidth: 1.2,
     borderColor: "#10B981",
@@ -1157,7 +1158,7 @@ const styles = StyleSheet.create({
   presetChip: {
     flex: 1,
     height: 44,
-    borderRadius: 9,
+    borderRadius: 7,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -1171,7 +1172,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   customInput: {
-    borderRadius: 9,
+    borderRadius: 8,
     borderWidth: 1,
     height: 46,
     paddingHorizontal: 14,
@@ -1179,7 +1180,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   reasonInput: {
-    borderRadius: 9,
+    borderRadius: 8,
     borderWidth: 1,
     padding: 14,
     fontSize: 14,
@@ -1189,7 +1190,7 @@ const styles = StyleSheet.create({
   },
   grantBtn: {
     flexDirection: "row",
-    borderRadius: 15,
+    borderRadius: 12,
     height: 50,
     justifyContent: "center",
     alignItems: "center",

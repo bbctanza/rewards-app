@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   emptyCard: {
-    borderRadius: 20,
+    borderRadius: 10,
     padding: 32,
     alignItems: 'center',
     borderWidth: 1,
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   historyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: 10,
     padding: 14,
     borderWidth: 1,
   },

@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
   statsRow: { flexDirection: "row", gap: 12, marginBottom: 16 },
   statCard: {
     flex: 1,
-    borderRadius: 18,
+    borderRadius: 10,
     padding: 16,
     borderWidth: 1,
     alignItems: "center",
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     height: 48,
-    borderRadius: 16,
+    borderRadius: 8,
     borderWidth: 1,
     marginBottom: 8,
     gap: 10,
@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
   emptyCard: {
     marginHorizontal: 20,
     padding: 32,
-    borderRadius: 24,
+    borderRadius: 10,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 20,
-    borderRadius: 18,
+    borderRadius: 10,
     padding: 16,
     marginBottom: 10,
     borderWidth: 1,
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
   },
   historyDate: { fontSize: 11, fontFamily: "Inter_500Medium", marginTop: 2 },
-  ptsBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14 },
+  ptsBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6 },
   ptsBadgeText: {
     fontSize: 13,
     fontWeight: "800",
@@ -514,7 +514,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_800ExtraBold",
   },
   drawerDetailCard: {
-    borderRadius: 22,
+    borderRadius: 10,
     padding: 16,
     borderWidth: 1,
     marginBottom: 20,
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
   detailValueMono: { fontSize: 12, fontFamily: "monospace" },
   drawerCloseBtn: {
     height: 50,
-    borderRadius: 22,
+    borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
   },

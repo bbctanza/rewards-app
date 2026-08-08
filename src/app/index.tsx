@@ -16,7 +16,8 @@ import { Colors } from '@/constants/theme';
 
 const { width } = Dimensions.get('window');
 
-export default function StartScreen() {
+export default function
+ StartScreen() {
   const router = useRouter();
   const colors = useTheme();
   const styles = makeStyles(colors);

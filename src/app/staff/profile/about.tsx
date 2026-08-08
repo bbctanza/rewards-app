@@ -164,11 +164,11 @@ const styles = StyleSheet.create({
   backBtn: { padding: 4 },
   headerTitle: { fontSize: 18, fontWeight: "800", fontFamily: "Inter_700Bold" },
   container: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40 },
-  card: { borderRadius: 24, padding: 24, borderWidth: 1 },
+  card: { borderRadius: 10, padding: 24, borderWidth: 1 },
   appIconBg: {
     width: 76,
     height: 76,
-    borderRadius: 24,
+    borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 14,
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   groupCard: {
-    borderRadius: 24,
+    borderRadius: 10,
     paddingHorizontal: 18,
     paddingVertical: 6,
     borderWidth: 1,

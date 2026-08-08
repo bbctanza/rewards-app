@@ -83,32 +83,6 @@ export default function AdminLayout() {
           ),
         }}
       />
-
-      {/* Hidden Sub-routes */}
-      <Tabs.Screen
-        name="quests-mgr"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="audit-logs"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="users-mgr"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="redemptions"
-        options={{
-          href: null,
-        }}
-      />
     </Tabs>
   );
 }

@@ -33,6 +33,7 @@ export default function StaffDashboard() {
   const [memberCount, setMemberCount] = useState(0);
   const [recentLogs, setRecentLogs] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [showOnboardingBanner, setShowOnboardingBanner] = useState(true);
 
   const fetchDashboardStats = useCallback(async () => {
     try {
@@ -142,6 +143,26 @@ export default function StaffDashboard() {
           </TouchableOpacity>
         </View>
 
+        {/* First-Time Staff Operational Banner */}
+        {showOnboardingBanner && (
+          <View style={[styles.onboardingBanner, { backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' }]}>
+            <View style={styles.onboardingHeaderRow}>
+              <View style={styles.onboardingTitleGroup}>
+                <Ionicons name="scan-circle" size={17} color="#3B82F6" />
+                <Text style={styles.onboardingTitleText}>Staff Operations Guide</Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowOnboardingBanner(false)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                <Ionicons name="close" size={18} color="#1D4ED8" />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.onboardingBodyText}>
+              Use the floating QR Scanner FAB on Redemptions to scan student passes, or review quest proof submissions and grant points with mandatory audit logs.
+            </Text>
+          </View>
+        )}
+
         {/* Hero Card (borderRadius: 22) */}
         <View style={[styles.heroCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
           <View style={styles.heroTopRow}>
@@ -159,26 +180,6 @@ export default function StaffDashboard() {
           <Text style={[styles.heroSub, { color: colors.textMuted }]}>
             Total points awarded across quests & manual grants today
           </Text>
-
-          <View style={styles.heroActionsRow}>
-            <TouchableOpacity
-              style={[styles.heroBtn, { backgroundColor: '#3B82F6' }]}
-              onPress={() => router.push('/staff/submissions?tab=grant')}
-              activeOpacity={0.85}>
-              <Ionicons name="flash-outline" size={18} color="#FFFFFF" />
-              <Text style={styles.heroBtnText}>Grant Points</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.heroBtn, styles.heroBtnOutline, { borderColor: colors.border, backgroundColor: colors.inputBackground }]}
-              onPress={() => router.push('/staff/submissions')}
-              activeOpacity={0.85}>
-              <Ionicons name="checkmark-done-circle-outline" size={18} color={colors.text} />
-              <Text style={[styles.heroBtnText, { color: colors.text }]}>
-                Review ({pendingCount})
-              </Text>
-            </TouchableOpacity>
-          </View>
         </View>
 
         {/* Stats Row (borderRadius: 22) */}
@@ -366,7 +367,7 @@ const styles = StyleSheet.create({
 
   // Hero Card
   heroCard: {
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 22,
     borderWidth: 1,
     marginBottom: 20,
@@ -397,25 +398,13 @@ const styles = StyleSheet.create({
   },
   heroValue: { fontSize: 48, fontWeight: '900', marginRight: 8 },
   heroUnit: { fontSize: 18, fontWeight: '800' },
-  heroSub: { fontSize: 12, marginBottom: 18 },
-  heroActionsRow: { flexDirection: 'row', gap: 12 },
-  heroBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    height: 48,
-    borderRadius: 17,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 6,
-  },
-  heroBtnOutline: { borderWidth: 1 },
-  heroBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  heroSub: { fontSize: 12 },
 
   // Stats Row
   statsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
   statCard: {
     flex: 1,
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 16,
     borderWidth: 1,
     flexDirection: 'row',
@@ -443,7 +432,7 @@ const styles = StyleSheet.create({
   shortcutsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
   shortcutCard: {
     flex: 1,
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 16,
     alignItems: 'center',
     borderWidth: 1,
@@ -473,7 +462,7 @@ const styles = StyleSheet.create({
   },
   refreshText: { fontSize: 13, fontWeight: '600' },
   emptyCard: {
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 32,
     alignItems: 'center',
     borderWidth: 1,
@@ -483,7 +472,7 @@ const styles = StyleSheet.create({
   logCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 17,
+    borderRadius: 10,
     padding: 16,
     marginBottom: 10,
     borderWidth: 1,
@@ -506,4 +495,35 @@ const styles = StyleSheet.create({
   logReason: { fontSize: 12, marginTop: 2 },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 9 },
   statusBadgeText: { fontSize: 13, fontWeight: '800' },
+
+  // Onboarding Banner
+  onboardingBanner: {
+    borderRadius: 10,
+    borderWidth: 1,
+    padding: 14,
+    marginBottom: 16,
+  },
+  onboardingHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  onboardingTitleGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  onboardingTitleText: {
+    color: '#1D4ED8',
+    fontSize: 14,
+    fontWeight: '700',
+    fontFamily: 'Inter_700Bold',
+  },
+  onboardingBodyText: {
+    color: '#1D4ED8',
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: 'Inter_500Medium',
+  },
 });

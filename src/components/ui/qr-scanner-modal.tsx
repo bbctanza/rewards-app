@@ -182,7 +182,7 @@ export function QRScannerModal({
                 barcodeScannerSettings={{
                   barcodeTypes: ['qr', 'code128', 'code39', 'ean13', 'ean8', 'pdf417'],
                 }}
-                onBarcodeScanned={(result) => {
+                onBarcodeScanned={(result: any) => {
                   if (result?.data && !scanLockRef.current) {
                     scanLockRef.current = true;
                     onScan(result.data);

@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   groupCard: {
-    borderRadius: 24,
+    borderRadius: 10,
     paddingHorizontal: 18,
     paddingVertical: 18,
     borderWidth: 1,
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   deviceMockup: {
     width: "100%",
     height: 110,
-    borderRadius: 18,
+    borderRadius: 10,
     borderWidth: 1.5,
     borderColor: "#E2E8F0",
     padding: 8,
