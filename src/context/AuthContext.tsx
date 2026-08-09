@@ -7,7 +7,7 @@ import React, {
   useState,
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { supabase, getAuthRedirectUrl } from '@/lib/supabase';
 import type { Database, UserRole } from '@/types/database';
 
 type Profile = Database['public']['Tables']['profiles']['Row'];
@@ -35,6 +35,16 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   /** Force-refresh the profile from the database */
   refreshProfile: () => Promise<void>;
+  /** Send password reset email */
+  resetPasswordForEmail: (email: string) => Promise<void>;
+  /** Update user password (when authenticated or in recovery flow) */
+  updatePassword: (newPassword: string) => Promise<void>;
+  /** Send magic link or OTP email */
+  sendMagicLink: (email: string) => Promise<void>;
+  /** Request update user email */
+  updateEmail: (newEmail: string) => Promise<void>;
+  /** Reauthenticate user before sensitive operations */
+  reauthenticate: (password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -108,10 +118,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signUp = useCallback(
     async (email: string, password: string, displayName: string) => {
+      const redirectTo = getAuthRedirectUrl('auth/callback');
       const res = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { display_name: displayName } },
+        options: {
+          data: { display_name: displayName },
+          emailRedirectTo: redirectTo,
+        },
       });
       if (res.error) {
         throw new Error(res.error.message || 'Sign up failed');
@@ -131,6 +145,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfile(null);
   }, []);
 
+  const resetPasswordForEmail = useCallback(async (email: string) => {
+    const redirectTo = getAuthRedirectUrl('auth/callback?type=recovery');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo,
+    });
+    if (error) throw error;
+  }, []);
+
+  const updatePassword = useCallback(async (newPassword: string) => {
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+  }, []);
+
+  const sendMagicLink = useCallback(async (email: string) => {
+    const redirectTo = getAuthRedirectUrl('auth/callback');
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: redirectTo,
+      },
+    });
+    if (error) throw error;
+  }, []);
+
+  const updateEmail = useCallback(async (newEmail: string) => {
+    const redirectTo = getAuthRedirectUrl('auth/callback');
+    const { error } = await supabase.auth.updateUser(
+      { email: newEmail },
+      { emailRedirectTo: redirectTo }
+    );
+    if (error) throw error;
+  }, []);
+
+  const reauthenticate = useCallback(async (password: string) => {
+    if (!session?.user?.email) throw new Error('User is not signed in.');
+    const { error } = await supabase.auth.reauthenticate();
+    if (error) {
+      // Fallback to signInWithPassword verification if reauthenticate standard endpoint isn't enabled
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
+        email: session.user.email,
+        password,
+      });
+      if (signInErr) throw signInErr;
+    }
+  }, [session]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
@@ -142,8 +202,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signUp,
       signOut,
       refreshProfile,
+      resetPasswordForEmail,
+      updatePassword,
+      sendMagicLink,
+      updateEmail,
+      reauthenticate,
     }),
-    [session, profile, loading, signIn, signUp, signOut, refreshProfile]
+    [
+      session,
+      profile,
+      loading,
+      signIn,
+      signUp,
+      signOut,
+      refreshProfile,
+      resetPasswordForEmail,
+      updatePassword,
+      sendMagicLink,
+      updateEmail,
+      reauthenticate,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -157,3 +235,4 @@ export function useAuth() {
   }
   return ctx;
 }
+

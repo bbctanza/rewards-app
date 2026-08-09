@@ -22,6 +22,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { WebPullToRefresh } from "@/components/ui/web-pull-to-refresh";
 
 interface RedemptionItem {
   id: string;
@@ -336,29 +337,30 @@ export default function StaffRedemptionsScreen() {
         )}
       </View>
 
-      <FlatList
-        data={displayedRedemptions}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.primary}
-          />
-        }
-        ListHeaderComponent={
-          <View style={styles.searchContainer}>
-            {/* Search Bar */}
-            <View
-              style={[
-                styles.searchBar,
-                {
-                  backgroundColor: colors.inputBackground,
-                  borderColor: colors.border,
-                },
-              ]}
-            >
+      <WebPullToRefresh onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary}>
+        <FlatList
+          data={displayedRedemptions}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+            />
+          }
+          ListHeaderComponent={
+            <View style={styles.searchContainer}>
+              {/* Search Bar */}
+              <View
+                style={[
+                  styles.searchBar,
+                  {
+                    backgroundColor: colors.inputBackground,
+                    borderColor: colors.border,
+                  },
+                ]}
+              >
               <Ionicons
                 name="search-outline"
                 size={20}
@@ -576,6 +578,7 @@ export default function StaffRedemptionsScreen() {
           );
         }}
       />
+      </WebPullToRefresh>
 
       {/* Floating Barcode Scanner Button */}
       <TouchableOpacity

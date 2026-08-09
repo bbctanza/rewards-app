@@ -18,6 +18,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { WebPullToRefresh } from "@/components/ui/web-pull-to-refresh";
 import QRCode from "react-native-qrcode-svg";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -350,17 +351,18 @@ export default function MemberProfileScreen() {
       style={[styles.screen, { backgroundColor: colors.background }]}
     >
       <View style={{ flex: 1, position: "relative" }}>
-        <ScrollView
-          contentContainerStyle={styles.container}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={colors.primary}
-            />
-          }
-          showsVerticalScrollIndicator={false}
-        >
+        <WebPullToRefresh onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary}>
+          <ScrollView
+            contentContainerStyle={styles.container}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                tintColor={colors.primary}
+              />
+            }
+            showsVerticalScrollIndicator={false}
+          >
           {/* Page Title Header */}
           <View style={styles.headerTitleContainer}>
             <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>
@@ -580,25 +582,11 @@ export default function MemberProfileScreen() {
               )}
 
               <View style={styles.profileTextContainer}>
-                <Text
-                  style={[styles.displayName, { color: colors.text }]}
-                  numberOfLines={1}
-                >
-                  {profile?.display_name ?? "Member"}
-                </Text>
+                <Text style={[styles.displayName, { color: colors.text }]} numberOfLines={1}>{profile?.display_name ?? "Member"}</Text>
 
                 <View style={styles.emailRow}>
-                  <Ionicons
-                    name="mail-outline"
-                    size={14}
-                    color={colors.textMuted}
-                  />
-                  <Text
-                    style={[styles.emailText, { color: colors.textMuted }]}
-                    numberOfLines={1}
-                  >
-                    {user?.email ?? "member@rewards.app"}
-                  </Text>
+                  <Ionicons name="mail-outline" size={14} color={colors.textMuted} />
+                  <Text style={[styles.emailText, { color: colors.textMuted }]} numberOfLines={1}>{user?.email ?? "member@rewards.app"}</Text>
                 </View>
               </View>
 
@@ -617,12 +605,7 @@ export default function MemberProfileScreen() {
             <View style={styles.bottomQrSection}>
               <View style={styles.idRow}>
                 <Ionicons name="key-outline" size={20} color={colors.text} />
-                <Text
-                  style={[styles.idText, { color: colors.text }]}
-                  numberOfLines={1}
-                >
-                  {truncatedId}
-                </Text>
+                <Text style={[styles.idText, { color: colors.text }]} numberOfLines={1}>{truncatedId}</Text>
               </View>
 
               <TouchableOpacity
@@ -669,11 +652,7 @@ export default function MemberProfileScreen() {
                           size={20}
                           color={colors.text}
                         />
-                        <Text
-                          style={[styles.menuRowTitle, { color: colors.text }]}
-                        >
-                          {item.title}
-                        </Text>
+                        <Text style={[styles.menuRowTitle, { color: colors.text }]}>{item.title}</Text>
                       </View>
                       <Ionicons
                         name="chevron-forward"
@@ -725,11 +704,7 @@ export default function MemberProfileScreen() {
                           size={20}
                           color={colors.text}
                         />
-                        <Text
-                          style={[styles.menuRowTitle, { color: colors.text }]}
-                        >
-                          {item.title}
-                        </Text>
+                        <Text style={[styles.menuRowTitle, { color: colors.text }]}>{item.title}</Text>
                       </View>
                       <Ionicons
                         name="chevron-forward"
@@ -763,7 +738,7 @@ export default function MemberProfileScreen() {
                 <Text
                   style={[styles.noResultsSub, { color: colors.textMuted }]}
                 >
-                  No matching settings for &quot;{searchQuery}&quot;
+                  {`No matching settings for "${searchQuery}"`}
                 </Text>
               </View>
             )}
@@ -778,6 +753,7 @@ export default function MemberProfileScreen() {
             <Text style={styles.signOutText}>Sign Out</Text>
           </TouchableOpacity>
         </ScrollView>
+      </WebPullToRefresh>
       </View>
 
       {/* Report an Issue Modal */}
@@ -893,7 +869,7 @@ export default function MemberProfileScreen() {
             </View>
 
             <Text style={[styles.qrCodeIdText, { color: colors.textMuted }]}>
-              ID: {profile?.id}
+              {`ID: ${profile?.id ?? ''}`}
             </Text>
           </View>
         </View>

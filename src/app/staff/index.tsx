@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/hooks/use-theme';
+import { WebPullToRefresh } from '@/components/ui/web-pull-to-refresh';
 
 const AVATAR_PALETTE = ['#3B82F6', '#10B981', '#6366F1', '#F59E0B', '#EC4899', '#8B5CF6'];
 function getAvatarBgColor(nameOrId?: string) {
@@ -101,16 +102,17 @@ export default function StaffDashboard() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
-      <ScrollView
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor="#3B82F6"
-          />
-        }>
+      <WebPullToRefresh onRefresh={onRefresh} refreshing={refreshing} tintColor="#3B82F6">
+        <ScrollView
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor="#3B82F6"
+            />
+          }>
 
         {/* Top Header */}
         <View style={styles.headerRow}>
@@ -125,7 +127,7 @@ export default function StaffDashboard() {
 
           <TouchableOpacity
             style={styles.avatarButton}
-            onPress={() => router.push('/staff/profile')}
+            onPress={() => router.navigate('/staff/profile')}
             activeOpacity={0.8}>
             {profile?.avatar_url ? (
               <Image source={{ uri: profile.avatar_url }} style={styles.topAvatarImage} />
@@ -186,7 +188,7 @@ export default function StaffDashboard() {
         <View style={styles.statsRow}>
           <TouchableOpacity
             style={[styles.statCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/staff/submissions')}
+            onPress={() => router.navigate('/staff/submissions')}
             activeOpacity={0.85}>
             <View style={[styles.statIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
               <Ionicons name="time-outline" size={22} color="#F59E0B" />
@@ -199,7 +201,7 @@ export default function StaffDashboard() {
 
           <TouchableOpacity
             style={[styles.statCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/staff/submissions?tab=grant')}
+            onPress={() => router.navigate('/staff/submissions?tab=grant')}
             activeOpacity={0.85}>
             <View style={[styles.statIconBg, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
               <Ionicons name="people-outline" size={22} color="#3B82F6" />
@@ -216,7 +218,7 @@ export default function StaffDashboard() {
         <View style={styles.shortcutsRow}>
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/staff/submissions')}
+            onPress={() => router.navigate('/staff/submissions')}
             activeOpacity={0.85}>
             <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
               <Ionicons name="checkmark-circle-outline" size={24} color="#F59E0B" />
@@ -227,7 +229,7 @@ export default function StaffDashboard() {
 
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/staff/submissions?tab=grant')}
+            onPress={() => router.navigate('/staff/submissions?tab=grant')}
             activeOpacity={0.85}>
             <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
               <Ionicons name="flash-outline" size={24} color="#3B82F6" />
@@ -238,7 +240,7 @@ export default function StaffDashboard() {
 
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/staff/redemptions')}
+            onPress={() => router.navigate('/staff/redemptions')}
             activeOpacity={0.85}>
             <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(16, 185, 129, 0.12)' }]}>
               <Ionicons name="ribbon-outline" size={24} color="#10B981" />
@@ -314,6 +316,7 @@ export default function StaffDashboard() {
           })
         )}
       </ScrollView>
+      </WebPullToRefresh>
     </SafeAreaView>
   );
 }

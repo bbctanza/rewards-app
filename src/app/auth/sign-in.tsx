@@ -93,8 +93,11 @@ export default function SignInScreen() {
               themeColors={colors}
             />
 
-            <TouchableOpacity style={styles.forgotPassContainer} activeOpacity={0.7}>
-              <Text style={styles.forgotPassText}>Forgot Password</Text>
+            <TouchableOpacity
+              style={styles.forgotPassContainer}
+              onPress={() => router.push('/auth/forgot-password')}
+              activeOpacity={0.7}>
+              <Text style={styles.forgotPassText}>Forgot Password?</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -129,7 +132,7 @@ export default function SignInScreen() {
 
             <View style={styles.footerRow}>
               <Text style={styles.footerText}>Don't have account? </Text>
-              <TouchableOpacity onPress={() => router.push('/auth/sign-up')}>
+              <TouchableOpacity onPress={() => router.replace('/auth/sign-up')}>
                 <Text style={styles.footerLink}>Register</Text>
               </TouchableOpacity>
             </View>

@@ -16,6 +16,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { WebPullToRefresh } from "@/components/ui/web-pull-to-refresh";
+
 const ADMIN_PRIMARY = "#EF4444";
 
 const AVATAR_PALETTE = [
@@ -101,17 +103,18 @@ export default function AdminHomeDashboard() {
     <SafeAreaView
       style={[styles.screen, { backgroundColor: colors.background }]}
     >
-      <ScrollView
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={ADMIN_PRIMARY}
-          />
-        }
-      >
+      <WebPullToRefresh onRefresh={onRefresh} refreshing={refreshing} tintColor={ADMIN_PRIMARY}>
+        <ScrollView
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={ADMIN_PRIMARY}
+            />
+          }
+        >
         {/* Top Header Row */}
         <View style={styles.headerRow}>
           <View>
@@ -132,7 +135,7 @@ export default function AdminHomeDashboard() {
 
           <TouchableOpacity
             style={styles.avatarButton}
-            onPress={() => router.push("/admin/profile")}
+            onPress={() => router.navigate("/admin/profile")}
             activeOpacity={0.8}
           >
             {profile?.avatar_url ? (
@@ -317,7 +320,7 @@ export default function AdminHomeDashboard() {
                 borderColor: colors.border,
               },
             ]}
-            onPress={() => router.push("/admin/rewards")}
+            onPress={() => router.navigate("/admin/rewards")}
             activeOpacity={0.8}
           >
             <View
@@ -344,7 +347,7 @@ export default function AdminHomeDashboard() {
                 borderColor: colors.border,
               },
             ]}
-            onPress={() => router.push("/admin/quests")}
+            onPress={() => router.navigate("/admin/quests")}
             activeOpacity={0.8}
           >
             <View
@@ -373,7 +376,7 @@ export default function AdminHomeDashboard() {
                 borderColor: colors.border,
               },
             ]}
-            onPress={() => router.push("/admin/profile/users-mgr")}
+            onPress={() => router.navigate("/admin/profile/users-mgr")}
             activeOpacity={0.8}
           >
             <View
@@ -404,7 +407,7 @@ export default function AdminHomeDashboard() {
                 borderColor: colors.border,
               },
             ]}
-            onPress={() => router.push("/admin/audit-logs")}
+            onPress={() => router.navigate("/admin/profile/audit-logs" as any)}
             activeOpacity={0.8}
           >
             <View
@@ -438,7 +441,7 @@ export default function AdminHomeDashboard() {
           >
             Recent System Activity
           </Text>
-          <TouchableOpacity onPress={() => router.push("/admin/audit-logs")}>
+          <TouchableOpacity onPress={() => router.navigate("/admin/profile/audit-logs" as any)}>
             <Text style={[styles.seeAllText, { color: ADMIN_PRIMARY }]}>
               View All
             </Text>
@@ -535,8 +538,7 @@ export default function AdminHomeDashboard() {
                         { color: isPositive ? "#10B981" : "#EF4444" },
                       ]}
                     >
-                      {isPositive ? `+${item.points_delta}` : item.points_delta}{" "}
-                      PTS
+                      {isPositive ? `+${item.points_delta}` : item.points_delta} PTS
                     </Text>
                   </View>
                   {index < recentLogs.length - 1 && (
@@ -553,6 +555,7 @@ export default function AdminHomeDashboard() {
           </View>
         )}
       </ScrollView>
+      </WebPullToRefresh>
     </SafeAreaView>
   );
 }

@@ -21,6 +21,8 @@ import { useEffect } from "react";
 import {
   ActivityIndicator,
   Dimensions,
+  LogBox,
+  Platform,
   StatusBar,
   Text,
   View,
@@ -31,6 +33,29 @@ import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ConfirmProvider } from "@/context/ConfirmContext";
 import { ThemeContextProvider, useAppTheme } from "@/context/ThemeContext";
 import { ToastProvider } from "@/context/ToastContext";
+
+LogBox.ignoreAllLogs(true);
+LogBox.ignoreLogs([
+  "shadow*",
+  "pointerEvents",
+  "Unexpected text node",
+  "useNativeDriver",
+]);
+
+if (Platform.OS === "web" && typeof window !== "undefined") {
+  const origError = console.error;
+  console.error = (...args: any[]) => {
+    if (
+      typeof args[0] === "string" &&
+      (args[0].includes("Unexpected text node") ||
+        args[0].includes("shadow*") ||
+        args[0].includes("pointerEvents"))
+    ) {
+      return;
+    }
+    origError(...args);
+  };
+}
 
 SplashScreen.preventAutoHideAsync();
 

@@ -25,16 +25,18 @@ export function ConfettiOverlay({ visible, onFinish }: ConfettiOverlayProps) {
   return (
     <Modal transparent visible={visible} animationType="fade">
       <View style={styles.container} pointerEvents="none">
-        <LottieView
-          ref={lottieRef}
-          source={{
-            uri: 'https://assets5.lottiefiles.com/packages/lf20_u4yrau.json',
-          }}
-          autoPlay
-          loop={false}
-          style={styles.lottie}
-          resizeMode="cover"
-        />
+        {LottieView ? (
+          <LottieView
+            ref={lottieRef}
+            source={{
+              uri: 'https://assets5.lottiefiles.com/packages/lf20_u4yrau.json',
+            }}
+            autoPlay
+            loop={false}
+            style={styles.lottie}
+            resizeMode="cover"
+          />
+        ) : null}
       </View>
     </Modal>
   );

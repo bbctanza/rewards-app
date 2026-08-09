@@ -84,9 +84,11 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
         return updated;
       });
 
-      setTimeout(() => {
-        hideToast(id);
-      }, duration);
+      if (duration > 0) {
+        setTimeout(() => {
+          hideToast(id);
+        }, duration);
+      }
     },
     [hideToast],
   );

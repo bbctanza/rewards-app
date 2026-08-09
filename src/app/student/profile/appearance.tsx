@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
   },
   darkMockup: {
-    backgroundColor: '#0F172A',
+    backgroundColor: '#09090B',
   },
   splitMockup: {
     flexDirection: 'row',
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   },
   splitHalfDark: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#09090B',
     padding: 6,
   },
   mockupHeaderLight: {
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     height: 8,
     width: '60%',
     borderRadius: 4,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#09090B',
   },
   mockupNavLight: {
     height: 8,
@@ -256,25 +256,25 @@ const styles = StyleSheet.create({
   mockupHeaderDark: {
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#1E293B',
+    backgroundColor: '#121214',
     marginBottom: 6,
   },
   mockupCardDark: {
     height: 38,
     borderRadius: 8,
-    backgroundColor: '#334155',
+    backgroundColor: '#18181B',
     marginBottom: 6,
   },
   mockupPillDark: {
     height: 8,
     width: '60%',
     borderRadius: 4,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAFAFA',
   },
   mockupNavDark: {
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#475569',
+    backgroundColor: '#27272A',
     marginTop: 'auto',
   },
   themeLabel: {

@@ -23,6 +23,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { WebPullToRefresh } from "@/components/ui/web-pull-to-refresh";
 import type { Database } from "@/types/database";
 
 type QuestRow = Database["public"]["Tables"]["quests"]["Row"];
@@ -202,7 +203,7 @@ export default function AdminQuestsScreen() {
               text: "Proceed to Award ✨",
               onPress: () => {
                 setScannedActive(true);
-                router.push({
+                router.navigate({
                   pathname: "/staff/submissions",
                   params: {
                     tab: "grant",
@@ -644,6 +645,20 @@ export default function AdminQuestsScreen() {
             .update({ points_balance: currentPts + questPts })
             .eq("id", studentId);
         }
+      } else if (status === "rejected") {
+        const studentId = selectedSubmission.student?.id;
+        const questTitle = selectedSubmission.quest?.title || "Quest";
+        if (studentId) {
+          await (supabase.from("audit_logs") as any).insert({
+            actor_id: profile?.id,
+            recipient_id: studentId,
+            action: "quest_rejected",
+            points_delta: 0,
+            reason: reason?.trim()
+              ? `Quest "${questTitle}" rejected: ${reason.trim()}`
+              : `Quest "${questTitle}" rejected by administrator`,
+          });
+        }
       }
 
       Alert.alert(
@@ -664,6 +679,7 @@ export default function AdminQuestsScreen() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
+      <WebPullToRefresh onRefresh={onRefresh} refreshing={refreshing} tintColor={ADMIN_PRIMARY}>
       {/* Page Title & Header */}
       <View style={styles.headerTitleContainer}>
         <View style={styles.headerTopRow}>
@@ -995,6 +1011,7 @@ export default function AdminQuestsScreen() {
           )}
         />
       )}
+      </WebPullToRefresh>
 
       {/* Floating 5-Second Undo Banner */}
       {undoBanner && (

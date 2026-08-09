@@ -43,6 +43,12 @@ export default function MemberLayout() {
             />
           ),
         }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            e.preventDefault();
+            navigation.navigate("index");
+          },
+        })}
       />
       <Tabs.Screen
         name="quests"
@@ -56,6 +62,12 @@ export default function MemberLayout() {
             />
           ),
         }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            e.preventDefault();
+            navigation.navigate("quests");
+          },
+        })}
       />
       <Tabs.Screen
         name="rewards"
@@ -69,6 +81,12 @@ export default function MemberLayout() {
             />
           ),
         }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            e.preventDefault();
+            navigation.navigate("rewards");
+          },
+        })}
       />
       <Tabs.Screen
         name="profile"
@@ -82,6 +100,12 @@ export default function MemberLayout() {
             />
           ),
         }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            e.preventDefault();
+            navigation.navigate("profile", { screen: "index" });
+          },
+        })}
       />
     </Tabs>
   );

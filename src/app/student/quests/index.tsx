@@ -10,13 +10,21 @@ import {
   ActivityIndicator,
   RefreshControl,
   Pressable,
+  Image,
+  ScrollView,
+  Dimensions,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { Alert } from '@/utils/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Barcode } from '@/components/ui/barcode';
 import { BottomSheetDrawer } from '@/components/ui/bottom-sheet-drawer';
+import { ConfettiOverlay } from '@/components/ui/confetti-overlay';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { SkeletonCard } from '@/components/ui/skeleton';
+import { WebPullToRefresh } from '@/components/ui/web-pull-to-refresh';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { supabase } from '@/lib/supabase';
@@ -45,12 +53,37 @@ export default function QuestsScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-
+  const [showConfetti, setShowConfetti] = useState(false);
   // Modal State
   const [selectedQuest, setSelectedQuest] = useState<QuestRow | null>(null);
   const [selectedStaffQuest, setSelectedStaffQuest] = useState<QuestRow | null>(null);
   const [proofText, setProofText] = useState('');
+  const [proofImageUrl, setProofImageUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [fullscreenImageUri, setFullscreenImageUri] = useState<string | null>(null);
+
+  // Compressed Image Picker Handler
+  const handlePickProofImage = async () => {
+    try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        showError('Permission required', 'Photo library permission is needed to attach proof images.');
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.5, // Compressed for fast upload and lightweight payload
+      });
+
+      if (!result.canceled && result.assets[0].uri) {
+        setProofImageUrl(result.assets[0].uri);
+      }
+    } catch (err: any) {
+      showError('Image error', err.message ?? 'Failed to pick image');
+    }
+  };
 
   const fetchQuestsAndSubmissions = useCallback(async () => {
     try {
@@ -98,13 +131,47 @@ export default function QuestsScreen() {
     fetchQuestsAndSubmissions();
   }, [fetchQuestsAndSubmissions]);
 
+  // Realtime notification listener for quests screen
+  useEffect(() => {
+    if (!profile?.id) return;
+
+    const channel = supabase
+      .channel(`quests_audit_logs_${profile.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'audit_logs',
+          filter: `recipient_id=eq.${profile.id}`,
+        },
+        () => {
+          fetchQuestsAndSubmissions();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [profile?.id, fetchQuestsAndSubmissions]);
+
   async function handleQuestPress(quest: QuestRow) {
     if (quest.claim_type === 'staff_grant') {
       setSelectedStaffQuest(quest);
       return;
     }
 
-    // Open bottom-sheet drawer for both Instant and Proof-Required quests
+    const sub = submissionsMap[quest.id];
+    if (sub && sub.status === 'pending') {
+      setProofText(sub.proof_text || '');
+      setProofImageUrl(sub.proof_image_url || '');
+    } else if (!sub || (sub.status !== 'rejected' && sub.status !== 'denied')) {
+      setProofText('');
+      setProofImageUrl('');
+    }
+
+    // Open bottom-sheet drawer for Instant, Proof-Required, and Pending quests
     setSelectedQuest(quest);
   }
 
@@ -120,14 +187,45 @@ export default function QuestsScreen() {
 
     try {
       setSubmitting(true);
+      let uploadedPublicUrl: string | null = null;
+
+      // If user selected a local file image, upload to Supabase Storage bucket
+      if (!isInstant && proofImageUrl.trim()) {
+        const fileUri = proofImageUrl.trim();
+        if (fileUri.startsWith('blob:') || fileUri.startsWith('file:') || fileUri.startsWith('ph:')) {
+          const response = await fetch(fileUri);
+          const blob = await response.blob();
+          const ext = fileUri.split('.').pop()?.split('?')[0] || 'jpg';
+          const fileName = `${profile.id}/${Date.now()}.${ext}`;
+
+          const { data: uploadData, error: uploadErr } = await supabase.storage
+            .from('proofs')
+            .upload(fileName, blob, { contentType: blob.type || 'image/jpeg', upsert: true });
+
+          if (!uploadErr && uploadData) {
+            const { data: publicUrlData } = supabase.storage.from('proofs').getPublicUrl(uploadData.path);
+            uploadedPublicUrl = publicUrlData.publicUrl;
+          } else {
+            uploadedPublicUrl = fileUri; // fallback
+          }
+        } else {
+          uploadedPublicUrl = fileUri;
+        }
+      }
+
       const { error } = await (supabase as any).from('proof_submissions').insert({
         quest_id: selectedQuest.id,
         student_id: profile.id,
         proof_text: isInstant ? 'Instant Claim' : proofText.trim(),
+        proof_image_url: isInstant ? null : uploadedPublicUrl,
         status: isInstant ? 'approved' : 'pending',
       });
 
       if (error) throw error;
+
+      if (isInstant) {
+        setShowConfetti(true);
+      }
 
       showSuccess(
         isInstant ? 'Quest Completed!' : 'Proof Submitted!',
@@ -137,6 +235,7 @@ export default function QuestsScreen() {
       );
       setSelectedQuest(null);
       setProofText('');
+      setProofImageUrl('');
       fetchQuestsAndSubmissions();
     } catch (err: any) {
       showError('Claim failed', err.message ?? 'Unknown error');
@@ -172,17 +271,19 @@ export default function QuestsScreen() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
-      <FlatList
-        data={filteredQuests}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.primary}
-          />
-        }
+      <ConfettiOverlay visible={showConfetti} onFinish={() => setShowConfetti(false)} />
+      <WebPullToRefresh onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary}>
+        <FlatList
+          data={filteredQuests}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+            />
+          }
         ListHeaderComponent={
           <View style={styles.headerBlock}>
             {/* Header Title & Top-Right History Icon Button */}
@@ -249,8 +350,10 @@ export default function QuestsScreen() {
         }
         ListEmptyComponent={
           loading ? (
-            <View style={styles.loaderContainer}>
-              <ActivityIndicator size="large" color={colors.primary} />
+            <View style={{ gap: 12 }}>
+              <SkeletonCard />
+              <SkeletonCard />
+              <SkeletonCard />
             </View>
           ) : (
             <View style={[styles.emptyCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
@@ -268,7 +371,7 @@ export default function QuestsScreen() {
 
           const isPending = subStatus === 'pending';
           const isApproved = subStatus === 'approved';
-          const isRejected = subStatus === 'rejected';
+          const isRejected = subStatus === 'rejected' || subStatus === 'denied';
 
           let statusBadgeText = 'Proof Required';
           let statusBadgeBg = 'rgba(59, 130, 246, 0.12)';
@@ -289,7 +392,7 @@ export default function QuestsScreen() {
             statusBadgeText = 'Pending Review';
             statusBadgeBg = 'rgba(245, 158, 11, 0.15)';
             statusBadgeColor = '#F59E0B';
-            isDisabled = true;
+            isDisabled = false;
           } else if (isApproved) {
             statusBadgeText = 'Completed';
             statusBadgeBg = 'rgba(16, 185, 129, 0.15)';
@@ -363,6 +466,7 @@ export default function QuestsScreen() {
           );
         }}
       />
+      </WebPullToRefresh>
 
       {/* Proof Submission & Instant Claim Modal Drawer */}
       <BottomSheetDrawer
@@ -407,9 +511,126 @@ export default function QuestsScreen() {
               This is an instant verification quest. Points will be added to your account balance immediately upon claiming!
             </Text>
           </View>
+        ) : submissionsMap[selectedQuest?.id || '']?.status === 'pending' ? (
+          <>
+            <View style={{ backgroundColor: 'rgba(245, 158, 11, 0.12)', borderColor: 'rgba(245, 158, 11, 0.35)', borderWidth: 1, padding: 14, borderRadius: 10, marginBottom: 16 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                <Ionicons name="time" size={18} color="#F59E0B" />
+                <Text style={{ fontSize: 14, fontWeight: '800', color: '#F59E0B' }}>Pending Review by Leader</Text>
+              </View>
+              <Text style={{ fontSize: 13, color: colors.text, lineHeight: 18 }}>
+                Your submission is currently under review by a leader. Please wait while your proof is verified!
+              </Text>
+            </View>
+
+            {proofImageUrl ? (
+              <>
+                <Text style={[styles.inputLabel, { color: colors.textMuted, marginTop: 4, textTransform: 'uppercase', fontSize: 11, letterSpacing: 0.5, fontWeight: '700' }]}>
+                  Submitted Attachment
+                </Text>
+                <TouchableOpacity
+                  style={{ height: 110, width: '100%', marginBottom: 16, position: 'relative', borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}
+                  onPress={() => setFullscreenImageUri(proofImageUrl)}
+                  activeOpacity={0.9}>
+                  <Image source={{ uri: proofImageUrl }} style={{ width: '100%', height: 110, resizeMode: 'cover' }} />
+                  <View style={{ position: 'absolute', bottom: 8, left: 10, backgroundColor: 'rgba(15, 23, 42, 0.75)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <Ionicons name="expand" size={12} color="#FFFFFF" />
+                    <Text style={{ fontSize: 11, color: '#FFFFFF', fontWeight: '600' }}>Tap to view fullscreen & zoom</Text>
+                  </View>
+                </TouchableOpacity>
+              </>
+            ) : null}
+
+            {proofText ? (
+              <>
+                <Text style={[styles.inputLabel, { color: colors.textMuted, textTransform: 'uppercase', fontSize: 11, letterSpacing: 0.5, fontWeight: '700' }]}>
+                  Submitted Description
+                </Text>
+                <View style={{ backgroundColor: colors.inputBackground, borderColor: colors.border, borderWidth: 1, padding: 14, borderRadius: 10, marginBottom: 20 }}>
+                  <Text style={{ fontSize: 14, color: colors.text, lineHeight: 20 }}>{proofText}</Text>
+                </View>
+              </>
+            ) : null}
+
+            <TouchableOpacity
+              style={[styles.modalSubmitBtn, { backgroundColor: '#F59E0B', opacity: 0.95 }]}
+              onPress={() => setSelectedQuest(null)}
+              activeOpacity={0.85}>
+              <Text style={styles.modalSubmitText}>Submission Pending Review ⏳</Text>
+            </TouchableOpacity>
+          </>
         ) : (
           <>
-            <Text style={[styles.inputLabel, { color: colors.textMuted, marginTop: 4 }]}>Proof Details / Message:</Text>
+            {(submissionsMap[selectedQuest?.id || '']?.status === 'rejected' || submissionsMap[selectedQuest?.id || '']?.status === 'denied') && (
+              <View style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', borderColor: 'rgba(239, 68, 68, 0.3)', borderWidth: 1, padding: 14, borderRadius: 10, marginBottom: 16 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <Ionicons name="alert-circle" size={18} color="#EF4444" />
+                  <Text style={{ fontSize: 13, fontWeight: '800', color: '#EF4444' }}>Previous Submission Rejected</Text>
+                </View>
+                <Text style={{ fontSize: 13, color: colors.text, lineHeight: 18 }}>
+                  {submissionsMap[selectedQuest?.id || '']?.reviewer_note ? `Reason: "${submissionsMap[selectedQuest?.id || '']?.reviewer_note}"` : 'Please check your proof details and submit again for leader review.'}
+                </Text>
+              </View>
+            )}
+
+            {/* 1. Attachment */}
+            <Text style={[styles.inputLabel, { color: colors.textMuted, marginTop: 4, textTransform: 'uppercase', fontSize: 11, letterSpacing: 0.5, fontWeight: '700' }]}>
+              Attachment (Optional)
+            </Text>
+            {proofImageUrl ? (
+              <TouchableOpacity
+                style={{ height: 110, width: '100%', marginBottom: 16, position: 'relative', borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}
+                onPress={() => setFullscreenImageUri(proofImageUrl)}
+                activeOpacity={0.9}>
+                <Image source={{ uri: proofImageUrl }} style={{ width: '100%', height: 110, resizeMode: 'cover' }} />
+                <View style={{ position: 'absolute', bottom: 8, left: 10, backgroundColor: 'rgba(15, 23, 42, 0.75)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <Ionicons name="expand" size={12} color="#FFFFFF" />
+                  <Text style={{ fontSize: 11, color: '#FFFFFF', fontWeight: '600' }}>Tap to view fullscreen & zoom</Text>
+                </View>
+                <TouchableOpacity
+                  style={{ position: 'absolute', top: 8, right: 8, backgroundColor: 'rgba(15, 23, 42, 0.75)', padding: 6, borderRadius: 20 }}
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    setProofImageUrl('');
+                  }}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                  <Ionicons name="close" size={16} color="#FFFFFF" />
+                </TouchableOpacity>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={{
+                  height: 110,
+                  width: '100%',
+                  marginBottom: 16,
+                  borderWidth: 1.5,
+                  borderStyle: 'dashed',
+                  borderColor: colors.border,
+                  borderRadius: 10,
+                  backgroundColor: colors.inputBackground,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  flexDirection: 'row',
+                  gap: 12,
+                  paddingHorizontal: 16,
+                }}
+                onPress={handlePickProofImage}
+                activeOpacity={0.75}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(16, 185, 129, 0.12)', justifyContent: 'center', alignItems: 'center' }}>
+                  <Ionicons name="images-outline" size={22} color={colors.primary} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text, marginBottom: 2 }}>Upload Photo</Text>
+                  <Text style={{ fontSize: 12, color: colors.textMuted }}>Tap to choose from photo library</Text>
+                </View>
+                <Ionicons name="add-circle" size={22} color={colors.primary} />
+              </TouchableOpacity>
+            )}
+
+            {/* 2. Description */}
+            <Text style={[styles.inputLabel, { color: colors.textMuted, textTransform: 'uppercase', fontSize: 11, letterSpacing: 0.5, fontWeight: '700' }]}>
+              Description
+            </Text>
             <TextInput
               style={[
                 styles.textArea,
@@ -417,6 +638,7 @@ export default function QuestsScreen() {
                   backgroundColor: colors.inputBackground,
                   borderColor: colors.border,
                   color: colors.text,
+                  marginBottom: 16,
                 },
               ]}
               placeholder="Describe your completion (e.g., 'Attended Friday Youth Night with Marcus')"
@@ -426,22 +648,60 @@ export default function QuestsScreen() {
               value={proofText}
               onChangeText={setProofText}
             />
+
+            <TouchableOpacity
+              style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]}
+              onPress={handleSubmitProof}
+              disabled={submitting}
+              activeOpacity={0.85}>
+              {submitting ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.modalSubmitText}>
+                  {(submissionsMap[selectedQuest?.id || '']?.status === 'rejected' || submissionsMap[selectedQuest?.id || '']?.status === 'denied')
+                    ? 'Resubmit Proof for Approval'
+                    : 'Submit for Leader Approval'}
+                </Text>
+              )}
+            </TouchableOpacity>
           </>
         )}
 
-        <TouchableOpacity
-          style={[styles.modalSubmitBtn, { backgroundColor: selectedQuest?.claim_type === 'auto' ? '#10B981' : colors.primary }]}
-          onPress={handleSubmitProof}
-          disabled={submitting}
-          activeOpacity={0.85}>
-          {submitting ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.modalSubmitText}>
-              {selectedQuest?.claim_type === 'auto' ? 'Claim Points Now' : 'Submit for Leader Approval'}
-            </Text>
-          )}
-        </TouchableOpacity>
+        {/* Fullscreen Zoomable Image Preview Modal inside active drawer */}
+        <Modal
+          visible={!!fullscreenImageUri}
+          transparent
+          animationType="fade"
+          statusBarTranslucent
+          onRequestClose={() => setFullscreenImageUri(null)}>
+          <View style={{ flex: 1, backgroundColor: '#000000', justifyContent: 'center', alignItems: 'center', position: 'relative' }}>
+            <TouchableOpacity
+              style={{ position: 'absolute', top: 50, right: 20, zIndex: 100000, backgroundColor: 'rgba(255, 255, 255, 0.3)', padding: 10, borderRadius: 25 }}
+              onPress={() => setFullscreenImageUri(null)}
+              hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
+              <Ionicons name="close" size={28} color="#FFFFFF" />
+            </TouchableOpacity>
+            {fullscreenImageUri ? (
+              <ScrollView
+                maximumZoomScale={5.0}
+                minimumZoomScale={1.0}
+                zoomScale={1.0}
+                pinchGestureEnabled={true}
+                scrollEnabled={true}
+                centerContent={true}
+                bouncesZoom={true}
+                showsHorizontalScrollIndicator={false}
+                showsVerticalScrollIndicator={false}
+                style={{ width: Dimensions.get('window').width, height: Dimensions.get('window').height }}
+                contentContainerStyle={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <Image
+                  source={{ uri: fullscreenImageUri }}
+                  style={{ width: Dimensions.get('window').width, height: Dimensions.get('window').height * 0.85, resizeMode: 'contain' }}
+                />
+              </ScrollView>
+            ) : null}
+          </View>
+        </Modal>
       </BottomSheetDrawer>
 
       {/* Staff Verification Instructions Modal Drawer */}

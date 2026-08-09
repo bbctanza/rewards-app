@@ -20,7 +20,10 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/hooks/use-theme';
+import { Barcode } from '@/components/ui/barcode';
 import { ConfettiOverlay } from '@/components/ui/confetti-overlay';
+import { SkeletonRewardCard } from '@/components/ui/skeleton';
+import { WebPullToRefresh } from '@/components/ui/web-pull-to-refresh';
 import type { Database } from '@/types/database';
 
 type PrizeRow = Database['public']['Tables']['prizes']['Row'];
@@ -139,28 +142,28 @@ export default function RewardsScreen() {
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <ConfettiOverlay visible={showConfetti} onFinish={() => setShowConfetti(false)} />
 
-      {/* Main Prizes List */}
-      <FlatList
-        data={filteredPrizes}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
-        }
-        ListHeaderComponent={
-          <View style={styles.headerBlock}>
-            {/* Header Title & Top-Right History Button */}
-            <View style={styles.headerTitleContainer}>
-              <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>Rewards</Text>
+      <WebPullToRefresh onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary}>
+        <FlatList
+          data={filteredPrizes}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
+          }
+          ListHeaderComponent={
+            <View style={styles.headerBlock}>
+              {/* Header Title & Top-Right History Button */}
+              <View style={styles.headerTitleContainer}>
+                <Text style={[styles.mainHeaderTitle, { color: colors.text }]}>Rewards</Text>
 
-              <TouchableOpacity
-                style={[styles.historyHeaderBtn, { backgroundColor: colors.inputBackground }]}
-                onPress={() => router.push('/student/rewards/history')}
-                activeOpacity={0.75}>
-                <Ionicons name="time-outline" size={18} color={colors.text} />
-                <Text style={[styles.historyBtnText, { color: colors.text }]}>History</Text>
-              </TouchableOpacity>
-            </View>
+                <TouchableOpacity
+                  style={[styles.historyHeaderBtn, { backgroundColor: colors.inputBackground }]}
+                  onPress={() => router.push('/student/rewards/history')}
+                  activeOpacity={0.75}>
+                  <Ionicons name="time-outline" size={18} color={colors.text} />
+                  <Text style={[styles.historyBtnText, { color: colors.text }]}>History</Text>
+                </TouchableOpacity>
+              </View>
 
             {/* Functional Search Bar */}
             <View style={[styles.searchBar, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
@@ -213,13 +216,16 @@ export default function RewardsScreen() {
         }
         ListEmptyComponent={
           loading ? (
-            <View style={styles.loaderContainer}>
-              <ActivityIndicator size="large" color={colors.primary} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+              <SkeletonRewardCard />
+              <SkeletonRewardCard />
+              <SkeletonRewardCard />
+              <SkeletonRewardCard />
             </View>
           ) : (
             <View style={[styles.emptyCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
               <Ionicons name="gift" size={40} color={colors.textMuted} />
-              <Text style={[styles.emptyTitle, { color: colors.text }]}>No prizes available</Text>
+              <Text style={[styles.emptyTitle, { color: colors.text }]}>No rewards available</Text>
               <Text style={[styles.emptySub, { color: colors.textMuted }]}>
                 {searchQuery ? `No rewards matching "${searchQuery}"` : 'Leaders are updating the catalog!'}
               </Text>
@@ -306,6 +312,7 @@ export default function RewardsScreen() {
           );
         }}
       />
+      </WebPullToRefresh>
 
       {/* Prize Details & Redemption Bottom Sheet Drawer */}
       <Modal visible={!!selectedPrize} transparent animationType="slide" onRequestClose={() => setSelectedPrize(null)}>
@@ -440,6 +447,12 @@ export default function RewardsScreen() {
                 {redeemedVoucher?.title}
               </Text>
 
+              {/* Scannable Barcode Pass */}
+              <View style={[styles.barcodeBox, { backgroundColor: '#FFFFFF', borderColor: colors.border }]}>
+                <Barcode value={`VOUCHER-${redeemedVoucher?.id.slice(0, 8).toUpperCase()}`} barWidth={1.8} height={50} />
+                <Text style={styles.barcodeText}>VOUCHER-{redeemedVoucher?.id.slice(0, 8).toUpperCase()}</Text>
+              </View>
+
               {/* Instructions Section */}
               <Text style={[styles.howToGetHeader, { color: colors.text }]}>How to claim?</Text>
               
@@ -448,7 +461,7 @@ export default function RewardsScreen() {
                   <Text style={[styles.stepNumberText, { color: colors.text }]}>1</Text>
                 </View>
                 <Text style={[styles.instructionStepText, { color: colors.text }]}>
-                  Let staff / leader know you redeemed this prize.
+                  Show this digital voucher pass or barcode to staff.
                 </Text>
               </View>
 
@@ -457,7 +470,7 @@ export default function RewardsScreen() {
                   <Text style={[styles.stepNumberText, { color: colors.text }]}>2</Text>
                 </View>
                 <Text style={[styles.instructionStepText, { color: colors.text }]}>
-                  Show your Member ID Pass or name for quick verification.
+                  Staff scans or enters the voucher code for instant verification.
                 </Text>
               </View>
 
@@ -466,17 +479,29 @@ export default function RewardsScreen() {
                   <Text style={[styles.stepNumberText, { color: colors.text }]}>3</Text>
                 </View>
                 <Text style={[styles.instructionStepText, { color: colors.text }]}>
-                  Receive your reward directly from the staff!
+                  Receive your reward directly on the spot!
                 </Text>
               </View>
 
-              {/* Close Pass Button */}
-              <TouchableOpacity
-                style={[styles.modalRedeemBtn, { backgroundColor: colors.primary, marginTop: 24 }]}
-                onPress={() => setRedeemedVoucher(null)}
-                activeOpacity={0.85}>
-                <Text style={styles.modalRedeemBtnText}>Done</Text>
-              </TouchableOpacity>
+              {/* Action Buttons */}
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 24 }}>
+                <TouchableOpacity
+                  style={[styles.modalRedeemBtn, { flex: 1, backgroundColor: colors.inputBackground, borderWidth: 1, borderColor: colors.border }]}
+                  onPress={() => {
+                    setRedeemedVoucher(null);
+                    router.push('/student/rewards/history');
+                  }}
+                  activeOpacity={0.85}>
+                  <Text style={[styles.modalRedeemBtnText, { color: colors.text }]}>View in History</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.modalRedeemBtn, { flex: 1, backgroundColor: colors.primary }]}
+                  onPress={() => setRedeemedVoucher(null)}
+                  activeOpacity={0.85}>
+                  <Text style={styles.modalRedeemBtnText}>Done</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </Pressable>
         </Pressable>
@@ -833,5 +858,21 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontFamily: 'Inter_500Medium',
     flex: 1,
+  },
+  barcodeBox: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    marginVertical: 16,
+  },
+  barcodeText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#000000',
+    letterSpacing: 1.5,
+    marginTop: 8,
   },
 });

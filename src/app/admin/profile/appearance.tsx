@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
   },
   selectedMockupBorder: { borderColor: "#EF4444", borderWidth: 2.5 },
   lightMockup: { backgroundColor: "#F8FAFC" },
-  darkMockup: { backgroundColor: "#0F172A" },
+  darkMockup: { backgroundColor: "#09090B" },
   splitMockup: { flexDirection: "row", padding: 0 },
   splitHalfLight: {
     flex: 1,
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
     borderRightColor: "#CBD5E1",
   },
-  splitHalfDark: { flex: 1, backgroundColor: "#0F172A", padding: 6 },
+  splitHalfDark: { flex: 1, backgroundColor: "#09090B", padding: 6 },
   mockupHeaderLight: {
     height: 12,
     borderRadius: 6,
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
     height: 8,
     width: "60%",
     borderRadius: 4,
-    backgroundColor: "#0F172A",
+    backgroundColor: "#09090B",
   },
   mockupNavLight: {
     height: 8,
@@ -313,25 +313,25 @@ const styles = StyleSheet.create({
   mockupHeaderDark: {
     height: 12,
     borderRadius: 6,
-    backgroundColor: "#1E293B",
+    backgroundColor: "#121214",
     marginBottom: 6,
   },
   mockupCardDark: {
     height: 38,
     borderRadius: 8,
-    backgroundColor: "#334155",
+    backgroundColor: "#18181B",
     marginBottom: 6,
   },
   mockupPillDark: {
     height: 8,
     width: "60%",
     borderRadius: 4,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#FAFAFA",
   },
   mockupNavDark: {
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#475569",
+    backgroundColor: "#27272A",
     marginTop: "auto",
   },
   themeLabel: {

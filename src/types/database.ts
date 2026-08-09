@@ -13,6 +13,7 @@ export type RedemptionStatus = "unclaimed" | "claimed" | "fulfilled";
 export type AuditAction =
   | "staff_grant"
   | "quest_approved"
+  | "quest_rejected"
   | "quest_claimed"
   | "prize_redeemed"
   | "points_revoked";

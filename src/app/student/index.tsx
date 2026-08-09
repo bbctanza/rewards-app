@@ -9,13 +9,16 @@ import {
   RefreshControl,
   Image,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/hooks/use-theme';
 import { BottomSheetDrawer } from '@/components/ui/bottom-sheet-drawer';
+import { WebPullToRefresh } from '@/components/ui/web-pull-to-refresh';
 import type { Database } from '@/types/database';
 
 type AuditLogRow = Database['public']['Tables']['audit_logs']['Row'];
@@ -32,6 +35,7 @@ type FilterCategory = 'all' | 'earned' | 'redeemed';
 
 export default function MemberDashboard() {
   const { profile, refreshProfile } = useAuth();
+  const { showError, showSuccess } = useToast();
   const router = useRouter();
   const colors = useTheme();
 
@@ -65,6 +69,39 @@ export default function MemberDashboard() {
   useEffect(() => {
     fetchActivities();
   }, [fetchActivities]);
+
+  // Realtime Notification Listener for Rejections & Acceptance
+  useEffect(() => {
+    if (!profile?.id) return;
+
+    const channel = supabase
+      .channel(`member_audit_logs_${profile.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'audit_logs',
+          filter: `recipient_id=eq.${profile.id}`,
+        },
+        (payload) => {
+          const newLog = payload.new as AuditLogRow;
+          fetchActivities();
+          refreshProfile();
+
+          if (newLog.action === 'quest_rejected') {
+            showError('Quest Submission Rejected ⚠️', newLog.reason || 'Leader reviewed your submission. Check Quests tab to resubmit.', 0);
+          } else if (newLog.points_delta > 0) {
+            showSuccess('Quest Proof Approved! 🎉', `+${newLog.points_delta} PTS awarded! ${newLog.reason || ''}`.trim(), 0);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [profile?.id, fetchActivities, refreshProfile, showError, showSuccess]);
 
   const points = profile?.points_balance ?? 0;
 
@@ -111,28 +148,27 @@ export default function MemberDashboard() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
-      <ScrollView
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.primary}
-          />
-        }>
+      <WebPullToRefresh onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary}>
+        <ScrollView
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+            />
+          }>
 
         {/* Top Header */}
         <View style={styles.headerRow}>
           <View>
             <Text style={[styles.greetingText, { color: colors.textMuted }]}>Welcome back,</Text>
-            <Text style={[styles.nameText, { color: colors.text }]}>
-              {profile?.display_name ?? 'Member'}
-            </Text>
+            <Text style={[styles.nameText, { color: colors.text }]}>{profile?.display_name ?? 'Member'}</Text>
           </View>
           <TouchableOpacity
             style={styles.avatarButton}
-            onPress={() => router.push('/student/profile')}
+            onPress={() => router.navigate('/student/profile')}
             activeOpacity={0.8}>
             {profile?.avatar_url ? (
               <Image source={{ uri: profile.avatar_url }} style={styles.topAvatarImage} />
@@ -142,9 +178,7 @@ export default function MemberDashboard() {
                   styles.topAvatarFallback,
                   { backgroundColor: getAvatarBgColor(profile?.display_name || profile?.id) },
                 ]}>
-                <Text style={styles.topAvatarInitial}>
-                  {profile?.display_name ? profile.display_name[0].toUpperCase() : 'M'}
-                </Text>
+                <Text style={styles.topAvatarInitial}>{profile?.display_name ? profile.display_name[0].toUpperCase() : 'M'}</Text>
               </View>
             )}
           </TouchableOpacity>
@@ -209,7 +243,7 @@ export default function MemberDashboard() {
         <View style={styles.shortcutsRow}>
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/student/quests')}
+            onPress={() => router.navigate('/student/quests')}
             activeOpacity={0.85}>
             <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(16, 185, 129, 0.12)' }]}>
               <Ionicons name="compass-outline" size={24} color={colors.primary} />
@@ -220,7 +254,7 @@ export default function MemberDashboard() {
 
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/student/rewards')}
+            onPress={() => router.navigate('/student/rewards')}
             activeOpacity={0.85}>
             <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(245, 158, 11, 0.12)' }]}>
               <Ionicons name="gift-outline" size={24} color="#F59E0B" />
@@ -231,7 +265,7 @@ export default function MemberDashboard() {
 
           <TouchableOpacity
             style={[styles.shortcutCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
-            onPress={() => router.push('/student/profile')}
+            onPress={() => router.navigate('/student/profile')}
             activeOpacity={0.85}>
             <View style={[styles.shortcutIconBg, { backgroundColor: 'rgba(99, 102, 241, 0.12)' }]}>
               <Ionicons name="qr-code-outline" size={24} color="#6366F1" />
@@ -297,7 +331,7 @@ export default function MemberDashboard() {
           })}
         </ScrollView>
 
-        {/* Activity Feed */}
+      {/* Activity Detail Modal Drawer */}
         {filteredActivities.length === 0 ? (
           <View style={[styles.emptyCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
             <Ionicons name="sparkles-outline" size={36} color={colors.textMuted} />
@@ -364,6 +398,7 @@ export default function MemberDashboard() {
           })
         )}
       </ScrollView>
+    </WebPullToRefresh>
 
       {/* Floating Bottom Sheet Drawer for Transaction Details */}
       <BottomSheetDrawer
@@ -394,16 +429,12 @@ export default function MemberDashboard() {
             <View style={[styles.drawerDetailCard, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
               <View style={styles.detailRow}>
                 <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Action</Text>
-                <Text style={[styles.detailValue, { color: colors.text }]}>
-                  {selectedActivity.action.replace(/_/g, ' ').toUpperCase()}
-                </Text>
+                <Text style={[styles.detailValue, { color: colors.text }]}>{selectedActivity.action.replace(/_/g, ' ').toUpperCase()}</Text>
               </View>
 
               <View style={styles.detailRow}>
                 <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Description</Text>
-                <Text style={[styles.detailValue, { color: colors.text }]}>
-                  {selectedActivity.reason || 'N/A'}
-                </Text>
+                <Text style={[styles.detailValue, { color: colors.text }]}>{selectedActivity.reason || 'N/A'}</Text>
               </View>
 
               <View style={styles.detailRow}>
@@ -417,24 +448,19 @@ export default function MemberDashboard() {
                     },
                   ]}>
                   {selectedActivity.points_delta > 0
-                    ? `+${selectedActivity.points_delta}`
-                    : selectedActivity.points_delta}{' '}
-                  PTS
+                    ? `+${selectedActivity.points_delta} PTS`
+                    : `${selectedActivity.points_delta} PTS`}
                 </Text>
               </View>
 
               <View style={styles.detailRow}>
                 <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Date & Time</Text>
-                <Text style={[styles.detailValue, { color: colors.text }]}>
-                  {new Date(selectedActivity.created_at).toLocaleString()}
-                </Text>
+                <Text style={[styles.detailValue, { color: colors.text }]}>{new Date(selectedActivity.created_at).toLocaleString()}</Text>
               </View>
 
               <View style={[styles.detailRow, { borderBottomWidth: 0 }]}>
                 <Text style={[styles.detailLabel, { color: colors.textMuted }]}>Reference</Text>
-                <Text style={[styles.detailValueMono, { color: colors.textMuted }]}>
-                  {selectedActivity.id.slice(0, 18)}...
-                </Text>
+                <Text style={[styles.detailValueMono, { color: colors.textMuted }]}>{`${selectedActivity.id.slice(0, 18)}...`}</Text>
               </View>
             </View>
 

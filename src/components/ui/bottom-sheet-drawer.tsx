@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   drawerContent: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
     paddingHorizontal: 24,
     paddingTop: 12,
     paddingBottom: 32,

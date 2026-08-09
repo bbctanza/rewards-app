@@ -43,6 +43,12 @@ export default function StaffLayout() {
             />
           ),
         }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            e.preventDefault();
+            navigation.navigate("index");
+          },
+        })}
       />
       <Tabs.Screen
         name="submissions"
@@ -56,6 +62,12 @@ export default function StaffLayout() {
             />
           ),
         }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            e.preventDefault();
+            navigation.navigate("submissions");
+          },
+        })}
       />
       <Tabs.Screen
         name="redemptions"
@@ -69,6 +81,12 @@ export default function StaffLayout() {
             />
           ),
         }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            e.preventDefault();
+            navigation.navigate("redemptions");
+          },
+        })}
       />
       <Tabs.Screen
         name="profile"
@@ -82,6 +100,12 @@ export default function StaffLayout() {
             />
           ),
         }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            e.preventDefault();
+            navigation.navigate("profile", { screen: "index" });
+          },
+        })}
       />
     </Tabs>
   );

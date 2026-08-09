@@ -8,6 +8,8 @@ import {
   Platform,
   ActivityIndicator,
   ScrollView,
+  Modal,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { Alert } from '@/utils/alert';
 import { useRouter } from 'expo-router';
@@ -32,6 +34,8 @@ export default function SignUpScreen() {
   const [repeatPassword, setRepeatPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const [modalVisible, setModalVisible] = useState(false);
+
   async function handleSignUp() {
     if (!displayName || !email || !password || !repeatPassword) {
       showError('Missing fields', 'Please fill in all fields.');
@@ -49,8 +53,7 @@ export default function SignUpScreen() {
     try {
       setLoading(true);
       await signUp(email.trim().toLowerCase(), password, displayName.trim());
-      showSuccess('Account created! 🎉', 'Your account was registered. Please sign in.');
-      router.push('/auth/sign-in');
+      setModalVisible(true);
     } catch (err: any) {
       const message =
         typeof err?.message === 'string' && !err.message.startsWith('{')
@@ -60,6 +63,11 @@ export default function SignUpScreen() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleModalContinue() {
+    setModalVisible(false);
+    router.replace('/auth/sign-in');
   }
 
   return (
@@ -140,13 +148,45 @@ export default function SignUpScreen() {
 
             <View style={styles.footerRow}>
               <Text style={styles.footerText}>Already have an account? </Text>
-              <TouchableOpacity onPress={() => router.push('/auth/sign-in')}>
+              <TouchableOpacity onPress={() => router.replace('/auth/sign-in')}>
                 <Text style={styles.footerLink}>Log in</Text>
               </TouchableOpacity>
             </View>
           </View>
         </KeyboardAvoidingView>
       </ScrollView>
+
+      {/* Account Created Confirmation Modal */}
+      <Modal
+        visible={modalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={handleModalContinue}>
+        <TouchableWithoutFeedback onPress={handleModalContinue}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={styles.modalCard}>
+                <View style={styles.modalIconContainer}>
+                  <Ionicons name="checkmark-circle-outline" size={38} color={colors.primary} />
+                </View>
+
+                <Text style={styles.modalTitle}>Account Created! 🎉</Text>
+                
+                <Text style={styles.modalMessage}>
+                  Your account has been registered successfully. Please check your email inbox to confirm your address before logging in.
+                </Text>
+
+                <TouchableOpacity
+                  style={styles.modalButton}
+                  onPress={handleModalContinue}
+                  activeOpacity={0.85}>
+                  <Text style={styles.modalButtonText}>I Understand, Continue to Login</Text>
+                </TouchableOpacity>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </View>
   );
 }
@@ -226,6 +266,69 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     footerLink: {
       color: colors.primaryLight,
       fontSize: 14,
+      fontWeight: '700',
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.6)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 24,
+    },
+    modalCard: {
+      width: '100%',
+      maxWidth: 400,
+      backgroundColor: colors.cardBackground,
+      borderRadius: 24,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 24,
+      alignItems: 'center',
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.25,
+      shadowRadius: 20,
+      elevation: 10,
+    },
+    modalIconContainer: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      backgroundColor: colors.headerBackground,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: 16,
+    },
+    modalTitle: {
+      fontSize: 20,
+      fontWeight: '800',
+      color: colors.text,
+      textAlign: 'center',
+      marginBottom: 10,
+    },
+    modalMessage: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      textAlign: 'center',
+      lineHeight: 22,
+      marginBottom: 24,
+    },
+    modalButton: {
+      backgroundColor: colors.primary,
+      borderRadius: 16,
+      height: 50,
+      width: '100%',
+      justifyContent: 'center',
+      alignItems: 'center',
+      shadowColor: colors.primary,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 10,
+      elevation: 4,
+    },
+    modalButtonText: {
+      color: '#FFFFFF',
+      fontSize: 15,
       fontWeight: '700',
     },
   });

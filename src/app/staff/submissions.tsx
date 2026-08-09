@@ -1,3 +1,5 @@
+import { SkeletonCard } from "@/components/ui/skeleton";
+import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/lib/supabase";
 import type { Database } from "@/types/database";
@@ -10,6 +12,8 @@ import {
   ActivityIndicator,
   Animated,
   Dimensions,
+  Image,
+  Modal,
   PanResponder,
   ScrollView,
   StyleSheet,
@@ -29,6 +33,7 @@ const STAFF_PRIMARY = "#3B82F6";
 
 export default function SubmissionsScreen() {
   const router = useRouter();
+  const { profile } = useAuth();
   const colors = useTheme();
   const params = useLocalSearchParams<{
     tab?: string;
@@ -53,6 +58,7 @@ export default function SubmissionsScreen() {
   const [appLoading, setAppLoading] = useState(true);
   const [appProcessing, setAppProcessing] = useState(false);
   const [appNote, setAppNote] = useState("");
+  const [selectedImageModalUri, setSelectedImageModalUri] = useState<string | null>(null);
 
   // QR Scanner State
   const [scannerVisible, setScannerVisible] = useState(false);
@@ -324,6 +330,7 @@ export default function SubmissionsScreen() {
     async (submissionId: string) => {
       try {
         setAppProcessing(true);
+        const subToDeny = submissions.find((s) => s.id === submissionId);
         const { error } = await supabase.rpc(
           "rpc_deny_submission" as any,
           {
@@ -333,6 +340,20 @@ export default function SubmissionsScreen() {
         );
 
         if (error) throw error;
+
+        // Log audit log for rejection notification
+        if (subToDeny?.student?.id) {
+          const questTitle = subToDeny.quest?.title || "Quest";
+          await (supabase.from("audit_logs") as any).insert({
+            actor_id: profile?.id,
+            recipient_id: subToDeny.student.id,
+            action: "quest_rejected",
+            points_delta: 0,
+            reason: appNote.trim()
+              ? `Quest "${questTitle}" rejected: ${appNote.trim()}`
+              : `Quest "${questTitle}" rejected by reviewer`,
+          });
+        }
 
         setSubmissions((prev) =>
           prev.filter((item) => item.id !== submissionId),
@@ -345,7 +366,7 @@ export default function SubmissionsScreen() {
         pan.setValue({ x: 0, y: 0 });
       }
     },
-    [appNote, pan],
+    [appNote, pan, profile?.id, submissions],
   );
 
   // Grant points handler
@@ -388,19 +409,16 @@ export default function SubmissionsScreen() {
 
       if (error) throw error;
 
+      const grantedName = selectedMember.display_name;
+      setReason("");
+      setSelectedMember(null);
+      setPoints("50");
+      searchMembers(grantSearchQuery);
+
       Alert.alert(
-        "Points Granted!",
-        `Successfully awarded +${numericPoints} points to ${selectedMember.display_name}.`,
-        [
-          {
-            text: "Great!",
-            onPress: () => {
-              setReason("");
-              setSelectedMember(null);
-              searchMembers(grantSearchQuery);
-            },
-          },
-        ],
+        "Points Awarded! 🏅",
+        `Successfully awarded +${numericPoints} PTS to ${grantedName}.\n\nAudit Record Logged:\n• Reason: "${reason.trim()}"\n• Granted By: Staff`,
+        [{ text: "Done" }]
       );
     } catch (err: any) {
       Alert.alert("Point grant failed", err.message ?? "Unknown error");
@@ -540,8 +558,10 @@ export default function SubmissionsScreen() {
       {activeTab === "approve" && (
         <View style={{ flex: 1 }}>
           {appLoading ? (
-            <View style={styles.loaderContainer}>
-              <ActivityIndicator size="large" color={STAFF_PRIMARY} />
+            <View style={{ paddingHorizontal: 20, paddingTop: 16, gap: 12 }}>
+              <SkeletonCard />
+              <SkeletonCard />
+              <SkeletonCard />
             </View>
           ) : submissions.length === 0 ? (
             <View style={styles.emptyContainer}>
@@ -600,7 +620,7 @@ export default function SubmissionsScreen() {
                   {currentSubmission?.quest?.title}
                 </Text>
 
-                <Text style={[styles.proofLabel, { color: colors.textMuted }]}>
+                <Text style={[styles.proofLabel, { color: colors.textMuted, marginTop: 4 }]}>
                   Submitted Proof:
                 </Text>
                 <View
@@ -609,15 +629,85 @@ export default function SubmissionsScreen() {
                     {
                       backgroundColor: colors.inputBackground,
                       borderColor: colors.border,
+                      padding: 14,
+                      gap: 12,
                     },
                   ]}
                 >
-                  <Text style={[styles.proofText, { color: colors.text }]}>
-                    &quot;
-                    {currentSubmission?.proof_text ||
-                      "No description provided."}
-                    &quot;
-                  </Text>
+                  <ScrollView
+                    nestedScrollEnabled
+                    style={{ maxHeight: 90 }}
+                    showsVerticalScrollIndicator={true}
+                  >
+                    <Text style={[styles.proofText, { color: colors.text }]}>
+                      &quot;
+                      {currentSubmission?.proof_text ||
+                        "No description provided."}
+                      &quot;
+                    </Text>
+                  </ScrollView>
+                  {currentSubmission?.proof_image_url ? (
+                    <TouchableOpacity
+                      style={{
+                        width: "100%",
+                        height: 180,
+                        borderRadius: 10,
+                        overflow: "hidden",
+                        position: "relative",
+                        borderWidth: 1,
+                        borderColor: colors.border,
+                      }}
+                      onPress={() => setSelectedImageModalUri(currentSubmission.proof_image_url)}
+                      activeOpacity={0.9}
+                    >
+                      <Image
+                        source={{ uri: currentSubmission.proof_image_url }}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          resizeMode: "cover",
+                        }}
+                      />
+                      <View
+                        style={{
+                          position: "absolute",
+                          top: 8,
+                          left: 8,
+                          backgroundColor: "rgba(15, 23, 42, 0.75)",
+                          paddingHorizontal: 8,
+                          paddingVertical: 4,
+                          borderRadius: 6,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 4,
+                        }}
+                      >
+                        <Ionicons name="image-outline" size={13} color="#FFFFFF" />
+                        <Text style={{ fontSize: 11, color: "#FFFFFF", fontWeight: "700" }}>
+                          Photo Attached
+                        </Text>
+                      </View>
+                      <View
+                        style={{
+                          position: "absolute",
+                          bottom: 8,
+                          right: 8,
+                          backgroundColor: "rgba(15, 23, 42, 0.8)",
+                          paddingHorizontal: 10,
+                          paddingVertical: 5,
+                          borderRadius: 8,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 5,
+                        }}
+                      >
+                        <Ionicons name="expand" size={13} color="#FFFFFF" />
+                        <Text style={{ fontSize: 12, color: "#FFFFFF", fontWeight: "700" }}>
+                          Tap to view fullscreen
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
 
                 <Text style={[styles.proofLabel, { color: colors.textMuted }]}>
@@ -863,6 +953,65 @@ export default function SubmissionsScreen() {
         title="Scan Verification QR"
         subtitle="Align member QR code or enter code manually"
       />
+
+      {/* Fullscreen Zoom Lightbox Modal */}
+      <Modal
+        visible={!!selectedImageModalUri}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setSelectedImageModalUri(null)}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: "#000000",
+            justifyContent: "center",
+            alignItems: "center",
+            position: "relative",
+          }}
+        >
+          <TouchableOpacity
+            style={{
+              position: "absolute",
+              top: 50,
+              right: 20,
+              zIndex: 100000,
+              backgroundColor: "rgba(255, 255, 255, 0.3)",
+              padding: 10,
+              borderRadius: 25,
+            }}
+            onPress={() => setSelectedImageModalUri(null)}
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+          >
+            <Ionicons name="close" size={28} color="#FFFFFF" />
+          </TouchableOpacity>
+          {selectedImageModalUri ? (
+            <ScrollView
+              maximumZoomScale={5.0}
+              minimumZoomScale={1.0}
+              zoomScale={1.0}
+              pinchGestureEnabled={true}
+              scrollEnabled={true}
+              centerContent={true}
+              bouncesZoom={true}
+              showsHorizontalScrollIndicator={false}
+              showsVerticalScrollIndicator={false}
+              style={{ width: Dimensions.get("window").width, height: Dimensions.get("window").height }}
+              contentContainerStyle={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+            >
+              <Image
+                source={{ uri: selectedImageModalUri }}
+                style={{
+                  width: Dimensions.get("window").width,
+                  height: Dimensions.get("window").height * 0.85,
+                  resizeMode: "contain",
+                }}
+              />
+            </ScrollView>
+          ) : null}
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

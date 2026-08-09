@@ -27,6 +27,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { WebPullToRefresh } from "@/components/ui/web-pull-to-refresh";
 import type { Database } from "@/types/database";
 
 type PrizeRow = Database["public"]["Tables"]["prizes"]["Row"];
@@ -550,7 +551,7 @@ export default function AdminRewardsScreen() {
                   onPress: () => {
                     setScannerVisible(false);
                     setScannedActive(true);
-                    router.push({
+                    router.navigate({
                       pathname: "/admin/quests",
                       params: {
                         tab: "submissions",
@@ -671,6 +672,7 @@ export default function AdminRewardsScreen() {
     <SafeAreaView
       style={[styles.screen, { backgroundColor: colors.background }]}
     >
+      <WebPullToRefresh onRefresh={onRefresh} refreshing={refreshing} tintColor={ADMIN_PRIMARY}>
       {/* Page Title */}
       <View style={styles.headerTitleContainer}>
         <View style={styles.headerTopRow}>
@@ -949,8 +951,7 @@ export default function AdminRewardsScreen() {
                       <Text style={[styles.dotSeparator, { color: colors.textMuted }]}>•</Text>
                       <View style={styles.inlineMetaTag}>
                         <Text style={[styles.inlineMetaText, { color: colors.textMuted }]}>
-                          Exp:{" "}
-                          {new Date(item.expires_at).toLocaleDateString(undefined, {
+                          Exp: {new Date(item.expires_at).toLocaleDateString(undefined, {
                             month: "short",
                             day: "numeric",
                           })}
@@ -1240,6 +1241,7 @@ export default function AdminRewardsScreen() {
           }}
         />
       )}
+      </WebPullToRefresh>
 
       {/* Floating Undo Banner */}
       {undoBanner && (
