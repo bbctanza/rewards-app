@@ -174,7 +174,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     },
     primaryButton: {
       backgroundColor: colors.primary,
-      borderRadius: 23,
+      borderRadius: 10,
       height: 54,
       justifyContent: 'center',
       alignItems: 'center',
@@ -192,7 +192,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     },
     secondaryButton: {
       backgroundColor: colors.cardBackground,
-      borderRadius: 23,
+      borderRadius: 10,
       height: 54,
       borderWidth: 1.5,
       borderColor: colors.primary,

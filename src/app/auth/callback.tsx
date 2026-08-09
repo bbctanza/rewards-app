@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/context/ToastContext';
@@ -13,6 +14,8 @@ export default function AuthCallbackScreen() {
   const colors = useTheme();
   const [statusMsg, setStatusMsg] = useState('Verifying authentication...');
 
+  const [deepLinkUrl, setDeepLinkUrl] = useState<string | null>(null);
+
   useEffect(() => {
     let active = true;
 
@@ -21,23 +24,16 @@ export default function AuthCallbackScreen() {
         const initialUrl = await Linking.getInitialURL();
         const currentUrl = typeof window !== 'undefined' ? window.location.href : initialUrl;
 
-        // If on web browser, attempt to trigger native deep-link (rewardsappyah://auth/callback) first
+        // On Web, calculate the native custom scheme link (rewardsappyah://...)
         if (typeof window !== 'undefined' && currentUrl && !currentUrl.startsWith('rewardsappyah://')) {
-          const nativeUrl = currentUrl.replace(/https?:\/\/[^\/]+/, 'rewardsappyah:/');
-          // Non-blocking attempt to trigger native app scheme
-          const timer = setTimeout(() => {
-            // Native app wasn't opened / took user back to browser; proceed with web handling below
-          }, 1000);
-          
+          const appSchemeUrl = currentUrl.replace(/^https?:\/\/[^\/]+/, 'rewardsappyah://');
+          setDeepLinkUrl(appSchemeUrl);
+
+          // Trigger automatic browser navigation to custom app scheme
           try {
-            const canOpen = await Linking.canOpenURL(nativeUrl);
-            if (canOpen) {
-              await Linking.openURL(nativeUrl);
-              clearTimeout(timer);
-              return;
-            }
+            window.location.href = appSchemeUrl;
           } catch (e) {
-            // Ignore native scheme errors on desktop browsers
+            console.log('[AuthCallback] window.location app trigger skipped:', e);
           }
         }
 
@@ -68,7 +64,7 @@ export default function AuthCallbackScreen() {
                 showSuccess('Email Confirmed', 'Please reset your password.');
                 router.replace('/auth/reset-password');
               } else {
-                showSuccess('Email Confirmed! 🎉', 'Your account is now verified. Welcome!');
+                showSuccess('Email Confirmed! 🎉', 'Your account is now verified.');
                 router.replace('/');
               }
               return;
@@ -95,7 +91,7 @@ export default function AuthCallbackScreen() {
                   showSuccess('Email Confirmed', 'Please reset your password.');
                   router.replace('/auth/reset-password');
                 } else {
-                  showSuccess('Email Confirmed! 🎉', 'Your account is now verified. Welcome!');
+                  showSuccess('Email Confirmed! 🎉', 'Your account is now verified.');
                   router.replace('/');
                 }
                 return;
@@ -134,7 +130,7 @@ export default function AuthCallbackScreen() {
               showError('Auth Error', 'Could not verify link. Please sign in again.');
               router.replace('/auth/sign-in');
             }
-          }, 1500);
+          }, 2000);
         }
       } catch (err: any) {
         if (active) {
@@ -151,10 +147,33 @@ export default function AuthCallbackScreen() {
     };
   }, [searchParams, router, showError, showSuccess]);
 
+  async function openInApp() {
+    if (!deepLinkUrl) return;
+    try {
+      if (typeof window !== 'undefined') {
+        window.location.href = deepLinkUrl;
+      } else {
+        await Linking.openURL(deepLinkUrl);
+      }
+    } catch (err) {
+      showError('App Not Installed', 'Opening web version instead.');
+    }
+  }
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <ActivityIndicator size="large" color={colors.primary} />
       <Text style={[styles.text, { color: colors.text }]}>{statusMsg}</Text>
+
+      {deepLinkUrl && (
+        <TouchableOpacity
+          style={[styles.appButton, { backgroundColor: colors.primary }]}
+          onPress={openInApp}
+          activeOpacity={0.85}>
+          <Ionicons name="open-outline" size={20} color="#FFFFFF" />
+          <Text style={styles.appButtonText}>Open in Mobile App</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
@@ -171,5 +190,20 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     textAlign: 'center',
+  },
+  appButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 28,
+    paddingHorizontal: 24,
+    height: 48,
+    borderRadius: 10,
+  },
+  appButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
   },
 });

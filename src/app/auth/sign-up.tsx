@@ -123,6 +123,7 @@ export default function SignUpScreen() {
               value={password}
               onChangeText={setPassword}
               isPassword
+              showPasswordStrength
               themeColors={colors}
             />
 
@@ -237,7 +238,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     },
     primaryButton: {
       backgroundColor: colors.primary,
-      borderRadius: 23,
+      borderRadius: 10,
       height: 56,
       justifyContent: 'center',
       alignItems: 'center',
@@ -280,7 +281,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
       width: '100%',
       maxWidth: 400,
       backgroundColor: colors.cardBackground,
-      borderRadius: 24,
+      borderRadius: 10,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 24,
@@ -317,7 +318,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     },
     modalButton: {
       backgroundColor: colors.primary,
-      borderRadius: 16,
+      borderRadius: 10,
       height: 50,
       width: '100%',
       justifyContent: 'center',

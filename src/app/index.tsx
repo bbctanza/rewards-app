@@ -158,7 +158,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     pillButton: {
       backgroundColor: colors.primary,
       height: 56,
-      borderRadius: 23,
+      borderRadius: 10,
       justifyContent: 'center',
       alignItems: 'center',
       shadowColor: colors.primary,
@@ -175,7 +175,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     secondaryPillButton: {
       backgroundColor: colors.cardBackground,
       height: 56,
-      borderRadius: 23,
+      borderRadius: 10,
       borderWidth: 1.5,
       borderColor: colors.border,
       justifyContent: 'center',

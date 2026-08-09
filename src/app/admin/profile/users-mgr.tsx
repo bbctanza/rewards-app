@@ -37,7 +37,6 @@ export default function AdminUsersManager() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteName, setInviteName] = useState('');
   const [inviteRole, setInviteRole] = useState<UserRole>('staff');
-  const [invitePassword, setInvitePassword] = useState('');
   const [inviteSubmitting, setInviteSubmitting] = useState(false);
 
   // Edit / Action Security Challenge Modal State
@@ -131,37 +130,22 @@ export default function AdminUsersManager() {
     }
   }
 
-  // Handle Invitation Submission with Password Verification
+  // Direct Invitation Submission without password prompt
   async function handleSendInvite() {
     if (!user?.email) return;
-    if (!inviteEmail.trim() || !inviteEmail.includes('@')) {
-      Alert.alert('Invalid Email', 'Please enter a valid email address.');
-      return;
-    }
     if (!inviteName.trim()) {
-      Alert.alert('Name Required', 'Please enter the full name for the invitee.');
+      Alert.alert('Name Required', 'Enter full name.');
       return;
     }
-    if (!invitePassword.trim()) {
-      Alert.alert('Security Required 🔒', 'Please enter your Admin password to authorize sending this invitation.');
+    if (!inviteEmail.trim() || !inviteEmail.includes('@')) {
+      Alert.alert('Invalid Email', 'Enter a valid email address.');
       return;
     }
 
     try {
       setInviteSubmitting(true);
 
-      // 1. Verify Admin Password
-      const { error: authErr } = await supabase.auth.signInWithPassword({
-        email: user.email,
-        password: invitePassword,
-      });
-
-      if (authErr) {
-        Alert.alert('Security Verification Failed ❌', 'Incorrect Admin password. Action aborted.');
-        return;
-      }
-
-      // 2. Check if a profile with this email or display name exists
+      // 1. Check if a profile with this email or display name exists
       const { data: existingProfiles } = await supabase
         .from('profiles')
         .select('*')
@@ -169,7 +153,6 @@ export default function AdminUsersManager() {
         .limit(1);
 
       if (existingProfiles && existingProfiles.length > 0) {
-        // Upgrade target staff/admin
         const target = existingProfiles[0] as ProfileRow;
         const { error: updateErr } = await (supabase as any)
           .from('profiles')
@@ -179,29 +162,28 @@ export default function AdminUsersManager() {
         if (updateErr) throw updateErr;
       }
 
-      // 3. Call Supabase Auth resend to dispatch confirmation/invitation email
+      // 2. Call Supabase Auth resend to dispatch confirmation/invitation email
       await supabase.auth.resend({
         type: 'signup',
         email: inviteEmail.trim(),
       });
 
-      // 4. Log Audit Trail
+      // 3. Log Audit Trail
       await (supabase as any).from('audit_logs').insert({
         admin_id: user.id,
         action_type: 'STAFF_INVITE',
-        details: `Invited/Assigned ${inviteName.trim()} (${inviteEmail.trim()}) as ${inviteRole.toUpperCase()}`,
+        details: `Invited ${inviteName.trim()} (${inviteEmail.trim()}) as ${inviteRole.toUpperCase()}`,
       });
 
       Alert.alert(
-        'Invitation Sent! 🎉',
-        `Supabase Auth invitation resent to ${inviteEmail.trim()}.\n\n${inviteName.trim()} has been assigned as ${inviteRole.toUpperCase()}.`
+        'Invitation Sent',
+        `Invitation sent to ${inviteEmail.trim()}. Role assigned: ${inviteRole.toUpperCase()}.`
       );
 
       setInviteModalVisible(false);
       setInviteEmail('');
       setInviteName('');
       setInviteRole('staff');
-      setInvitePassword('');
       fetchProfiles(search);
     } catch (err: any) {
       Alert.alert('Invite Failed', err.message ?? 'Unknown error');
@@ -229,9 +211,9 @@ export default function AdminUsersManager() {
 
       {/* Info Banner */}
       <View style={[styles.infoBanner, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-        <Ionicons name="shield-checkmark" size={20} color="#EF4444" />
+        <Ionicons name="shield-checkmark-outline" size={18} color="#EF4444" />
         <Text style={[styles.infoBannerText, { color: colors.textMuted }]}>
-          Only authorized Staff & Admins are shown. Member accounts are excluded to prevent clutter.
+          Managing Staff & Admin accounts.
         </Text>
       </View>
 
@@ -388,22 +370,6 @@ export default function AdminUsersManager() {
                   </TouchableOpacity>
                 );
               })}
-            </View>
-
-            {/* Mandatory Admin Password Verification */}
-            <View style={[styles.securityChallengeBox, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                <Ionicons name="lock-closed" size={14} color="#EF4444" />
-                <Text style={[styles.securityChallengeTitle, { color: colors.text }]}>Admin Security Re-authentication</Text>
-              </View>
-              <TextInput
-                style={[styles.modalInput, { backgroundColor: colors.cardBackground, borderColor: colors.border, color: colors.text }]}
-                placeholder="Enter YOUR Admin password..."
-                placeholderTextColor={colors.textMuted}
-                secureTextEntry
-                value={invitePassword}
-                onChangeText={setInvitePassword}
-              />
             </View>
 
             {/* Action Buttons */}
