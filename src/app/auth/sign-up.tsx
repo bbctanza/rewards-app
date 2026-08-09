@@ -274,6 +274,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
       justifyContent: 'center',
       alignItems: 'center',
       padding: 24,
+      zIndex: 99999,
     },
     modalCard: {
       width: '100%',
@@ -289,6 +290,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
       shadowOpacity: 0.25,
       shadowRadius: 20,
       elevation: 10,
+      zIndex: 100000,
     },
     modalIconContainer: {
       width: 64,

@@ -18,15 +18,36 @@ export default function AuthCallbackScreen() {
 
     async function handleAuthRedirect() {
       try {
-        // Parse incoming URL from Expo Linking or window location
         const initialUrl = await Linking.getInitialURL();
         const currentUrl = typeof window !== 'undefined' ? window.location.href : initialUrl;
 
+        // If on web browser, attempt to trigger native deep-link (rewardsappyah://auth/callback) first
+        if (typeof window !== 'undefined' && currentUrl && !currentUrl.startsWith('rewardsappyah://')) {
+          const nativeUrl = currentUrl.replace(/https?:\/\/[^\/]+/, 'rewardsappyah:/');
+          // Non-blocking attempt to trigger native app scheme
+          const timer = setTimeout(() => {
+            // Native app wasn't opened / took user back to browser; proceed with web handling below
+          }, 1000);
+          
+          try {
+            const canOpen = await Linking.canOpenURL(nativeUrl);
+            if (canOpen) {
+              await Linking.openURL(nativeUrl);
+              clearTimeout(timer);
+              return;
+            }
+          } catch (e) {
+            // Ignore native scheme errors on desktop browsers
+          }
+        }
+
         if (currentUrl) {
-          // Check for error parameters in query or fragment
+          // 1. Check for error parameters in query or fragment
           if (currentUrl.includes('error=')) {
             const urlObj = new URL(currentUrl.replace('#', '?'));
-            const errorDescription = urlObj.searchParams.get('error_description') || 'Authentication link invalid or expired.';
+            const errorDescription =
+              urlObj.searchParams.get('error_description') ||
+              'Authentication link invalid or expired.';
             if (active) {
               showError('Auth Link Error', errorDescription);
               router.replace('/auth/sign-in');
@@ -34,7 +55,55 @@ export default function AuthCallbackScreen() {
             return;
           }
 
-          // Handle Recovery type specifically
+          // 2. Handle PKCE code flow (e.g. ?code=...)
+          const urlObj = new URL(currentUrl.replace('#', '?'));
+          const code = urlObj.searchParams.get('code');
+          if (code) {
+            setStatusMsg('Exchanging authorization code...');
+            const { data, error: exchangeErr } = await supabase.auth.exchangeCodeForSession(code);
+            if (exchangeErr) {
+              console.error('[AuthCallback] exchangeCodeForSession error:', exchangeErr);
+            } else if (data.session && active) {
+              if (currentUrl.includes('type=recovery') || searchParams.type === 'recovery') {
+                showSuccess('Email Confirmed', 'Please reset your password.');
+                router.replace('/auth/reset-password');
+              } else {
+                showSuccess('Email Confirmed! 🎉', 'Your account is now verified. Welcome!');
+                router.replace('/');
+              }
+              return;
+            }
+          }
+
+          // 3. Handle Hash Fragment parameters (e.g. #access_token=...&refresh_token=...)
+          const hashIndex = currentUrl.indexOf('#');
+          if (hashIndex !== -1) {
+            const hashString = currentUrl.substring(hashIndex + 1);
+            const hashParams = new URLSearchParams(hashString);
+            const accessToken = hashParams.get('access_token');
+            const refreshToken = hashParams.get('refresh_token');
+
+            if (accessToken && refreshToken) {
+              setStatusMsg('Setting user session...');
+              const { data, error: setSessionErr } = await supabase.auth.setSession({
+                access_token: accessToken,
+                refresh_token: refreshToken,
+              });
+
+              if (!setSessionErr && data.session && active) {
+                if (hashParams.get('type') === 'recovery' || searchParams.type === 'recovery') {
+                  showSuccess('Email Confirmed', 'Please reset your password.');
+                  router.replace('/auth/reset-password');
+                } else {
+                  showSuccess('Email Confirmed! 🎉', 'Your account is now verified. Welcome!');
+                  router.replace('/');
+                }
+                return;
+              }
+            }
+          }
+
+          // 4. Handle Recovery type specifically if session is already active
           if (currentUrl.includes('type=recovery') || searchParams.type === 'recovery') {
             if (active) {
               setStatusMsg('Redirecting to Password Reset...');
@@ -45,7 +114,7 @@ export default function AuthCallbackScreen() {
           }
         }
 
-        // Fetch current session to verify login state
+        // 5. Fallback: Fetch current session to verify login state
         const { data: { session }, error } = await supabase.auth.getSession();
 
         if (error) {
@@ -53,14 +122,13 @@ export default function AuthCallbackScreen() {
         }
 
         if (session && active) {
-          showSuccess('Authenticated', 'Welcome back!');
+          showSuccess('Email Verified! 🎉', 'Welcome!');
           router.replace('/');
         } else if (active) {
-          // If no session established yet, delay briefly for onAuthStateChange to process URL
           setTimeout(async () => {
             const { data: { session: retrySession } } = await supabase.auth.getSession();
             if (retrySession) {
-              showSuccess('Authenticated', 'Welcome back!');
+              showSuccess('Email Verified! 🎉', 'Welcome!');
               router.replace('/');
             } else {
               showError('Auth Error', 'Could not verify link. Please sign in again.');
