@@ -1,4 +1,5 @@
-import React from 'react';
+import { ChangePasswordModal } from '@/components/profile/change-password-modal';
+import React, { useState } from 'react';
 import { Alert } from '@/utils/alert';
 import {
   View,
@@ -12,7 +13,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/hooks/use-theme';
-import { supabase } from '@/lib/supabase';
 
 export default function ProfileSecurityScreen() {
   const router = useRouter();
@@ -26,19 +26,11 @@ export default function ProfileSecurityScreen() {
     );
   };
 
-  const handlePasswordReset = async () => {
-    if (!user?.email) return;
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(user.email);
-      if (error) throw error;
-      Alert.alert('Reset Email Sent', `A password reset link was sent to ${user.email}.`);
-    } catch (err: any) {
-      Alert.alert('Reset Failed', err.message ?? 'Could not send reset link.');
-    }
-  };
+  const [passwordVisible, setPasswordVisible] = useState(false);
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
+      <ChangePasswordModal visible={passwordVisible} onClose={() => setPasswordVisible(false)} />
       {/* Header Bar */}
       <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
@@ -70,10 +62,10 @@ export default function ProfileSecurityScreen() {
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
           {/* Password Reset */}
-          <TouchableOpacity style={styles.settingRow} onPress={handlePasswordReset}>
+          <TouchableOpacity style={styles.settingRow} onPress={() => setPasswordVisible(true)}>
             <View style={styles.settingInfo}>
               <Ionicons name="key" size={20} color={colors.text} />
-              <Text style={[styles.settingLabel, { color: colors.text }]}>Reset Password</Text>
+              <Text style={[styles.settingLabel, { color: colors.text }]}>Change Password</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </TouchableOpacity>

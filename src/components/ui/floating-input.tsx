@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   inputWrapper: {
     position: 'relative',
     borderWidth: 1.2,
-    borderRadius: 10,
+    borderRadius: 8,
     paddingHorizontal: 20,
     paddingVertical: Platform.OS === 'ios' ? 14 : 10,
     flexDirection: 'row',
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 380,
-    borderRadius: 10,
+    borderRadius: 14,
     borderWidth: 1,
     padding: 24,
     alignItems: 'center',
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   modalHeaderIcon: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 14,
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
   modalCloseBtn: {
     width: '100%',
     height: 46,
-    borderRadius: 10,
+    borderRadius: 23,
     justifyContent: 'center',
     alignItems: 'center',
   },

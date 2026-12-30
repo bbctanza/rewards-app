@@ -93,13 +93,13 @@ function SwipeableCatalogCard({
   ).current;
 
   return (
-    <View style={{ marginBottom: 12, borderRadius: 13, overflow: "hidden" }}>
+    <View style={{ marginBottom: 12, borderRadius: 6, overflow: "hidden" }}>
       <View
         style={[
           StyleSheet.absoluteFill,
           {
             backgroundColor: swipingDir === "left" ? "#EF4444" : swipingDir === "right" ? "#F59E0B" : "transparent",
-            borderRadius: 13,
+            borderRadius: 6,
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "center",
@@ -1983,7 +1983,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
   },
   tabContainer: { flexDirection: "row", gap: 10 },
-  tabPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 7 },
+  tabPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6 },
   tabPillText: { fontSize: 13, fontWeight: "700", fontFamily: "Inter_700Bold" },
   listContent: { paddingHorizontal: 20, paddingBottom: 100 },
   searchBarContainer: { marginBottom: 16 },
@@ -1998,7 +1998,8 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 16,
+    fontWeight: "500",
     fontFamily: "Inter_500Medium",
     padding: 0,
   },
@@ -2017,11 +2018,11 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   catalogCardHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
-  prizeThumb: { width: 50, height: 50, borderRadius: 7 },
+  prizeThumb: { width: 50, height: 50, borderRadius: 6 },
   prizeThumbFallback: {
     width: 50,
     height: 50,
-    borderRadius: 7,
+    borderRadius: 6,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2051,7 +2052,7 @@ const styles = StyleSheet.create({
   metaBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 5,
+    borderRadius: 6,
   },
   floatingCameraBtn: {
     position: "absolute",
@@ -2059,7 +2060,7 @@ const styles = StyleSheet.create({
     right: 20,
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
     shadowColor: "#000000",
@@ -2133,7 +2134,7 @@ const styles = StyleSheet.create({
   drawerValue: { fontSize: 15, fontWeight: "700", marginTop: 2 },
   drawerFulfillBtn: {
     height: 48,
-    borderRadius: 9,
+    borderRadius: 6,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
@@ -2160,12 +2161,12 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
   },
   claimRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  claimIconBox: { width: 42, height: 42, borderRadius: 9, overflow: "hidden" },
-  claimIconImage: { width: 42, height: 42, borderRadius: 9 },
+  claimIconBox: { width: 42, height: 42, borderRadius: 6, overflow: "hidden" },
+  claimIconImage: { width: 42, height: 42, borderRadius: 6 },
   claimIconFallback: {
     width: 42,
     height: 42,
-    borderRadius: 9,
+    borderRadius: 6,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2194,7 +2195,7 @@ const styles = StyleSheet.create({
   scannerHeaderTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "800" },
   cameraBoxContainer: {
     flex: 1,
-    borderRadius: 19,
+    borderRadius: 14,
     overflow: "hidden",
     backgroundColor: "#1E293B",
     justifyContent: "center",
@@ -2217,7 +2218,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     paddingHorizontal: 12,
-    borderRadius: 9,
+    borderRadius: 6,
     borderWidth: 1,
   },
   imagePreviewThumb: { width: 36, height: 36, borderRadius: 4 },
@@ -2231,7 +2232,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    borderRadius: 9,
+    borderRadius: 6,
     borderWidth: 1,
   },
   uploadPickerText: { fontSize: 13, fontWeight: "700" },
@@ -2244,7 +2245,7 @@ const styles = StyleSheet.create({
   expiryPill: {
     flex: 1,
     height: 38,
-    borderRadius: 7,
+    borderRadius: 6,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -2255,7 +2256,7 @@ const styles = StyleSheet.create({
     left: 20,
     right: 20,
     backgroundColor: "#1E293B",
-    borderRadius: 13,
+    borderRadius: 6,
     padding: 14,
     flexDirection: "row",
     alignItems: "center",
@@ -2276,7 +2277,7 @@ const styles = StyleSheet.create({
     backgroundColor: ADMIN_PRIMARY,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 7,
+    borderRadius: 6,
   },
   undoBtnText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
 });

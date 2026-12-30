@@ -7,7 +7,7 @@ import React, {
     useRef,
     useState,
 } from "react";
-import { Animated, StyleSheet, Text, View } from "react-native";
+import { Animated, StyleSheet, Text, View, Modal } from "react-native";
 
 export type ToastType = "success" | "error" | "info" | "warning";
 
@@ -83,12 +83,6 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
         }
         return updated;
       });
-
-      if (duration > 0) {
-        setTimeout(() => {
-          hideToast(id);
-        }, duration);
-      }
     },
     [hideToast],
   );
@@ -135,17 +129,21 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
       }}
     >
       {children}
-      {/* Toast Render Overlay */}
-      <View style={styles.toastContainer} pointerEvents="box-none">
-        {toasts.map((toast) => (
-          <ToastItem
-            key={toast.id}
-            toast={toast}
-            onDismiss={() => hideToast(toast.id)}
-            colors={colors}
-          />
-        ))}
-      </View>
+      {/* Toast Render Overlay - Wrapped in Modal to ensure it renders on top of Drawers/Modals */}
+      {toasts.length > 0 && (
+        <Modal transparent visible={true} animationType="none" pointerEvents="box-none">
+          <View style={styles.toastContainer} pointerEvents="box-none">
+            {toasts.map((toast) => (
+              <ToastItem
+                key={toast.id}
+                toast={toast}
+                onDismiss={() => hideToast(toast.id)}
+                colors={colors}
+              />
+            ))}
+          </View>
+        </Modal>
+      )}
     </ToastContext.Provider>
   );
 };
@@ -159,26 +157,51 @@ const ToastItem: React.FC<{
   const opacity = useRef(new Animated.Value(0)).current;
   const translateX = useRef(new Animated.Value(0)).current;
   const touchStartX = useRef<number | null>(null);
+  const timerRef = useRef<any>(null);
+  const isDismissing = useRef(false);
+
+  const slideOutAndDismiss = () => {
+    if (isDismissing.current) return;
+    isDismissing.current = true;
+    
+    // Slide out to the right to hint that it's swipeable
+    Animated.parallel([
+      Animated.timing(translateX, {
+        toValue: 400,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+      Animated.timing(opacity, {
+        toValue: 0,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      onDismiss();
+    });
+  };
 
   const handleTouchStart = (e: any) => {
+    if (timerRef.current) clearTimeout(timerRef.current);
     touchStartX.current = e.nativeEvent.pageX;
   };
 
   const handleTouchMove = (e: any) => {
-    if (touchStartX.current === null) return;
+    if (touchStartX.current === null || isDismissing.current) return;
 
     const deltaX = e.nativeEvent.pageX - touchStartX.current;
     translateX.setValue(deltaX);
   };
 
   const handleTouchEnd = () => {
-    if (touchStartX.current === null) return;
+    if (touchStartX.current === null || isDismissing.current) return;
 
     const currentX = (translateX as any)._value || 0;
     const threshold = 100;
 
     if (Math.abs(currentX) > threshold) {
       // Swipe far enough to dismiss
+      isDismissing.current = true;
       Animated.parallel([
         Animated.timing(translateX, {
           toValue: currentX > 0 ? 500 : -500,
@@ -194,19 +217,26 @@ const ToastItem: React.FC<{
         onDismiss();
       });
     } else {
-      // Snap back
+      // Snap back and restart timer if duration > 0
       Animated.spring(translateX, {
         toValue: 0,
         useNativeDriver: true,
         tension: 100,
         friction: 10,
       }).start();
+
+      if (toast.duration && toast.duration > 0) {
+        timerRef.current = setTimeout(() => {
+          slideOutAndDismiss();
+        }, toast.duration);
+      }
     }
 
     touchStartX.current = null;
   };
 
   React.useEffect(() => {
+    // Entrance animation
     Animated.parallel([
       Animated.timing(translateY, {
         toValue: 0,
@@ -219,6 +249,17 @@ const ToastItem: React.FC<{
         useNativeDriver: true,
       }),
     ]).start();
+
+    // Auto-dismiss timeout
+    if (toast.duration && toast.duration > 0) {
+      timerRef.current = setTimeout(() => {
+        slideOutAndDismiss();
+      }, toast.duration);
+    }
+
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
   }, []);
 
   const getIconName = (): keyof typeof Ionicons.glyphMap => {
@@ -306,7 +347,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 14,
-    borderRadius: 13,
+    borderRadius: 6,
     borderWidth: 1,
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 4 },
@@ -318,7 +359,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 38,
     height: 38,
-    borderRadius: 7,
+    borderRadius: 6,
     justifyContent: "center",
     alignItems: "center",
   },

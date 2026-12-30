@@ -31,7 +31,7 @@ Mobile-first cross-platform application (iOS and Android with web preview suppor
 
 ## Brand Commitments
 - **Name**: Rewards App
-- **Design Aesthetic**: Light mode default, crisp rounded card containers (`borderRadius: 17`), pill category scrollbars, integrated search inputs, floating bottom sheet drawers, bold typography, and role-themed color accents (Member: Emerald Green `#10B981`, Staff: Royal Blue `#3B82F6`, Admin: Crimson Red `#EF4444`).
+- **Design Aesthetic**: Light mode default, crisp rounded card containers (`borderRadius: 10`), pill category scrollbars, integrated search inputs, floating bottom sheet drawers, bold typography, and role-themed color accents (Member: Emerald Green `#10B981`, Staff: Royal Blue `#3B82F6`, Admin: Crimson Red `#EF4444`).
 - **Terminology**: Use "Rewards" across all user-facing labels (never "Prizes").
 
 ## Evidence on Hand

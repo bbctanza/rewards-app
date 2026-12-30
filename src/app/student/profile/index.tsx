@@ -895,14 +895,7 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     fontFamily: "Inter_800ExtraBold",
     letterSpacing: -0.5,
-  },
-  mainHeaderSub: {
-    fontSize: 16,
-    fontWeight: "500",
-    fontFamily: "Inter_500Medium",
-    marginTop: 2,
-  },
-  searchContainer: {
+  },  searchContainer: {
     position: "relative",
     zIndex: 100,
     marginBottom: 16,
@@ -1003,7 +996,7 @@ const styles = StyleSheet.create({
   avatarCircle: {
     width: 58,
     height: 58,
-    borderRadius: 29,
+    borderRadius: 9999,
     backgroundColor: "#F59E0B",
     justifyContent: "center",
     alignItems: "center",
@@ -1012,7 +1005,7 @@ const styles = StyleSheet.create({
   avatarImage: {
     width: 58,
     height: 58,
-    borderRadius: 29,
+    borderRadius: 9999,
     marginRight: 14,
   },
   avatarInitial: {

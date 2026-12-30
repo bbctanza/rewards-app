@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   radioCircle: {
     width: 22,
     height: 22,
-    borderRadius: 11,
+    borderRadius: 6,
     borderWidth: 2,
     justifyContent: 'center',
     alignItems: 'center',

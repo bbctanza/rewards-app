@@ -118,7 +118,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     brandIconBadge: {
       width: 36,
       height: 36,
-      borderRadius: 7,
+      borderRadius: 6,
       backgroundColor: 'rgba(16, 185, 129, 0.12)',
       borderWidth: 1,
       borderColor: 'rgba(16, 185, 129, 0.25)',

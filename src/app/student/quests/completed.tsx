@@ -277,7 +277,7 @@ export default function CompletedQuestsScreen() {
 
               {/* Submission Proof details or Notes */}
               {selectedSubmission.proof_text ? (
-                <View style={{ backgroundColor: colors.inputBackground, padding: 16, borderRadius: 16, marginBottom: 16 }}>
+                <View style={{ backgroundColor: colors.inputBackground, padding: 16, borderRadius: 10, marginBottom: 16 }}>
                   <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textMuted, marginBottom: 4 }}>
                     Submission Details:
                   </Text>
@@ -288,7 +288,7 @@ export default function CompletedQuestsScreen() {
               ) : null}
 
               {isRejected && selectedSubmission.reviewer_note ? (
-                <View style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: 16, borderRadius: 16, marginBottom: 16 }}>
+                <View style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', padding: 16, borderRadius: 10, marginBottom: 16 }}>
                   <Text style={{ fontSize: 12, fontWeight: '700', color: '#EF4444', marginBottom: 4 }}>
                     Rejection Reason:
                   </Text>
@@ -300,7 +300,7 @@ export default function CompletedQuestsScreen() {
 
               {/* Barcode display if staff_grant */}
               {quest.claim_type === 'staff_grant' && (
-                <View style={{ alignItems: 'center', paddingVertical: 18, paddingHorizontal: 12, backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: colors.border, marginBottom: 12, width: '100%', overflow: 'hidden' }}>
+                <View style={{ alignItems: 'center', paddingVertical: 18, paddingHorizontal: 12, backgroundColor: '#FFFFFF', borderRadius: 10, borderWidth: 1, borderColor: colors.border, marginBottom: 12, width: '100%', overflow: 'hidden' }}>
                   <Barcode
                     value={`QST-${quest.id.slice(0, 8)}`}
                     height={75}
@@ -311,7 +311,7 @@ export default function CompletedQuestsScreen() {
               )}
 
               <TouchableOpacity
-                style={{ backgroundColor: colors.inputBackground, paddingVertical: 14, borderRadius: 16, alignItems: 'center', marginTop: 8 }}
+                style={{ backgroundColor: colors.inputBackground, paddingVertical: 14, borderRadius: 12, alignItems: 'center', marginTop: 8 }}
                 onPress={() => setSelectedSubmission(null)}
                 activeOpacity={0.85}>
                 <Text style={{ fontSize: 15, fontWeight: '700', color: colors.text }}>Close</Text>
@@ -342,31 +342,32 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },
   mainHeaderTitle: {
-    fontSize: 24,
-    fontWeight: '800',
-    fontFamily: 'Inter_800ExtraBold',
+    fontSize: 28,
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     letterSpacing: -0.5,
   },
   searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 14,
-    height: 48,
-    borderRadius: 16,
-    borderWidth: 1,
-    marginBottom: 8,
+    paddingVertical: 12,
+    borderRadius: 8,
+    borderWidth: 1.5,
     gap: 10,
-  },
+  
+    marginBottom: 8,
+},
   searchInput: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '500',
-    fontFamily: 'Inter_500Medium',
+    fontSize: 16,
+    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
     padding: 0,
   },
   loaderContainer: {
@@ -379,7 +380,7 @@ const styles = StyleSheet.create({
   emptyCard: {
     marginHorizontal: 20,
     padding: 32,
-    borderRadius: 24,
+    borderRadius: 10,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -399,7 +400,7 @@ const styles = StyleSheet.create({
   prizeGroupCard: {
     flexDirection: 'row',
     marginHorizontal: 20,
-    borderRadius: 24,
+    borderRadius: 10,
     borderWidth: 1,
     marginBottom: 14,
     overflow: 'hidden',
@@ -419,7 +420,7 @@ const styles = StyleSheet.create({
   prizeLogoFallback: {
     width: 54,
     height: 54,
-    borderRadius: 27,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },

@@ -592,17 +592,17 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_800ExtraBold",
   },
   avatarButton: {
-    borderRadius: 24,
+    borderRadius: 9999,
   },
   topAvatarImage: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 9999,
   },
   topAvatarFallback: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 9999,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
   statIconBadge: {
     width: 38,
     height: 38,
-    borderRadius: 7,
+    borderRadius: 6,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 12,
@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
   actionIconBox: {
     width: 38,
     height: 38,
-    borderRadius: 7,
+    borderRadius: 6,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 10,
@@ -733,7 +733,7 @@ const styles = StyleSheet.create({
   logIconBox: {
     width: 36,
     height: 36,
-    borderRadius: 7,
+    borderRadius: 6,
     justifyContent: "center",
     alignItems: "center",
   },

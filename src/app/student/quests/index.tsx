@@ -496,7 +496,7 @@ export default function QuestsScreen() {
 
         {/* Expire Pill Badge */}
         <View style={{ flexDirection: 'row', marginBottom: 18 }}>
-          <View style={{ backgroundColor: colors.inputBackground, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 9 }}>
+          <View style={{ backgroundColor: colors.inputBackground, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 6 }}>
             <Text style={{ fontSize: 12, fontWeight: '600', color: colors.textMuted }}>
               {selectedQuest?.expires_at
                 ? `Expire on ${new Date(selectedQuest.expires_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
@@ -506,11 +506,29 @@ export default function QuestsScreen() {
         </View>
 
         {selectedQuest?.claim_type === 'auto' ? (
-          <View style={{ backgroundColor: colors.inputBackground, padding: 16, borderRadius: 11, marginBottom: 20 }}>
-            <Text style={{ fontSize: 13, color: colors.textMuted, lineHeight: 18 }}>
-              This is an instant verification quest. Points will be added to your account balance immediately upon claiming!
-            </Text>
-          </View>
+          <>
+            <View style={{ backgroundColor: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.3)', borderWidth: 1, padding: 16, borderRadius: 10, marginBottom: 20 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                <Ionicons name="flash" size={18} color={colors.primary} />
+                <Text style={{ fontSize: 14, fontWeight: '800', color: colors.primary }}>Instant Claim Quest</Text>
+              </View>
+              <Text style={{ fontSize: 13, color: colors.text, lineHeight: 18 }}>
+                This is an instant verification quest. Points will be added to your account balance immediately upon claiming!
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              style={[styles.modalSubmitBtn, { backgroundColor: colors.primary }]}
+              onPress={handleSubmitProof}
+              disabled={submitting}
+              activeOpacity={0.85}>
+              {submitting ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.modalSubmitText}>Claim Quest Instantly ⚡</Text>
+              )}
+            </TouchableOpacity>
+          </>
         ) : submissionsMap[selectedQuest?.id || '']?.status === 'pending' ? (
           <>
             <View style={{ backgroundColor: 'rgba(245, 158, 11, 0.12)', borderColor: 'rgba(245, 158, 11, 0.35)', borderWidth: 1, padding: 14, borderRadius: 10, marginBottom: 16 }}>
@@ -588,7 +606,7 @@ export default function QuestsScreen() {
                   <Text style={{ fontSize: 11, color: '#FFFFFF', fontWeight: '600' }}>Tap to view fullscreen & zoom</Text>
                 </View>
                 <TouchableOpacity
-                  style={{ position: 'absolute', top: 8, right: 8, backgroundColor: 'rgba(15, 23, 42, 0.75)', padding: 6, borderRadius: 20 }}
+                  style={{ position: 'absolute', top: 8, right: 8, backgroundColor: 'rgba(15, 23, 42, 0.75)', padding: 6, borderRadius: 10 }}
                   onPress={(e) => {
                     e.stopPropagation();
                     setProofImageUrl('');
@@ -616,7 +634,7 @@ export default function QuestsScreen() {
                 }}
                 onPress={handlePickProofImage}
                 activeOpacity={0.75}>
-                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(16, 185, 129, 0.12)', justifyContent: 'center', alignItems: 'center' }}>
+                <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: 'rgba(16, 185, 129, 0.12)', justifyContent: 'center', alignItems: 'center' }}>
                   <Ionicons name="images-outline" size={22} color={colors.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
@@ -676,7 +694,7 @@ export default function QuestsScreen() {
           onRequestClose={() => setFullscreenImageUri(null)}>
           <View style={{ flex: 1, backgroundColor: '#000000', justifyContent: 'center', alignItems: 'center', position: 'relative' }}>
             <TouchableOpacity
-              style={{ position: 'absolute', top: 50, right: 20, zIndex: 100000, backgroundColor: 'rgba(255, 255, 255, 0.3)', padding: 10, borderRadius: 25 }}
+              style={{ position: 'absolute', top: 50, right: 20, zIndex: 100000, backgroundColor: 'rgba(255, 255, 255, 0.3)', padding: 10, borderRadius: 10 }}
               onPress={() => setFullscreenImageUri(null)}
               hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
               <Ionicons name="close" size={28} color="#FFFFFF" />
@@ -772,7 +790,7 @@ export default function QuestsScreen() {
         </View>
 
         {/* Barcode Display Card */}
-        <View style={{ alignItems: 'center', paddingVertical: 24, paddingHorizontal: 8, backgroundColor: '#FFFFFF', borderRadius: 13, borderWidth: 1, borderColor: colors.border, marginBottom: 12, width: '100%', overflow: 'hidden' }}>
+        <View style={{ alignItems: 'center', paddingVertical: 24, paddingHorizontal: 8, backgroundColor: '#FFFFFF', borderRadius: 6, borderWidth: 1, borderColor: colors.border, marginBottom: 12, width: '100%', overflow: 'hidden' }}>
           <Barcode
             value={`QST-${(selectedStaffQuest?.id || '12345').slice(0, 8)}`}
             height={120}
@@ -802,8 +820,8 @@ const styles = StyleSheet.create({
   },
   mainHeaderTitle: {
     fontSize: 28,
-    fontWeight: '800',
-    fontFamily: 'Inter_800ExtraBold',
+    fontWeight: "800",
+    fontFamily: "Inter_800ExtraBold",
     letterSpacing: -0.5,
   },
   historyHeaderBtn: {
@@ -812,7 +830,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 15,
+    borderRadius: 12,
   },
   historyBtnText: {
     fontSize: 13,
@@ -821,7 +839,7 @@ const styles = StyleSheet.create({
   },
   historyBadge: {
     backgroundColor: '#10B981',
-    borderRadius: 5,
+    borderRadius: 6,
     minWidth: 20,
     height: 20,
     paddingHorizontal: 6,
@@ -836,20 +854,21 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_700Bold',
   },
   searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1.5,
-    marginBottom: 16,
     gap: 10,
-  },
+  
+    marginBottom: 16,
+},
   searchInput: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '500',
-    fontFamily: 'Inter_500Medium',
+    fontSize: 16,
+    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
     padding: 0,
   },
   categoryList: {
@@ -858,7 +877,7 @@ const styles = StyleSheet.create({
   categoryTab: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 7,
+    borderRadius: 6,
     borderWidth: 1,
     marginRight: 10,
   },
@@ -873,11 +892,10 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: 40,
-  },
-  emptyCard: {
+  },  emptyCard: {
     marginHorizontal: 20,
     padding: 32,
-    borderRadius: 19,
+    borderRadius: 10,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -897,7 +915,7 @@ const styles = StyleSheet.create({
   prizeGroupCard: {
     flexDirection: 'row',
     marginHorizontal: 20,
-    borderRadius: 19,
+    borderRadius: 10,
     borderWidth: 1,
     marginBottom: 14,
     overflow: 'hidden',
@@ -917,7 +935,7 @@ const styles = StyleSheet.create({
   prizeLogoFallback: {
     width: 54,
     height: 54,
-    borderRadius: 27,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -981,7 +999,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(245, 158, 11, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 7,
+    borderRadius: 6,
   },
   ptsPillText: {
     fontSize: 12,
@@ -1026,7 +1044,7 @@ const styles = StyleSheet.create({
   modalCloseBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 12,
     backgroundColor: 'rgba(148, 163, 184, 0.15)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1056,7 +1074,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   textArea: {
-    borderRadius: 11,
+    borderRadius: 8,
     borderWidth: 1,
     padding: 14,
     fontSize: 14,
@@ -1065,7 +1083,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   modalSubmitBtn: {
-    borderRadius: 19,
+    borderRadius: 12,
     height: 52,
     justifyContent: 'center',
     alignItems: 'center',

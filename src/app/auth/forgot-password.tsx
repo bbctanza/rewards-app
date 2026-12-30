@@ -148,7 +148,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     backButton: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: 10,
       backgroundColor: 'rgba(15, 23, 42, 0.06)',
       justifyContent: 'center',
       alignItems: 'center',

@@ -979,7 +979,7 @@ export default function SubmissionsScreen() {
               zIndex: 100000,
               backgroundColor: "rgba(255, 255, 255, 0.3)",
               padding: 10,
-              borderRadius: 25,
+              borderRadius: 10,
             }}
             onPress={() => setSelectedImageModalUri(null)}
             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
@@ -1038,7 +1038,7 @@ const styles = StyleSheet.create({
   tab: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 7,
+    borderRadius: 6,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -1125,7 +1125,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(99, 102, 241, 0.15)",
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 11,
+    borderRadius: 6,
     gap: 6,
   },
   studentBadgeText: {
@@ -1139,7 +1139,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(245, 158, 11, 0.15)",
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 11,
+    borderRadius: 6,
     gap: 6,
   },
   pointsBadgeText: {
@@ -1160,7 +1160,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   proofBox: {
-    borderRadius: 13,
+    borderRadius: 6,
     borderWidth: 1,
     padding: 16,
     marginBottom: 16,
@@ -1171,7 +1171,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   noteInput: {
-    borderRadius: 11,
+    borderRadius: 6,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -1186,7 +1186,7 @@ const styles = StyleSheet.create({
   actionBtn: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: 14,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1225,7 +1225,10 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 16,
+    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
+    padding: 0,
   },
   studentsListContainer: {
     marginBottom: 12,
@@ -1247,7 +1250,7 @@ const styles = StyleSheet.create({
   avatarMini: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 9999,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
@@ -1307,7 +1310,7 @@ const styles = StyleSheet.create({
   presetChip: {
     flex: 1,
     height: 44,
-    borderRadius: 7,
+    borderRadius: 6,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -1361,7 +1364,7 @@ const styles = StyleSheet.create({
     right: 20,
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
     shadowColor: STAFF_PRIMARY,

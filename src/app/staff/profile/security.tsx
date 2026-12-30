@@ -1,9 +1,9 @@
+import { ChangePasswordModal } from '@/components/profile/change-password-modal';
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/use-theme";
-import { supabase } from "@/lib/supabase";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { Alert } from "@/utils/alert";
 import {
     ScrollView,
@@ -26,24 +26,13 @@ export default function StaffSecurityScreen() {
     );
   };
 
-  const handlePasswordReset = async () => {
-    if (!user?.email) return;
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(user.email);
-      if (error) throw error;
-      Alert.alert(
-        "Reset Email Sent",
-        `A password reset link was sent to ${user.email}.`,
-      );
-    } catch (err: any) {
-      Alert.alert("Reset Failed", err.message ?? "Could not send reset link.");
-    }
-  };
+  const [passwordVisible, setPasswordVisible] = useState(false);
 
   return (
     <SafeAreaView
       style={[styles.screen, { backgroundColor: colors.background }]}
     >
+      <ChangePasswordModal visible={passwordVisible} onClose={() => setPasswordVisible(false)} />
       <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
@@ -90,12 +79,12 @@ export default function StaffSecurityScreen() {
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <TouchableOpacity
             style={styles.settingRow}
-            onPress={handlePasswordReset}
+            onPress={() => setPasswordVisible(true)}
           >
             <View style={styles.settingInfo}>
               <Ionicons name="key" size={20} color={colors.text} />
               <Text style={[styles.settingLabel, { color: colors.text }]}>
-                Reset Password
+                Change Password
               </Text>
             </View>
             <Ionicons

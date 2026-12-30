@@ -65,6 +65,16 @@ export type ThemeColor = keyof typeof Colors.light;
 export const BottomTabInset = 16;
 export const MaxContentWidth = 800;
 
+export const BorderRadius = {
+  card: 10,
+  button: 12,
+  modal: 14,
+  input: 8,
+  badge: 6,
+  pill: 23,
+  full: 9999,
+};
+
 export const Spacing = {
   one: 4,
   two: 8,

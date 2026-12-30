@@ -468,7 +468,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   container: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
   headerTitleContainer: {
-    paddingTop: 16,
     marginBottom: 16,
   },
   mainHeaderTitle: {
@@ -484,9 +483,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1.5,
-    marginBottom: 16,
     gap: 10,
-  },
+  
+    marginBottom: 16,
+},
   searchInput: {
     flex: 1,
     fontSize: 16,
@@ -512,14 +512,14 @@ const styles = StyleSheet.create({
   avatarCircle: {
     width: 58,
     height: 58,
-    borderRadius: 29,
+    borderRadius: 9999,
     justifyContent: "center",
     alignItems: "center",
   },
   avatarImage: {
     width: 58,
     height: 58,
-    borderRadius: 29,
+    borderRadius: 9999,
   },
   avatarInitial: {
     fontSize: 24,

@@ -990,7 +990,7 @@ const styles = StyleSheet.create({
   backBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1011,8 +1011,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 0,
     paddingBottom: 100,
-  },
-  searchContainer: {
+  },  searchContainer: {
+    position: "relative",
+    zIndex: 100,
     marginBottom: 16,
   },
   searchBar: {
@@ -1026,7 +1027,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: "500",
     fontFamily: "Inter_500Medium",
     padding: 0,
@@ -1073,12 +1074,12 @@ const styles = StyleSheet.create({
   studentAvatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 9999,
   },
   studentAvatarFallback: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 9999,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1104,7 +1105,7 @@ const styles = StyleSheet.create({
   pointsBadge: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 7,
+    borderRadius: 6,
   },
   pointsBadgeText: {
     fontSize: 13,
@@ -1124,12 +1125,12 @@ const styles = StyleSheet.create({
   prizeRowImage: {
     width: 36,
     height: 36,
-    borderRadius: 7,
+    borderRadius: 6,
   },
   prizeRowBadge: {
     width: 36,
     height: 36,
-    borderRadius: 7,
+    borderRadius: 6,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1147,7 +1148,7 @@ const styles = StyleSheet.create({
     right: 20,
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
     shadowColor: STAFF_PRIMARY,
@@ -1213,18 +1214,18 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 42,
     height: 42,
-    borderRadius: 9,
+    borderRadius: 6,
     overflow: "hidden",
   },
   iconBoxImage: {
     width: 42,
     height: 42,
-    borderRadius: 9,
+    borderRadius: 6,
   },
   iconBoxFallback: {
     width: 42,
     height: 42,
-    borderRadius: 9,
+    borderRadius: 6,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -1262,7 +1263,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     height: 46,
-    borderRadius: 9,
+    borderRadius: 6,
     justifyContent: "center",
     alignItems: "center",
     gap: 6,
@@ -1297,7 +1298,7 @@ const styles = StyleSheet.create({
   scannerCloseBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 10,
     backgroundColor: "rgba(255,255,255,0.1)",
     justifyContent: "center",
     alignItems: "center",

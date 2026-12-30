@@ -212,7 +212,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     backButton: {
       width: 42,
       height: 42,
-      borderRadius: 21,
+      borderRadius: 10,
       backgroundColor: 'rgba(15, 23, 42, 0.06)',
       justifyContent: 'center',
       alignItems: 'center',
@@ -296,7 +296,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     modalIconContainer: {
       width: 64,
       height: 64,
-      borderRadius: 32,
+      borderRadius: 14,
       backgroundColor: colors.headerBackground,
       justifyContent: 'center',
       alignItems: 'center',

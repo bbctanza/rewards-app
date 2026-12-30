@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 42,
     height: 42,
-    borderRadius: 21,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 10,
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   },
   cameraFrame: {
     flex: 1,
-    borderRadius: 19,
+    borderRadius: 10,
     overflow: 'hidden',
     borderWidth: 1,
   },
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
   },
   permBox: {
     flex: 1,
-    borderRadius: 19,
+    borderRadius: 10,
     borderWidth: 1,
     padding: 24,
     justifyContent: 'center',
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
   permIconCircle: {
     width: 68,
     height: 68,
-    borderRadius: 34,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   permBtn: {
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 15,
+    borderRadius: 23,
   },
   permBtnText: {
     color: '#FFFFFF',
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flex: 1,
     height: 48,
-    borderRadius: 11,
+    borderRadius: 6,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
   submitBtn: {
     paddingHorizontal: 20,
     height: 48,
-    borderRadius: 11,
+    borderRadius: 6,
     justifyContent: 'center',
     alignItems: 'center',
   },

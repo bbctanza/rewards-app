@@ -39,7 +39,7 @@ export default function StaffLayout() {
             <Ionicons
               name={focused ? "home" : "home-outline"}
               size={24}
-              color={color}
+              color={typeof color === "number" ? undefined : color ?? undefined}
             />
           ),
         }}
@@ -58,7 +58,7 @@ export default function StaffLayout() {
             <Ionicons
               name={focused ? "document-text" : "document-text-outline"}
               size={24}
-              color={color}
+              color={typeof color === "number" ? undefined : color ?? undefined}
             />
           ),
         }}
@@ -77,7 +77,7 @@ export default function StaffLayout() {
             <Ionicons
               name={focused ? "ribbon" : "ribbon-outline"}
               size={24}
-              color={color}
+              color={typeof color === "number" ? undefined : color ?? undefined}
             />
           ),
         }}
@@ -96,7 +96,7 @@ export default function StaffLayout() {
             <Ionicons
               name={focused ? "person" : "person-outline"}
               size={24}
-              color={color}
+              color={typeof color === "number" ? undefined : color ?? undefined}
             />
           ),
         }}

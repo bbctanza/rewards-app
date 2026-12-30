@@ -24,6 +24,7 @@ import { Barcode } from '@/components/ui/barcode';
 import { ConfettiOverlay } from '@/components/ui/confetti-overlay';
 import { SkeletonRewardCard } from '@/components/ui/skeleton';
 import { WebPullToRefresh } from '@/components/ui/web-pull-to-refresh';
+import { SlideToConfirm } from '@/components/ui/slide-to-confirm';
 import type { Database } from '@/types/database';
 
 type PrizeRow = Database['public']['Tables']['prizes']['Row'];
@@ -380,32 +381,20 @@ export default function RewardsScreen() {
                 </Text>
               ) : null}
 
-              {/* Main Action Button */}
+              {/* Slide to Confirm Action Control */}
               {selectedPrize ? (() => {
                 const canAfford = currentPoints >= selectedPrize.points_required;
                 const needed = selectedPrize.points_required - currentPoints;
                 return (
-                  <TouchableOpacity
-                    style={[
-                      styles.modalRedeemBtn,
-                      {
-                        backgroundColor: canAfford ? colors.primary : colors.inputBackground,
-                        opacity: canAfford ? 1 : 0.7,
-                      },
-                    ]}
-                    onPress={handleRedeemConfirm}
-                    disabled={!canAfford || !!redeemingId}
-                    activeOpacity={0.85}>
-                    {redeemingId ? (
-                      <ActivityIndicator size="small" color="#FFFFFF" />
-                    ) : (
-                      <Text style={[styles.modalRedeemBtnText, { color: canAfford ? '#FFFFFF' : colors.textMuted }]}>
-                        {canAfford
-                          ? `Redeem for ${selectedPrize.points_required.toLocaleString()} Points`
-                          : `Need ${needed.toLocaleString()} More Points`}
-                      </Text>
-                    )}
-                  </TouchableOpacity>
+                  <SlideToConfirm
+                    onConfirm={handleRedeemConfirm}
+                    disabled={!canAfford}
+                    loading={!!redeemingId}
+                    text="Slide to Redeem"
+                    disabledText={`Need ${needed.toLocaleString()} More Points`}
+                    confirmedText="Redeeming Prize..."
+                    primaryColor={colors.primary}
+                  />
                 );
               })() : null}
 

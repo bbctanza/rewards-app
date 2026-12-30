@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
   statIconBg: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   recentIconBg: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 14,
-    borderRadius: 16,
+    borderRadius: 12,
     borderWidth: 1,
     marginTop: 4,
   },

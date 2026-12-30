@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(236, 72, 153, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 7,
+    borderRadius: 6,
   },
   actionText: {
     color: '#EF4444',
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   reasonBox: {
-    borderRadius: 7,
+    borderRadius: 6,
     padding: 10,
     marginTop: 8,
     marginBottom: 4,
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   filterPill: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 7,
+    borderRadius: 6,
     borderWidth: 1,
   },
   filterPillText: {

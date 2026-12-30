@@ -102,7 +102,7 @@ function BrandedSplashScreen({ colors }: { colors: any }) {
           style={{
             width: 64,
             height: 64,
-            borderRadius: 16,
+            borderRadius: 12,
             backgroundColor: "rgba(16, 185, 129, 0.12)",
             borderWidth: 1,
             borderColor: "rgba(16, 185, 129, 0.25)",
@@ -199,9 +199,7 @@ function RootLayoutContent() {
   return (
     <SafeAreaProvider>
       <StatusBar
-        translucent={false}
         barStyle={isDark ? "light-content" : "dark-content"}
-        backgroundColor={colors.headerBackground}
       />
       <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
         <View

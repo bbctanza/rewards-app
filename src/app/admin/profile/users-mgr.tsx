@@ -18,6 +18,7 @@ import { SkeletonCard } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/hooks/use-theme';
+import { RoleColors } from '@/constants/theme';
 import type { Database, UserRole } from '@/types/database';
 
 type ProfileRow = Database['public']['Tables']['profiles']['Row'];
@@ -196,7 +197,12 @@ export default function AdminUsersManager() {
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       {/* Header Bar */}
       <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>
@@ -204,14 +210,17 @@ export default function AdminUsersManager() {
         </Text>
         <TouchableOpacity
           style={styles.addInviteHeaderBtn}
-          onPress={() => setInviteModalVisible(true)}>
-          <Ionicons name="person-add" size={20} color="#EF4444" />
+          onPress={() => setInviteModalVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Invite team member"
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Ionicons name="person-add" size={22} color={RoleColors.admin} />
         </TouchableOpacity>
       </View>
 
       {/* Info Banner */}
       <View style={[styles.infoBanner, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-        <Ionicons name="shield-checkmark-outline" size={18} color="#EF4444" />
+        <Ionicons name="shield-checkmark-outline" size={18} color={RoleColors.admin} />
         <Text style={[styles.infoBannerText, { color: colors.textMuted }]}>
           Managing Staff & Admin accounts.
         </Text>
@@ -226,6 +235,7 @@ export default function AdminUsersManager() {
             placeholderTextColor={colors.textMuted}
             value={search}
             onChangeText={setSearch}
+            accessibilityLabel="Search staff or admin members"
           />
         </View>
       </View>
@@ -257,7 +267,11 @@ export default function AdminUsersManager() {
                 { backgroundColor: colors.cardBackground, borderColor: colors.border },
               ]}>
               <View style={styles.userTop}>
-                <View style={[styles.avatarMini, { backgroundColor: item.role === 'admin' ? '#EF4444' : '#3B82F6' }]}>
+                <View
+                  style={[
+                    styles.avatarMini,
+                    { backgroundColor: item.role === 'admin' ? RoleColors.admin : RoleColors.staff },
+                  ]}>
                   <Text style={styles.avatarText}>
                     {item.display_name ? item.display_name[0].toUpperCase() : 'U'}
                   </Text>
@@ -290,7 +304,10 @@ export default function AdminUsersManager() {
                           setConfirmPassword('');
                         }
                       }}
-                      disabled={updatingId === item.id}>
+                      disabled={updatingId === item.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Change role to ${r.toUpperCase()}`}
+                      accessibilityState={{ selected: isCurrent, disabled: updatingId === item.id }}>
                       <Text
                         style={[
                           styles.roleChipText,
@@ -314,7 +331,7 @@ export default function AdminUsersManager() {
           <Pressable style={[styles.roleModalContainer, { backgroundColor: colors.cardBackground, borderColor: colors.border }]} onPress={(e) => e.stopPropagation()}>
             <View style={styles.roleModalHeader}>
               <View style={styles.roleShieldIcon}>
-                <Ionicons name="person-add" size={24} color="#EF4444" />
+                <Ionicons name="person-add" size={24} color={RoleColors.admin} />
               </View>
               <Text style={[styles.roleModalTitle, { color: colors.text }]}>
                 Invite Team Member
@@ -334,6 +351,7 @@ export default function AdminUsersManager() {
                 placeholderTextColor={colors.textMuted}
                 value={inviteName}
                 onChangeText={setInviteName}
+                accessibilityLabel="Full Name"
               />
             </View>
 
@@ -347,6 +365,7 @@ export default function AdminUsersManager() {
                 onChangeText={setInviteEmail}
                 keyboardType="email-address"
                 autoCapitalize="none"
+                accessibilityLabel="Email Address"
               />
             </View>
 
@@ -363,7 +382,10 @@ export default function AdminUsersManager() {
                       { backgroundColor: colors.inputBackground, borderColor: colors.border },
                       isSelected && (r === 'admin' ? styles.roleChipAdminActive : styles.roleChipStaffActive),
                     ]}
-                    onPress={() => setInviteRole(r)}>
+                    onPress={() => setInviteRole(r)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Select ${r.toUpperCase()} role`}
+                    accessibilityState={{ selected: isSelected }}>
                     <Text style={[styles.roleChipText, { color: isSelected ? '#FFFFFF' : colors.textMuted }]}>
                       {r.toUpperCase()}
                     </Text>
@@ -377,14 +399,18 @@ export default function AdminUsersManager() {
               <TouchableOpacity
                 style={[styles.modalBtnCancel, { borderColor: colors.border }]}
                 onPress={() => setInviteModalVisible(false)}
-                disabled={inviteSubmitting}>
+                disabled={inviteSubmitting}
+                accessibilityRole="button"
+                accessibilityLabel="Cancel invitation">
                 <Text style={[styles.modalBtnCancelText, { color: colors.text }]}>Cancel</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.modalBtnConfirm, { backgroundColor: '#EF4444' }]}
+                style={[styles.modalBtnConfirm, { backgroundColor: RoleColors.admin }]}
                 onPress={handleSendInvite}
-                disabled={inviteSubmitting}>
+                disabled={inviteSubmitting}
+                accessibilityRole="button"
+                accessibilityLabel="Send Invitation">
                 {inviteSubmitting ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
@@ -402,7 +428,7 @@ export default function AdminUsersManager() {
           <Pressable style={[styles.roleModalContainer, { backgroundColor: colors.cardBackground, borderColor: colors.border }]} onPress={(e) => e.stopPropagation()}>
             <View style={styles.roleModalHeader}>
               <View style={styles.roleShieldIcon}>
-                <Ionicons name="shield-checkmark" size={28} color="#EF4444" />
+                <Ionicons name="shield-checkmark" size={28} color={RoleColors.admin} />
               </View>
               <Text style={[styles.roleModalTitle, { color: colors.text }]}>
                 Security Re-verification
@@ -423,7 +449,7 @@ export default function AdminUsersManager() {
               <Ionicons name="arrow-forward" size={20} color={colors.textMuted} />
               <View style={styles.roleBadgeColumn}>
                 <Text style={styles.roleBadgeTag}>TO</Text>
-                <Text style={[styles.roleBadgeValue, { color: '#EF4444' }]}>
+                <Text style={[styles.roleBadgeValue, { color: RoleColors.admin }]}>
                   {pendingRoleChange?.targetRole.toUpperCase()}
                 </Text>
               </View>
@@ -432,7 +458,7 @@ export default function AdminUsersManager() {
             {/* Mandatory Admin Password Verification Input */}
             <View style={[styles.securityChallengeBox, { backgroundColor: colors.inputBackground, borderColor: colors.border, marginBottom: 20 }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                <Ionicons name="lock-closed" size={14} color="#EF4444" />
+                <Ionicons name="lock-closed" size={14} color={RoleColors.admin} />
                 <Text style={[styles.securityChallengeTitle, { color: colors.text }]}>Enter Admin Password</Text>
               </View>
               <TextInput
@@ -442,6 +468,7 @@ export default function AdminUsersManager() {
                 secureTextEntry
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
+                accessibilityLabel="Enter Admin Password"
               />
             </View>
 
@@ -450,14 +477,18 @@ export default function AdminUsersManager() {
               <TouchableOpacity
                 style={[styles.modalBtnCancel, { borderColor: colors.border }]}
                 onPress={() => setPendingRoleChange(null)}
-                disabled={verifyingPassword}>
+                disabled={verifyingPassword}
+                accessibilityRole="button"
+                accessibilityLabel="Cancel role change">
                 <Text style={[styles.modalBtnCancelText, { color: colors.text }]}>Cancel</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.modalBtnConfirm, { backgroundColor: '#EF4444' }]}
+                style={[styles.modalBtnConfirm, { backgroundColor: RoleColors.admin }]}
                 onPress={confirmRoleChange}
-                disabled={verifyingPassword}>
+                disabled={verifyingPassword}
+                accessibilityRole="button"
+                accessibilityLabel="Verify and update role">
                 {verifyingPassword ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
@@ -498,8 +529,9 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 15,
-    fontFamily: 'Inter_500Medium',
+    fontSize: 16,
+    fontWeight: "500",
+    fontFamily: "Inter_500Medium",
     padding: 0,
   },
   loaderContainer: {
@@ -525,7 +557,7 @@ const styles = StyleSheet.create({
   avatarMini: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 9999,
     backgroundColor: '#EF4444',
     justifyContent: 'center',
     alignItems: 'center',
@@ -561,7 +593,7 @@ const styles = StyleSheet.create({
   roleChip: {
     flex: 1,
     height: 38,
-    borderRadius: 7,
+    borderRadius: 6,
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
@@ -668,7 +700,7 @@ const styles = StyleSheet.create({
   roleShieldIcon: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 10,
     backgroundColor: 'rgba(239, 68, 68, 0.12)',
     justifyContent: 'center',
     alignItems: 'center',

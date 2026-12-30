@@ -307,12 +307,12 @@ const styles = StyleSheet.create({
   avatarImage: {
     width: 96,
     height: 96,
-    borderRadius: 48,
+    borderRadius: 9999,
   },
   avatarFallback: {
     width: 96,
     height: 96,
-    borderRadius: 48,
+    borderRadius: 9999,
     backgroundColor: "#F59E0B",
     justifyContent: "center",
     alignItems: "center",
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     right: 0,
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: 12,
     backgroundColor: "#F59E0B",
     borderWidth: 2.5,
     borderColor: "#FFFFFF",

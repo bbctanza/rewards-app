@@ -391,13 +391,13 @@ const styles = StyleSheet.create({
   },
   progressTrack: {
     height: 10,
-    borderRadius: 5,
+    borderRadius: 6,
     overflow: 'hidden',
     marginBottom: 12,
   },
   progressFill: {
     height: '100%',
-    borderRadius: 5,
+    borderRadius: 6,
   },
   progressFooterRow: {
     flexDirection: 'row',

@@ -18,7 +18,6 @@ import {
   View,
 } from "react-native";
 
-
 export default function SignInScreen() {
   const { signIn, sendMagicLink } = useAuth();
   const { showError, showSuccess } = useToast();
@@ -263,7 +262,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     backButton: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: 10,
       backgroundColor: "rgba(15, 23, 42, 0.06)",
       justifyContent: "center",
       alignItems: "center",
@@ -392,7 +391,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>) {
     modalIconContainer: {
       width: 60,
       height: 60,
-      borderRadius: 30,
+      borderRadius: 14,
       backgroundColor: "rgba(245, 158, 11, 0.12)",
       justifyContent: "center",
       alignItems: "center",

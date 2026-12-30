@@ -137,10 +137,20 @@ export default function MemberDashboard() {
         (selectedCategory === 'earned' && item.points_delta > 0) ||
         (selectedCategory === 'redeemed' && item.points_delta < 0);
 
+      const q = searchQuery.toLowerCase().trim();
+      if (!q) return matchCategory;
+
+      const reasonText = (item.reason || '').toLowerCase();
+      const actionText = item.action.replace(/_/g, ' ').toLowerCase();
+      const rawActionText = item.action.toLowerCase();
+      const pointsText = `${item.points_delta > 0 ? '+' : ''}${item.points_delta}`;
+
       const matchSearch =
-        !searchQuery.trim() ||
-        (item.reason && item.reason.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        item.action.toLowerCase().includes(searchQuery.toLowerCase());
+        reasonText.includes(q) ||
+        actionText.includes(q) ||
+        rawActionText.includes(q) ||
+        pointsText.toLowerCase().includes(q) ||
+        item.points_delta.toString().includes(q);
 
       return matchCategory && matchSearch;
     });
@@ -591,14 +601,21 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 8,
-    borderWidth: 1.5,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    marginBottom: 14,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    gap: 10,
+    marginBottom: 16,
   },
-  searchIcon: { marginRight: 8 },
-  searchInput: { flex: 1, fontSize: 14, fontWeight: '500' },
+  searchIcon: {},
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '500',
+    fontFamily: 'Inter_500Medium',
+    padding: 0,
+  },
   searchClearBtn: { padding: 4 },
 
   // Category Pills

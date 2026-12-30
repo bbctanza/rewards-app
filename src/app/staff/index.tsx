@@ -165,7 +165,7 @@ export default function StaffDashboard() {
           </View>
         )}
 
-        {/* Hero Card (borderRadius: 22) */}
+        {/* Hero Card (borderRadius: 10) */}
         <View style={[styles.heroCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
           <View style={styles.heroTopRow}>
             <Text style={[styles.heroLabel, { color: colors.textMuted }]}>DISTRIBUTED TODAY</Text>
@@ -184,7 +184,7 @@ export default function StaffDashboard() {
           </Text>
         </View>
 
-        {/* Stats Row (borderRadius: 22) */}
+        {/* Stats Row (borderRadius: 10) */}
         <View style={styles.statsRow}>
           <TouchableOpacity
             style={[styles.statCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}
@@ -213,7 +213,7 @@ export default function StaffDashboard() {
           </TouchableOpacity>
         </View>
 
-        {/* Quick Shortcuts (borderRadius: 22) */}
+        {/* Quick Shortcuts (borderRadius: 10) */}
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Quick Actions</Text>
         <View style={styles.shortcutsRow}>
           <TouchableOpacity
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(59, 130, 246, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 7,
+    borderRadius: 6,
     marginBottom: 4,
   },
   roleBadgeText: {
@@ -355,14 +355,14 @@ const styles = StyleSheet.create({
   topAvatarImage: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 9999,
     borderWidth: 2,
     borderColor: '#3B82F6',
   },
   topAvatarFallback: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 9999,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(59, 130, 246, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 7,
+    borderRadius: 6,
   },
   heroStatusBadgeText: { color: '#3B82F6', fontSize: 11, fontWeight: '700' },
   heroValueRow: {
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   statIconBg: {
     width: 42,
     height: 42,
-    borderRadius: 21,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
   shortcutIconBg: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 10,
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
   logIconBg: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
   logInfo: { flex: 1, marginRight: 8 },
   logRecipient: { fontSize: 14, fontWeight: '700' },
   logReason: { fontSize: 12, marginTop: 2 },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 9 },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6 },
   statusBadgeText: { fontSize: 13, fontWeight: '800' },
 
   // Onboarding Banner

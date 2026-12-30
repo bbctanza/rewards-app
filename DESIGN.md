@@ -57,10 +57,10 @@ typography:
 rounded:
   card: 10
   button: 12
-  modal: 16
+  modal: 14
   input: 8
   badge: 6
-  xl: "21px"
+  xl: "16px"
   pill: "23px"
 spacing:
   one: "4px"
@@ -84,12 +84,12 @@ components:
   card-container:
     backgroundColor: "{colors.bg-card}"
     textColor: "{colors.text-main}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.card}"
     padding: "16px"
   input-field:
     backgroundColor: "{colors.bg-input}"
     textColor: "{colors.text-main}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.input}"
     padding: "12px 16px"
 ---
 
@@ -101,12 +101,12 @@ components:
 
 The Rewards App design system focuses on a minimalist, highly scannable utility layout built for fast operational clarity across iOS, Android, and web preview platforms. Crisp white card containers (`#FFFFFF`) rest against a soft slate background canvas (`#F8FAFC`), giving data-heavy lists, audit trails, and points ledgers clear boundaries and high legibility.
 
-Brand personality is established through purposeful, role-specific accent colors that anchor context immediately: Emerald Green (`#10B981`) for Members/Students, Royal Blue (`#3B82F6`) for Staff, and Crimson Red (`#EF4444`) for Admins. Surfaces use a tightened 17px corner radius (`borderRadius: 17`) to achieve a modern, engineered feel without feeling overly playful or heavy.
+Brand personality is established through purposeful, role-specific accent colors that anchor context immediately: Emerald Green (`#10B981`) for Members/Students, Royal Blue (`#3B82F6`) for Staff, and Crimson Red (`#EF4444`) for Admins. Surfaces use precision sharp card containers (`borderRadius: 10`) to achieve a modern, engineered feel without feeling overly playful or heavy.
 
 **Key Characteristics:**
 - **Light-Mode Priority**: Clean slate-to-white surface contrast with crisp 1px borders (`#E2E8F0`).
 - **Role-Accented Authority**: Instant visual role differentiation via primary badge and button colors.
-- **Tightened 17px Geometry**: 17px primary container radius providing sharp visual rhythm.
+- **Precision Sharp Geometry**: `10px` primary container radius (`borderRadius: 10`) providing sharp visual rhythm.
 - **Zero-Layout-Shift Controls**: Fixed container bounds for photo pickers and dynamic drawers to eliminate visual jumpiness.
 - **Scannable Ledger Layouts**: High-contrast typography with monospaced reference IDs and color-coded status pills.
 
@@ -128,7 +128,7 @@ The color palette pairs neutral slate tones with vibrant role identity accents. 
 - **Pure Card Background** (`#FFFFFF`): Main container background for cards, modals, and list items.
 - **Element Background** (`#F1F5F9`): Soft container fill for text inputs, progress tracks, and inactive pills.
 - **Primary Text Main** (`#0F172A`): High-contrast slate header and body text.
-- **Secondary Text** (`#475569`): Subtitle, metadata, and detail description text.
+- **Secondary Text** (`#475569`): Metadata and detail description text.
 - **Muted Text** (`#64748B`): Placeholder text, helper text, and secondary timestamps.
 - **Border Default** (`#E2E8F0`): Subtle 1px outline for cards, inputs, and tab dividers.
 
@@ -146,7 +146,7 @@ The color palette pairs neutral slate tones with vibrant role identity accents. 
 - **Display** (`800ExtraBold`, `28px`, `lineHeight: 34px`): Screen headers, hero points balances, and main title rows.
 - **Headline** (`800ExtraBold`, `22px`, `lineHeight: 28px`): Card modal titles, drawer headers, and section group titles.
 - **Title** (`700Bold`, `16px–18px`, `lineHeight: 22px`): Item titles, quest names, and user display names.
-- **Body** (`500Medium`, `14px–15px`, `lineHeight: 20px`): Main content text, list subtitles, and form descriptions.
+- **Body** (`500Medium`, `14px–15px`, `lineHeight: 20px`): Main content text and form descriptions.
 - **Label** (`700Bold`, `11px–12px`, `letterSpacing: 0.5px`): Uppercase status badges, role pills, and table headers.
 
 ### Named Rules
@@ -175,29 +175,29 @@ Surfaces are flat-by-default with subtle border strokes (`#E2E8F0`). Subtle ambi
 
 ## Shapes
 
-Forms and containers feature tightened 17px rounded corners (`borderRadius: 17`) to establish visual harmony across screens.
+Forms and containers feature precision sharp 10px rounded corners (`borderRadius: 10`) to establish visual harmony across screens.
 
-- **Primary Cards & Containers**: **`17px`** (`borderRadius: 17`)
-- **Pill Buttons & Outer Drawers**: **`23px–27px`** (`borderTopLeftRadius: 27`, `borderRadius: 23`)
-- **Inputs & Modal Bodies**: **`13px–19px`** (`borderRadius: 13` to `19`)
-- **Badges & Category Pills**: **`7px–9px`** (`borderRadius: 7` to `9`)
-- **Circular Media & Avatars**: **`50%` / Full Circle** (`width == height`, `borderRadius == width/2`)
+- **Primary Cards & Containers**: **`10px`** (`borderRadius: 10`)
+- **Pill Buttons & Outer Drawers**: **`23px`** (`borderTopLeftRadius: 27`, `borderRadius: 23`)
+- **Inputs & Modal Bodies**: **`8px–14px`** (`borderRadius: 8` for inputs, `14px` for modals)
+- **Badges & Category Pills**: **`6px–8px`** (`borderRadius: 6` to `8`)
+- **Circular Media & Avatars**: **`9999px` / Full Circle** (must use `borderRadius: 9999` exclusively for user profile pictures and avatars)
 
 ## Components
 
 ### Buttons
-- **Shape**: Pill-shaped (`borderRadius: 23` for height 52px–56px) or rounded rectangle (`borderRadius: 13–17` for secondary buttons).
+- **Shape**: Pill-shaped (`borderRadius: 23` for height 52px–56px) or rounded rectangle (`borderRadius: 12` for secondary buttons).
 - **Primary**: Emerald Green (`#10B981`) background, white text (`#FFFFFF`), `700Bold` 16px font.
 - **Staff Action**: Royal Blue (`#3B82F6`) background, white text (`#FFFFFF`).
 - **Destructive / Sign Out**: Light red tint background (`rgba(239, 68, 68, 0.12)`), Crimson text (`#EF4444`), 1.2px Crimson border.
 
 ### Cards / Containers
-- **Corner Style**: `borderRadius: 17`.
+- **Corner Style**: `borderRadius: 10`.
 - **Background**: `#FFFFFF` card background with 1px `#E2E8F0` border.
 - **Padding**: 16px to 20px internal padding.
 
 ### Inputs / Search Bars
-- **Container**: 46px to 48px height, `borderRadius: 13–19`, 1.2px border (`#E2E8F0`), `#F1F5F9` input fill.
+- **Container**: 46px to 48px height, `borderRadius: 8–10`, 1.2px border (`#E2E8F0`), `#F1F5F9` input fill.
 - **Focus**: Border turns primary role color (`#10B981` / `#3B82F6` / `#EF4444`) with 700Bold label position shift.
 
 ### Navigation & Bottom Sheets
@@ -207,7 +207,7 @@ Forms and containers feature tightened 17px rounded corners (`borderRadius: 17`)
 ## Do's and Don'ts
 
 ### Do:
-- **Do** default to high-contrast light mode with crisp 17px rounded cards (`borderRadius: 17`).
+- **Do** default to high-contrast light mode with crisp 10px rounded cards (`borderRadius: 10`).
 - **Do** import `Alert` from `@/utils/alert` or use `useToast()` / `ConfirmContext` for in-app dialogs instead of browser native alerts.
 - **Do** maintain fixed height container bounds on image pickers to ensure zero layout shift when swapping images.
 - **Do** use role-themed accents (`#10B981` Member, `#3B82F6` Staff, `#EF4444` Admin) consistently.
