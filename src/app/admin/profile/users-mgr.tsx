@@ -1,3 +1,4 @@
+import { backOrReplace } from '@/utils/back-navigation';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Alert } from '@/utils/alert';
 import {
@@ -199,7 +200,7 @@ export default function AdminUsersManager() {
       <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
         <TouchableOpacity
           style={styles.backBtn}
-          onPress={() => router.back()}
+          onPress={() => backOrReplace(router, '/admin/profile')}
           accessibilityRole="button"
           accessibilityLabel="Go back"
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>

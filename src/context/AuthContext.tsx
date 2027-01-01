@@ -41,6 +41,9 @@ interface AuthContextValue {
   updatePassword: (newPassword: string) => Promise<void>;
   /** Send magic link or OTP email */
   sendMagicLink: (email: string) => Promise<void>;
+  resendVerification: (email: string) => Promise<void>;
+  recoveryUserId: string | null;
+  setRecoveryUserId: (userId: string | null) => void;
   /** Request update user email */
   updateEmail: (newEmail: string) => Promise<void>;
   /** Reauthenticate user before sensitive operations */
@@ -53,6 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [recoveryUserId, setRecoveryUserId] = useState<string | null>(null);
 
   // Fetch profile from Supabase and update local state
   const fetchProfile = useCallback(async (userId: string) => {
@@ -101,6 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           fetchProfile(s.user.id);
         } else {
           setProfile(null);
+          setRecoveryUserId(null);
         }
       }
     );
@@ -118,7 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signUp = useCallback(
     async (email: string, password: string, displayName: string) => {
-      const redirectTo = getAuthRedirectUrl('auth/callback');
+      const redirectTo = getAuthRedirectUrl();
       const res = await supabase.auth.signUp({
         email,
         password,
@@ -146,7 +151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const resetPasswordForEmail = useCallback(async (email: string) => {
-    const redirectTo = getAuthRedirectUrl('auth/callback?type=recovery');
+    const redirectTo = getAuthRedirectUrl(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo,
     });
@@ -159,18 +164,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const sendMagicLink = useCallback(async (email: string) => {
-    const redirectTo = getAuthRedirectUrl('auth/callback');
+    const redirectTo = getAuthRedirectUrl();
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
         emailRedirectTo: redirectTo,
+        shouldCreateUser: false,
       },
     });
     if (error) throw error;
   }, []);
 
+  const resendVerification = useCallback(async (email: string) => {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: getAuthRedirectUrl() },
+    });
+    if (error) throw error;
+  }, []);
+
   const updateEmail = useCallback(async (newEmail: string) => {
-    const redirectTo = getAuthRedirectUrl('auth/callback');
+    const redirectTo = getAuthRedirectUrl();
     const { error } = await supabase.auth.updateUser(
       { email: newEmail },
       { emailRedirectTo: redirectTo }
@@ -205,6 +220,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       resetPasswordForEmail,
       updatePassword,
       sendMagicLink,
+      resendVerification,
+      recoveryUserId,
+      setRecoveryUserId,
       updateEmail,
       reauthenticate,
     }),
@@ -219,6 +237,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       resetPasswordForEmail,
       updatePassword,
       sendMagicLink,
+      resendVerification,
+      recoveryUserId,
       updateEmail,
       reauthenticate,
     ]

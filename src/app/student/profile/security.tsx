@@ -1,197 +1,65 @@
-import { ChangePasswordModal } from '@/components/profile/change-password-modal';
-import React, { useState } from 'react';
-import { Alert } from '@/utils/alert';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { MemberBody, MemberPage, MemberSectionTitle, useMemberPalette, memberPageStyles } from '@/components/beacon/member-page';
+import { memberType } from '@/components/beacon/member-ui';
 import { useAuth } from '@/context/AuthContext';
-import { useTheme } from '@/hooks/use-theme';
 
-export default function ProfileSecurityScreen() {
+export default function MemberSecurityScreen() {
   const router = useRouter();
-  const colors = useTheme();
+  const palette = useMemberPalette();
   const { user } = useAuth();
-
-  const handleOAuthConnect = (provider: string) => {
-    Alert.alert(
-      `${provider} Single Sign-On`,
-      `${provider} OAuth login integration is planned and ready for deployment in the next release.`
-    );
-  };
-
-  const [passwordVisible, setPasswordVisible] = useState(false);
+  const back = () => router.canGoBack() ? router.back() : router.replace('/student/profile');
+  const providers = [
+    { name: 'Google account', provider: 'google', icon: 'logo-google' },
+    { name: 'Apple ID', provider: 'apple', icon: 'logo-apple' },
+  ] as const;
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
-      <ChangePasswordModal visible={passwordVisible} onClose={() => setPasswordVisible(false)} />
-      {/* Header Bar */}
-      <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>Security</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-
-        {/* SECTION 1: ACCOUNT CREDENTIALS */}
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Account Credentials</Text>
-        <View style={[styles.groupCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-          {/* User Email Row */}
-          <View style={styles.settingRow}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="mail" size={20} color={colors.text} />
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.settingLabel, { color: colors.text }]}>Account Email</Text>
-                <Text style={[styles.settingSub, { color: colors.textMuted }]} numberOfLines={1}>
-                  {user?.email ?? 'No email bound'}
-                </Text>
-              </View>
-            </View>
-            <Ionicons name="checkmark-circle" size={18} color="#10B981" />
+    <MemberPage title="Security" onBack={back}>
+      <View style={memberPageStyles.section}>
+        <MemberSectionTitle>Account credentials</MemberSectionTitle>
+        <View style={[styles.email, { backgroundColor: palette.field }]}>
+          <View style={{ flex: 1, gap: 6 }}>
+            <Text style={[memberType.label, { color: palette.text }]}>Email address</Text>
+            <Text selectable style={{ color: palette.muted }}>{user?.email ?? 'No email address'}</Text>
           </View>
-
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-          {/* Password Reset */}
-          <TouchableOpacity style={styles.settingRow} onPress={() => setPasswordVisible(true)}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="key" size={20} color={colors.text} />
-              <Text style={[styles.settingLabel, { color: colors.text }]}>Change Password</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-          </TouchableOpacity>
+          <Text style={[styles.status, { color: palette.link }]}>{user?.email_confirmed_at ? 'Verified' : 'Unverified'}</Text>
         </View>
-
-        {/* SECTION 2: LINKED SOCIAL ACCOUNTS */}
-        <Text style={[styles.sectionTitle, { color: colors.text, marginTop: 24 }]}>Linked Social Accounts (OAuth)</Text>
-        <View style={[styles.groupCard, { backgroundColor: colors.cardBackground, borderColor: colors.border }]}>
-          <TouchableOpacity style={styles.settingRow} onPress={() => handleOAuthConnect('Google')}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="logo-google" size={20} color={colors.text} />
-              <Text style={[styles.settingLabel, { color: colors.text }]}>Google Account</Text>
-            </View>
-            <View style={styles.rightValueRow}>
-              <Text style={[styles.valueSub, { color: colors.textMuted }]}>Connect</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-            </View>
-          </TouchableOpacity>
-
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-          <TouchableOpacity style={styles.settingRow} onPress={() => handleOAuthConnect('Apple')}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="logo-apple" size={20} color={colors.text} />
-              <Text style={[styles.settingLabel, { color: colors.text }]}>Apple ID</Text>
-            </View>
-            <View style={styles.rightValueRow}>
-              <Text style={[styles.valueSub, { color: colors.textMuted }]}>Connect</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-            </View>
-          </TouchableOpacity>
-
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-          <TouchableOpacity style={styles.settingRow} onPress={() => handleOAuthConnect('Discord')}>
-            <View style={styles.settingInfo}>
-              <Ionicons name="logo-discord" size={20} color={colors.text} />
-              <Text style={[styles.settingLabel, { color: colors.text }]}>Discord Account</Text>
-            </View>
-            <View style={styles.rightValueRow}>
-              <Text style={[styles.valueSub, { color: colors.textMuted }]}>Connect</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-            </View>
-          </TouchableOpacity>
+        <View style={[styles.group, { borderColor: palette.border }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Change password" onPress={() => router.push('/student/profile/change-password')} style={styles.row}>
+            <Ionicons name="key-outline" size={22} color={palette.link} />
+            <Text style={[styles.rowText, { color: palette.text }]}>Change password</Text>
+            <Ionicons name="chevron-forward" size={16} color={palette.muted} />
+          </Pressable>
+          <View style={[styles.row, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border }]}>
+            <Ionicons name="shield-outline" size={22} color={palette.link} />
+            <Text style={[styles.rowText, { color: palette.text }]}>Two-factor authentication</Text>
+            <Text style={[styles.status, { color: palette.muted }]}>Unavailable</Text>
+          </View>
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      </View>
+      <View style={memberPageStyles.section}>
+        <MemberSectionTitle>Linked sign-in methods</MemberSectionTitle>
+        <View style={[styles.group, { borderColor: palette.border }]}>
+          {providers.map(({ name, provider, icon }, index) => (
+            <View key={provider} style={[styles.row, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border }]}>
+              <Ionicons name={icon} size={20} color={palette.link} />
+              <Text style={[styles.rowText, { color: palette.text }]}>{name}</Text>
+              <Text style={[styles.status, { color: palette.muted }]}>{user?.identities?.some((identity) => identity.provider === provider) ? 'Linked' : 'Not linked'}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+      <MemberBody>Keep your account secure by choosing a password you only use for Beacon.</MemberBody>
+    </MemberPage>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  headerBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-  },
-  backBtn: {
-    padding: 4,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    fontFamily: 'Inter_700Bold',
-  },
-  container: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 40,
-  },
-  sectionTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    fontFamily: 'Inter_700Bold',
-    marginBottom: 10,
-  },
-  groupCard: {
-    borderRadius: 10,
-    paddingHorizontal: 18,
-    paddingVertical: 4,
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 16,
-  },
-  settingInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    flex: 1,
-  },
-  settingLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    fontFamily: 'Inter_600SemiBold',
-  },
-  settingSub: {
-    fontSize: 12,
-    fontFamily: 'Inter_500Medium',
-    marginTop: 2,
-  },
-  rightValueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  valueSub: {
-    fontSize: 14,
-    fontWeight: '500',
-    fontFamily: 'Inter_500Medium',
-  },
-  divider: {
-    height: 1,
-    opacity: 0.5,
-  },
+  email: { minHeight: 72, borderRadius: 16, padding: 16, alignItems: 'center', flexDirection: 'row', gap: 8 },
+  group: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 16 },
+  row: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowText: { flex: 1, fontFamily: 'Inter_500Medium', fontSize: 15 },
+  status: { ...memberType.label, fontSize: 12 },
 });

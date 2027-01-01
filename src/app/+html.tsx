@@ -15,17 +15,17 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
         {/* PWA & Mobile Web Meta Tags */}
-        <title>RewardsHub - Gamified Rewards & Quests</title>
+        <title>Beacon</title>
         <meta name="description" content="Earn points by completing daily quests and redeem exclusive rewards." />
-        <meta name="theme-color" content="#10B981" />
+        <meta name="theme-color" content="#082C22" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="RewardsHub" />
+        <meta name="apple-mobile-web-app-title" content="Beacon" />
         
         <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" type="image/png" href="/favicon.png" />
-        <link rel="apple-touch-icon" href="/icon.png" />
+        <link rel="icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" href="/beacon-icon.png" />
 
         {/* Register Service Worker Script */}
         <script

@@ -1,3 +1,4 @@
+import { backOrReplace } from '@/utils/back-navigation';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   View,
@@ -70,7 +71,7 @@ export default function AdminAuditLogs() {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={() => backOrReplace(router, '/admin/profile')}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>

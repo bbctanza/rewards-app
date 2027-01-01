@@ -1,3 +1,4 @@
+import { backOrReplace } from '@/utils/back-navigation';
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/lib/supabase";
@@ -124,7 +125,7 @@ export default function StaffPerformanceScreen() {
       style={[styles.screen, { backgroundColor: colors.background }]}
     >
       <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={() => backOrReplace(router, '/staff/profile')}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>

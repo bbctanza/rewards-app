@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Platform,
   View,
@@ -13,6 +13,7 @@ interface WebPullToRefreshProps {
   refreshing: boolean;
   children: React.ReactNode;
   tintColor?: string;
+  enabled?: boolean;
 }
 
 const PULL_THRESHOLD = 70;
@@ -22,21 +23,23 @@ export function WebPullToRefresh({
   refreshing,
   children,
   tintColor = '#10B981',
+  enabled = true,
 }: WebPullToRefreshProps) {
-  if (Platform.OS !== 'web') {
-    return <>{children}</>;
-  }
-
-  const pullDistance = useRef(new Animated.Value(0)).current;
+  const [pullDistance] = useState(() => new Animated.Value(0));
   const [isPulling, setIsPulling] = useState(false);
 
-  const panResponder = useRef(
+  const panResponder = useMemo(() => (
     PanResponder.create({
       onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponder: (_, gestureState) => {
-        // Trigger pull to refresh when pulled down at top of page or container
+      onMoveShouldSetPanResponder: (event, gestureState) => {
+        // A nested ScrollView may be scrolled even when the document is at the top.
+        let element = event.nativeEvent.target as unknown as HTMLElement | null;
+        while (element && typeof element === 'object') {
+          if (typeof element.scrollTop === 'number' && element.scrollTop > 0) return false;
+          element = element.parentElement;
+        }
         const scrollTop = typeof window !== 'undefined' ? (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0) : 0;
-        if (scrollTop <= 10 && gestureState.dy > 8) {
+        if (enabled && !refreshing && scrollTop <= 0 && gestureState.dy > 8 && Math.abs(gestureState.dy) > Math.abs(gestureState.dx)) {
           return true;
         }
         return false;
@@ -50,6 +53,10 @@ export function WebPullToRefresh({
           const damped = Math.min(gestureState.dy * 0.45, PULL_THRESHOLD + 20);
           pullDistance.setValue(damped);
         }
+      },
+      onPanResponderTerminate: () => {
+        setIsPulling(false);
+        Animated.timing(pullDistance, { toValue: 0, duration: 200, useNativeDriver: false }).start();
       },
       onPanResponderRelease: async (_, gestureState) => {
         setIsPulling(false);
@@ -78,7 +85,11 @@ export function WebPullToRefresh({
         }
       },
     })
-  ).current;
+  ), [enabled, onRefresh, pullDistance, refreshing]);
+
+  if (Platform.OS !== 'web' || !enabled) {
+    return <>{children}</>;
+  }
 
   return (
     <View style={styles.container} {...panResponder.panHandlers}>

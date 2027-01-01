@@ -212,6 +212,8 @@ export default function AdminProfileScreen() {
           >
             <TouchableOpacity
               style={styles.menuRow}
+              accessibilityRole="button"
+              accessibilityLabel="Security"
               onPress={() => router.push("/admin/profile/security")}
               activeOpacity={0.7}
             >

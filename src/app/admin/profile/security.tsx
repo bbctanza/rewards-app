@@ -1,3 +1,4 @@
+import { backOrReplace } from '@/utils/back-navigation';
 import { ChangePasswordModal } from '@/components/profile/change-password-modal';
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/use-theme";
@@ -34,7 +35,7 @@ export default function AdminSecurityScreen() {
     >
       <ChangePasswordModal visible={passwordVisible} onClose={() => setPasswordVisible(false)} />
       <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={() => backOrReplace(router, '/admin/profile')}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>

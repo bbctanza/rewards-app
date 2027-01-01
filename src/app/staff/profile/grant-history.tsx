@@ -1,3 +1,4 @@
+import { backOrReplace } from '@/utils/back-navigation';
 import { BottomSheetDrawer } from "@/components/ui/bottom-sheet-drawer";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/use-theme";
@@ -100,7 +101,8 @@ export default function StaffGrantHistoryScreen() {
                   styles.backBtn,
                   { backgroundColor: colors.inputBackground },
                 ]}
-                onPress={() => router.back()}
+                accessibilityRole="button" accessibilityLabel="Back"
+                onPress={() => backOrReplace(router, '/staff/profile')}
                 activeOpacity={0.8}
               >
                 <Ionicons name="arrow-back" size={20} color={colors.text} />

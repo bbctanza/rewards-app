@@ -1,159 +1,72 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-  ScrollView,
-} from 'react-native';
+import { useState } from 'react';
 import { useRouter } from 'expo-router';
+import { BeaconAuthLayout } from '@/components/beacon/beacon-auth-layout';
+import { BeaconButton, BeaconField } from '@/components/beacon/beacon-controls';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { FloatingInput } from '@/components/ui/floating-input';
-import { useTheme } from '@/hooks/use-theme';
 
 export default function ResetPasswordScreen() {
-  const { updatePassword } = useAuth();
-  const { showSuccess, showError } = useToast();
+  const { session, recoveryUserId, setRecoveryUserId, updatePassword } = useAuth();
+  const { showError } = useToast();
   const router = useRouter();
-  const colors = useTheme();
-  const styles = makeStyles(colors);
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [updated, setUpdated] = useState(false);
+  const canReset = !!recoveryUserId && session?.user.id === recoveryUserId;
 
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+  async function resetPassword() {
+    if (!canReset || busy) return;
+    if (password.length < 6) {
+      showError('Weak password', 'Password must be at least 6 characters.');
+      return;
+    }
+    if (password !== confirmation) {
+      showError('Password mismatch', 'Passwords do not match.');
+      return;
+    }
 
-  async function handleUpdatePassword() {
-    if (!newPassword || !confirmPassword) {
-      showError('Missing Fields', 'Please complete both password fields.');
-      return;
-    }
-    if (newPassword.length < 6) {
-      showError('Password Too Short', 'Password must be at least 6 characters.');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      showError('Mismatch', 'Passwords do not match.');
-      return;
-    }
+    setBusy(true);
     try {
-      setLoading(true);
-      await updatePassword(newPassword);
-      showSuccess('Success', 'Your password has been updated!');
-      router.replace('/');
-    } catch (err: any) {
-      showError('Update Failed', err.message ?? 'Could not update password');
+      await updatePassword(password);
+      setUpdated(true);
+      setRecoveryUserId(null);
+      setPassword('');
+      setConfirmation('');
+    } catch (error) {
+      showError('Could not update password', error instanceof Error ? error.message : 'Please try again.');
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
   }
 
+  if (updated) {
+    return (
+      <BeaconAuthLayout title="Password updated" description="Your new password is ready to use.">
+        <BeaconButton label={session ? 'Continue to Beacon' : 'Sign in'} onPress={() => router.replace(session ? '/' : '/auth/sign-in')} />
+      </BeaconAuthLayout>
+    );
+  }
+
+  if (!canReset) {
+    return (
+      <BeaconAuthLayout title="Reset link required" description="Open the link from your password reset email to continue.">
+        <BeaconButton label="Request a new reset link" onPress={() => router.replace('/auth/forgot-password')} />
+      </BeaconAuthLayout>
+    );
+  }
+
   return (
-    <View style={styles.screen}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={{ flex: 1 }}>
-          <View style={styles.headerContainer}>
-            <Text style={styles.headerTitle}>Reset Password</Text>
-            <Text style={styles.headerSubtitle}>
-              Please enter your new password below.
-            </Text>
-          </View>
-
-          <View style={styles.formContainer}>
-            <FloatingInput
-              label="New Password"
-              value={newPassword}
-              onChangeText={setNewPassword}
-              isPassword
-              showPasswordStrength
-              themeColors={colors}
-            />
-
-            <FloatingInput
-              label="Confirm New Password"
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              isPassword
-              themeColors={colors}
-            />
-
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={handleUpdatePassword}
-              disabled={loading}
-              activeOpacity={0.85}>
-              {loading ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.primaryButtonText}>Update Password</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </KeyboardAvoidingView>
-      </ScrollView>
-    </View>
+    <BeaconAuthLayout title="Set a new password" description="Choose a new password for your Beacon account.">
+      <BeaconField
+        label="New password" placeholder="Enter your new password" value={password} onChangeText={setPassword}
+        password autoCapitalize="none" autoComplete="new-password"
+      />
+      <BeaconField
+        label="Confirm password" placeholder="Re-enter your password" value={confirmation} onChangeText={setConfirmation}
+        password autoCapitalize="none" autoComplete="new-password" onSubmitEditing={resetPassword}
+      />
+      <BeaconButton label="Reset password" onPress={resetPassword} busy={busy} />
+    </BeaconAuthLayout>
   );
-}
-
-function makeStyles(colors: ReturnType<typeof useTheme>) {
-  return StyleSheet.create({
-    screen: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
-    scrollContent: {
-      flexGrow: 1,
-    },
-    headerContainer: {
-      backgroundColor: colors.headerBackground,
-      borderBottomLeftRadius: 31,
-      borderBottomRightRadius: 31,
-      paddingTop: Platform.OS === 'ios' ? 60 : 44,
-      paddingBottom: 36,
-      paddingHorizontal: 24,
-    },
-    headerTitle: {
-      fontSize: 28,
-      fontWeight: '800',
-      color: colors.text,
-      textAlign: 'center',
-    },
-    headerSubtitle: {
-      fontSize: 14,
-      color: colors.textSecondary,
-      textAlign: 'center',
-      marginTop: 10,
-    },
-    formContainer: {
-      paddingHorizontal: 24,
-      paddingTop: 32,
-      paddingBottom: 24,
-    },
-    primaryButton: {
-      backgroundColor: colors.primary,
-      borderRadius: 10,
-      height: 54,
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginTop: 16,
-      shadowColor: colors.primary,
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.3,
-      shadowRadius: 12,
-      elevation: 6,
-    },
-    primaryButtonText: {
-      color: '#FFFFFF',
-      fontSize: 16,
-      fontWeight: '700',
-    },
-  });
 }

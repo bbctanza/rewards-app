@@ -3,8 +3,8 @@ import { useTheme } from "@/hooks/use-theme";
 import { Alert } from "@/utils/alert";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useRouter } from "expo-router";
-import React, { useEffect, useMemo, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
@@ -61,7 +61,7 @@ export default function StaffProfileScreen() {
   const [issueText, setIssueText] = useState("");
   const [submittingIssue, setSubmittingIssue] = useState(false);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const onBackPress = () => {
       if (isSearchFocused || searchQuery) {
         setIsSearchFocused(false);
@@ -72,7 +72,7 @@ export default function StaffProfileScreen() {
     };
     const sub = BackHandler.addEventListener("hardwareBackPress", onBackPress);
     return () => sub.remove();
-  }, [isSearchFocused, searchQuery]);
+  }, [isSearchFocused, searchQuery]));
 
   useEffect(() => {
     AsyncStorage.getItem(RECENT_SEARCHES_KEY).then((data) => {
@@ -463,6 +463,8 @@ export default function StaffProfileScreen() {
                   <React.Fragment key={item.id}>
                     <TouchableOpacity
                       style={styles.menuRow}
+                      accessibilityRole="button"
+                      accessibilityLabel={item.title}
                       onPress={item.action}
                       activeOpacity={0.7}
                     >
@@ -519,6 +521,8 @@ export default function StaffProfileScreen() {
                   <React.Fragment key={item.id}>
                     <TouchableOpacity
                       style={styles.menuRow}
+                      accessibilityRole="button"
+                      accessibilityLabel={item.title}
                       onPress={item.action}
                       activeOpacity={0.7}
                     >

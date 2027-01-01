@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="68" height="68" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Reusable badge motif">
+<path id="Outer silhouette" d="M34 3.1875L60.6844 18.5938V49.4062L34 64.8125L7.31559 49.4062V18.5938L34 3.1875Z" fill="#0B573C"/>
+<g id="Enamel center">
+<path d="M34 6.375L57.924 20.1875V47.8125L34 61.625L10.076 47.8125V20.1875L34 6.375Z" fill="#DDF5E6"/>
+<mask id="stroke0_0_34" fill="white">
+<path d="M34 6.375L57.924 20.1875V47.8125L34 61.625L10.076 47.8125V20.1875L34 6.375Z"/>
+</mask>
+<path d="M34 6.375L57.924 20.1875V47.8125L34 61.625L10.076 47.8125V20.1875L34 6.375Z" stroke-width="1.0625" stroke="#0B573C" mask="url(#stroke0_0_34)"/>
+</g>
+<g id="Inner keyline">
+<path d="M34 10.0938L54.7034 22.0469V45.9531L34 57.9062L13.2966 45.9531V22.0469L34 10.0938Z" fill="#DDF5E6"/>
+<mask id="stroke1_0_34" fill="white">
+<path d="M34 10.0938L54.7034 22.0469V45.9531L34 57.9062L13.2966 45.9531V22.0469L34 10.0938Z"/>
+</mask>
+<path d="M34 10.0938L54.7034 22.0469V45.9531L34 57.9062L13.2966 45.9531V22.0469L34 10.0938Z" stroke-width="2.125" stroke="#FFC629" mask="url(#stroke1_0_34)"/>
+</g>
+<path id="Icon" d="M39.2017 40.2423C39.2017 38.8627 38.6537 37.5396 37.6781 36.564C36.7026 35.5885 35.3795 35.0405 33.9999 35.0405C32.6203 35.0405 31.2972 35.5885 30.3217 36.564C29.3461 37.5396 28.7981 38.8627 28.7981 40.2423M33.9999 23.5965V30.879M38.1614 27.7579L33.9999 23.5965L29.8384 27.7579M25.9059 32.1483L27.3832 33.6256M22.5559 40.2423H24.6366M43.3632 40.2423H45.4439M40.6166 33.6256L42.0939 32.1483M45.4439 44.4037H22.5559" stroke-width="2.08073" stroke-linecap="round" stroke-linejoin="round" stroke="#0B573C"/>
+</g>
+</svg>

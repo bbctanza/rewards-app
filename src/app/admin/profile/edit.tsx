@@ -1,3 +1,5 @@
+import { backOrReplace } from "@/utils/back-navigation";
+import { BottomSheetDrawer } from "@/components/ui/bottom-sheet-drawer";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/lib/supabase";
@@ -7,14 +9,14 @@ import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    ActivityIndicator,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -43,9 +45,46 @@ export default function AdminProfileEditScreen() {
 
   const [displayName, setDisplayName] = useState(profile?.display_name || "");
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url || "");
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const handleTakePhoto = async () => {
+    setPickerOpen(false);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    try {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert(
+          "Permission Denied",
+          "Camera permission is required to take a photo.",
+        );
+        return;
+      }
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.35,
+        base64: true,
+      });
+      if (!result.canceled && result.assets[0]) {
+        const asset = result.assets[0];
+        if (asset.base64) {
+          setAvatarUrl(
+            `data:${asset.mimeType || "image/jpeg"};base64,${asset.base64}`,
+          );
+        } else if (asset.uri) {
+          setAvatarUrl(asset.uri);
+        }
+      }
+    } catch (e: any) {
+      Alert.alert("Error taking photo", e.message);
+    }
+  };
+
   const handlePickDeviceImage = async () => {
+    setPickerOpen(false);
+    await new Promise((resolve) => setTimeout(resolve, 150));
     try {
       const { status } =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -57,10 +96,19 @@ export default function AdminProfileEditScreen() {
         mediaTypes: ["images"],
         allowsEditing: true,
         aspect: [1, 1],
-        quality: 0.8,
+        quality: 0.35,
+        base64: true,
       });
-      if (!result.canceled && result.assets[0].uri)
-        setAvatarUrl(result.assets[0].uri);
+      if (!result.canceled && result.assets[0]) {
+        const asset = result.assets[0];
+        if (asset.base64) {
+          setAvatarUrl(
+            `data:${asset.mimeType || "image/jpeg"};base64,${asset.base64}`,
+          );
+        } else if (asset.uri) {
+          setAvatarUrl(asset.uri);
+        }
+      }
     } catch (e: any) {
       Alert.alert("Error selecting image", e.message);
     }
@@ -94,7 +142,12 @@ export default function AdminProfileEditScreen() {
       style={[styles.screen, { backgroundColor: colors.background }]}
     >
       <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          style={styles.backBtn}
+          onPress={() => backOrReplace(router, "/admin/profile")}
+        >
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>
@@ -122,7 +175,7 @@ export default function AdminProfileEditScreen() {
           <View style={styles.avatarContainer}>
             <TouchableOpacity
               style={styles.avatarTouch}
-              onPress={handlePickDeviceImage}
+              onPress={() => setPickerOpen(true)}
               activeOpacity={0.8}
             >
               {avatarUrl ? (
@@ -155,18 +208,40 @@ export default function AdminProfileEditScreen() {
                 <Ionicons name="camera" size={16} color="#FFFFFF" />
               </View>
             </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.pickDeviceBtn,
-                { backgroundColor: "rgba(239, 68, 68, 0.12)" },
-              ]}
-              onPress={handlePickDeviceImage}
-            >
-              <Ionicons name="image-outline" size={18} color={ADMIN_PRIMARY} />
-              <Text style={[styles.pickDeviceText, { color: ADMIN_PRIMARY }]}>
-                Choose Photo from Device
-              </Text>
-            </TouchableOpacity>
+            <View style={styles.photoActionsRow}>
+              <TouchableOpacity
+                style={[
+                  styles.pickDeviceBtn,
+                  { backgroundColor: "rgba(239, 68, 68, 0.12)" },
+                ]}
+                onPress={handleTakePhoto}
+              >
+                <Ionicons
+                  name="camera-outline"
+                  size={18}
+                  color={ADMIN_PRIMARY}
+                />
+                <Text style={[styles.pickDeviceText, { color: ADMIN_PRIMARY }]}>
+                  Take Photo
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.pickDeviceBtn,
+                  { backgroundColor: "rgba(239, 68, 68, 0.12)" },
+                ]}
+                onPress={handlePickDeviceImage}
+              >
+                <Ionicons
+                  name="image-outline"
+                  size={18}
+                  color={ADMIN_PRIMARY}
+                />
+                <Text style={[styles.pickDeviceText, { color: ADMIN_PRIMARY }]}>
+                  Gallery
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
           <Text style={[styles.subLabel, { color: colors.textMuted }]}>
             Display Name
@@ -198,6 +273,43 @@ export default function AdminProfileEditScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <BottomSheetDrawer
+        visible={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+      >
+        <View style={styles.sheet}>
+          <Text
+            style={[styles.cardTitle, { color: colors.text, marginBottom: 4 }]}
+          >
+            Profile Picture
+          </Text>
+          <TouchableOpacity
+            style={[
+              styles.sheetOption,
+              { backgroundColor: colors.inputBackground },
+            ]}
+            onPress={handleTakePhoto}
+          >
+            <Ionicons name="camera-outline" size={20} color={ADMIN_PRIMARY} />
+            <Text style={[styles.sheetOptionText, { color: colors.text }]}>
+              Take Photo
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.sheetOption,
+              { backgroundColor: colors.inputBackground },
+            ]}
+            onPress={handlePickDeviceImage}
+          >
+            <Ionicons name="image-outline" size={20} color={ADMIN_PRIMARY} />
+            <Text style={[styles.sheetOptionText, { color: colors.text }]}>
+              Choose from Gallery
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </BottomSheetDrawer>
     </SafeAreaView>
   );
 }
@@ -254,6 +366,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  photoActionsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
   pickDeviceBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -266,6 +383,22 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
     fontFamily: "Inter_700Bold",
+  },
+  sheet: {
+    gap: 10,
+  },
+  sheetOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 16,
+    height: 52,
+    borderRadius: 10,
+  },
+  sheetOptionText: {
+    fontSize: 15,
+    fontWeight: "600",
+    fontFamily: "Inter_600SemiBold",
   },
   subLabel: {
     fontSize: 13,

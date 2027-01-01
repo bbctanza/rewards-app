@@ -1,37 +1,36 @@
 {
   "expo": {
-    "name": "rewards-app-yah",
+    "name": "Beacon",
     "slug": "rewards-app-yah",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./public/beacon-icon.png",
     "scheme": "rewardsappyah",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.karlix.rewardsappyah"
     },
     "android": {
       "package": "com.karlix.rewardsappyah",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#082C22",
+        "foregroundImage": "./assets/images/beacon-adaptive.png",
+        "monochromeImage": "./assets/images/beacon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/beacon-favicon.png",
+      "themeColor": "#082C22"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F8FAFC",
-          "image": "./assets/images/splash-icon.png",
+          "backgroundColor": "#082C22",
+          "image": "./assets/images/beacon-splash.png",
           "imageWidth": 120,
           "resizeMode": "contain"
         }

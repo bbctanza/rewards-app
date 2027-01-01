@@ -1,3 +1,4 @@
+import { backOrReplace } from '@/utils/back-navigation';
 import { useAppTheme } from "@/context/ThemeContext";
 import { useTheme } from "@/hooks/use-theme";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,7 +27,7 @@ export default function AdminAppearanceScreen() {
       style={[styles.screen, { backgroundColor: colors.background }]}
     >
       <View style={[styles.headerBar, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={() => backOrReplace(router, '/admin/profile')}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.text }]}>

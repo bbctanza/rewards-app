@@ -1,190 +1,64 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Dimensions,
-  Platform,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/hooks/use-theme';
+import { Redirect, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { BeaconArtwork, BeaconLockup } from '@/components/beacon/beacon-auth-layout';
+import { BeaconButton } from '@/components/beacon/beacon-controls';
+import { beacon } from '@/constants/beacon';
+import { useAuth } from '@/context/AuthContext';
 
-import { Colors } from '@/constants/theme';
-
-const { width } = Dimensions.get('window');
-
-export default function
- StartScreen() {
+export default function WelcomeScreen() {
   const router = useRouter();
-  const colors = useTheme();
-  const styles = makeStyles(colors);
+  const { session, role } = useAuth();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const heroHeight = Math.min(536, Math.max(275, height * 0.64));
+
+  if (session && role) {
+    const home = role === 'admin' ? '/admin' : role === 'staff' ? '/staff' : '/student';
+    return <Redirect href={home} />;
+  }
 
   return (
-    <View style={styles.container}>
-      {/* Atmospheric Ambient Glow Points */}
-      <View style={styles.ambientGlowTop} />
-      <View style={styles.ambientGlowCenter} />
-
-      <SafeAreaView style={styles.safeArea}>
-        {/* Header Branding */}
-        <View style={styles.topHeader}>
-          <View style={styles.brandRow}>
-            <View style={styles.brandIconBadge}>
-              <Ionicons name="gift" size={20} color={colors.primaryLight} />
-            </View>
-            <Text style={styles.brandName}>RewardsHub</Text>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.scroll} contentInsetAdjustmentBehavior="never">
+      <StatusBar style="light" />
+      <View style={[styles.art, { height: heroHeight }]} pointerEvents="none">
+        <BeaconArtwork position="top" />
+        <Svg width="100%" height={145} style={styles.fade}>
+          <Defs>
+            <LinearGradient id="welcome-fade" x1="0%" x2="0%" y1="0%" y2="100%">
+              <Stop offset="0" stopColor={beacon.forest} stopOpacity={0} />
+              <Stop offset="1" stopColor={beacon.forest} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#welcome-fade)" />
+        </Svg>
+      </View>
+      <View style={[styles.content, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 28 }]}>
+        <BeaconLockup />
+        <View style={{ minHeight: Math.max(104, heroHeight - 170) }} />
+        <View style={styles.message}>
+          <Text accessibilityRole="header" style={styles.title}>Let your light{'\n'}shine.</Text>
+          <Text style={styles.subtitle}>Discover activities, earn points, and track your progress.</Text>
+          <View style={styles.actions}>
+            <BeaconButton label="Get started" variant="gold" onPress={() => router.push('/auth/sign-up')} />
+            <BeaconButton label="Sign in" variant="on-forest" onPress={() => router.push('/auth/sign-in')} />
           </View>
         </View>
-
-        {/* Main Clean Stacked Headline */}
-        <View style={styles.heroTextContainer}>
-          <Text style={styles.heroTitleMain}>Discover</Text>
-          <Text style={styles.heroTitleMain}>Nearby</Text>
-          <Text style={styles.heroTitleMain}>Rewards</Text>
-        </View>
-
-        {/* Bottom CTA Block */}
-        <View style={styles.bottomSection}>
-          <Text style={styles.subtitle}>
-            Earn points by completing daily quests and redeem exclusive rewards.
-          </Text>
-
-          <View style={styles.buttonGroup}>
-            <TouchableOpacity
-              style={styles.pillButton}
-              onPress={() => router.push('/auth/sign-in')}
-              activeOpacity={0.85}>
-              <Text style={styles.pillButtonText}>Sign In</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.secondaryPillButton}
-              onPress={() => router.push('/auth/sign-up')}
-              activeOpacity={0.85}>
-              <Text style={styles.secondaryPillButtonText}>Create Account</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </SafeAreaView>
-    </View>
+      </View>
+    </ScrollView>
   );
 }
 
-function makeStyles(colors: ReturnType<typeof useTheme>) {
-  return StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-      position: 'relative',
-    },
-    ambientGlowTop: {
-      position: 'absolute',
-      top: -120,
-      right: -60,
-      width: width * 1.1,
-      height: width * 1.1,
-      borderRadius: (width * 1.1) / 2,
-      backgroundColor: 'rgba(16, 185, 129, 0.08)',
-    },
-    ambientGlowCenter: {
-      position: 'absolute',
-      top: '35%',
-      left: -100,
-      width: width * 0.9,
-      height: width * 0.9,
-      borderRadius: (width * 0.9) / 2,
-      backgroundColor: 'rgba(5, 150, 105, 0.05)',
-    },
-    safeArea: {
-      flex: 1,
-      justifyContent: 'space-between',
-      paddingHorizontal: 28,
-      paddingTop: Platform.OS === 'android' ? 36 : 16,
-      paddingBottom: Platform.OS === 'ios' ? 20 : 28,
-    },
-    topHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginTop: 8,
-    },
-    brandRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 10,
-    },
-    brandIconBadge: {
-      width: 36,
-      height: 36,
-      borderRadius: 6,
-      backgroundColor: 'rgba(16, 185, 129, 0.12)',
-      borderWidth: 1,
-      borderColor: 'rgba(16, 185, 129, 0.25)',
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    brandName: {
-      fontSize: 22,
-      fontWeight: '800',
-      color: colors.text,
-      letterSpacing: 0.5,
-    },
-    heroTextContainer: {
-      marginTop: 20,
-    },
-    heroTitleMain: {
-      fontSize: 56,
-      fontWeight: '900',
-      color: colors.text,
-      lineHeight: 64,
-      letterSpacing: -1,
-    },
-    bottomSection: {
-      gap: 18,
-      marginBottom: 10,
-    },
-    buttonGroup: {
-      gap: 12,
-    },
-    subtitle: {
-      fontSize: 15,
-      color: colors.textMuted,
-      lineHeight: 22,
-      opacity: 0.85,
-      fontWeight: '400',
-    },
-    pillButton: {
-      backgroundColor: colors.primary,
-      height: 56,
-      borderRadius: 10,
-      justifyContent: 'center',
-      alignItems: 'center',
-      shadowColor: colors.primary,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.4,
-      shadowRadius: 16,
-      elevation: 10,
-    },
-    pillButtonText: {
-      color: '#FFFFFF',
-      fontSize: 16,
-      fontWeight: '700',
-    },
-    secondaryPillButton: {
-      backgroundColor: colors.cardBackground,
-      height: 56,
-      borderRadius: 10,
-      borderWidth: 1.5,
-      borderColor: colors.border,
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    secondaryPillButtonText: {
-      color: colors.text,
-      fontSize: 16,
-      fontWeight: '600',
-    },
-  });
-}
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: beacon.forest },
+  scroll: { flexGrow: 1 },
+  art: { position: 'absolute', top: 0, left: 0, right: 0 },
+  fade: { position: 'absolute', bottom: 0 },
+  content: { flexGrow: 1, width: '100%', maxWidth: 500, alignSelf: 'center', paddingHorizontal: 24 },
+  message: { flexGrow: 1, justifyContent: 'flex-end', gap: 16 },
+  title: { fontFamily: beacon.font.display, fontSize: 46, color: beacon.onForest, letterSpacing: -1.4 },
+  subtitle: { fontFamily: beacon.font.body, fontSize: 16, lineHeight: 23, color: beacon.mutedOnForest },
+  actions: { gap: 12 },
+});
